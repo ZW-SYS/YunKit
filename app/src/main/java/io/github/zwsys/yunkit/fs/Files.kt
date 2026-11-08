@@ -1,0 +1,169 @@
+package io.github.zwsys.yunkit.fs
+
+import android.content.Context
+import io.github.zwsys.yunkit.YunKitApp
+import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+enum class Kind { Dir, Text, Code, Html, Image, Video, Audio, Pdf, Font, Lib, Apk, Dex, Archive, Keystore, Other }
+
+object FileTypes {
+    private val text = setOf("txt", "log", "md", "csv", "ini", "cfg", "conf", "properties", "prop", "gradle", "pro", "rc", "list", "srt", "lrc", "ass", "nfo")
+    private val code = setOf("smali", "java", "kt", "kts", "xml", "json", "js", "ts", "css", "c", "cpp", "cc", "h", "hpp", "py", "sh", "bat", "yml", "yaml", "toml", "lua", "go", "rs", "php", "sql", "mf", "sf", "rsa", "dart", "swift", "rb", "pl", "cs", "jsx", "tsx", "vue", "svg")
+    private val html = setOf("html", "htm", "xhtml", "mht", "mhtml")
+    private val image = setOf("png", "jpg", "jpeg", "webp", "gif", "bmp", "ico", "heic", "heif", "avif")
+    private val video = setOf("mp4", "mkv", "avi", "mov", "webm", "flv", "3gp", "wmv", "m4v", "rmvb", "mpg", "mpeg")
+    private val audio = setOf("mp3", "aac", "flac", "wav", "ogg", "m4a", "opus", "amr", "wma", "ape", "mid", "midi")
+    private val font = setOf("ttf", "otf", "ttc", "woff", "woff2")
+    private val lib = setOf("so", "dll", "dylib", "a", "o", "elf", "oat", "vdex", "art")
+    private val archive = setOf("zip", "jar", "aar", "apks", "xapk", "apkm", "aab", "7z", "rar", "tar", "gz", "tgz", "bz2", "xz", "zst", "obb")
+    private val keystore = setOf("jks", "keystore", "bks", "p12", "pfx", "pk8", "pem", "x509", "cer", "crt", "der")
+
+    /** Only these archive extensions can actually be browsed by the built-in ZIP reader. */
+    private val zipReadable = setOf("zip", "jar", "aar", "apks", "xapk", "apkm", "aab", "obb")
+
+    fun ext(name: String) = name.substringAfterLast('.', "").lowercase()
+
+    fun kind(name: String, isDir: Boolean = false): Kind = when {
+        isDir -> Kind.Dir
+        else -> when (val e = ext(name)) {
+            "apk" -> Kind.Apk
+            "dex", "odex" -> Kind.Dex
+            "pdf" -> Kind.Pdf
+            in archive -> Kind.Archive
+            in image -> Kind.Image
+            in video -> Kind.Video
+            in audio -> Kind.Audio
+            in html -> Kind.Html
+            in code -> Kind.Code
+            in text -> Kind.Text
+            in font -> Kind.Font
+            in lib -> Kind.Lib
+            in keystore -> Kind.Keystore
+            else -> if (e.isEmpty() && name.startsWith(".")) Kind.Text else Kind.Other
+        }
+    }
+
+    fun isZipLike(name: String) = kind(name) == Kind.Apk || ext(name) in zipReadable
+
+    /** Archive the built-in ZIP reader can browse (7z / rar / tar.gz are recognised for the icon only). */
+    fun isBrowsableArchive(name: String) = ext(name) in zipReadable
+
+    /** Plain-text-ish kinds the text editor / content search handle directly. */
+    fun isTextual(k: Kind) = k == Kind.Text || k == Kind.Code || k == Kind.Html
+}
+
+object FileOps {
+    fun size(b: Long): String = when {
+        b < 1024 -> "$b B"
+        b < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", b / 1024.0)
+        b < 1024L * 1024 * 1024 -> String.format(Locale.US, "%.1f MB", b / 1048576.0)
+        else -> String.format(Locale.US, "%.2f GB", b / 1073741824.0)
+    }
+
+    private val fmt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.CHINA)
+    fun date(ms: Long): String = if (ms <= 0) "" else fmt.format(Date(ms))
+
+    fun validName(n: String): String {
+        val t = n.trim()
+        if (t.isEmpty() || t == "." || t == ".." || t.contains('/') || t.contains('\u0000')) throw IOException("名称无效")
+        return t
+    }
+
+    /** "a.txt" → "a (1).txt" until it does not exist. */
+    fun unique(dir: File, name: String): File {
+        var f = File(dir, name)
+        if (!f.exists()) return f
+        val base = name.substringBeforeLast('.', name)
+        val ext = if (name.contains('.') && !name.startsWith('.')) "." + name.substringAfterLast('.') else ""
+        var i = 1
+        while (f.exists()) { f = File(dir, "$base ($i)$ext"); i++ }
+        return f
+    }
+
+    fun copy(src: File, dstDir: File, onFile: (String) -> Unit = {}): File {
+        if (src.isDirectory && dstDir.canonicalPath.startsWith(src.canonicalPath + "/") || dstDir.canonicalPath == src.canonicalPath)
+            throw IOException("不能把文件夹复制到它自身里面")
+        val target = unique(dstDir, src.name)
+        copyInto(src, target, onFile)
+        return target
+    }
+
+    private fun copyInto(src: File, target: File, onFile: (String) -> Unit) {
+        if (Thread.currentThread().isInterrupted) throw InterruptedException()
+        if (src.isDirectory) {
+            if (!target.mkdirs() && !target.isDirectory) throw IOException("无法创建 ${target.path}")
+            src.listFiles()?.forEach { copyInto(it, File(target, it.name), onFile) }
+        } else {
+            onFile(src.name)
+            src.inputStream().use { i -> target.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+            target.setLastModified(src.lastModified())
+        }
+    }
+
+    fun move(src: File, dstDir: File, onFile: (String) -> Unit = {}): File {
+        if (src.parentFile?.canonicalPath == dstDir.canonicalPath) return src
+        if (src.isDirectory && dstDir.canonicalPath.startsWith(src.canonicalPath + "/")) throw IOException("不能把文件夹移动到它自身里面")
+        val target = unique(dstDir, src.name)
+        onFile(src.name)
+        if (src.renameTo(target)) return target
+        copyInto(src, target, onFile)
+        delete(src)
+        return target
+    }
+
+    fun delete(f: File) {
+        if (f.isDirectory && !java.nio.file.Files.isSymbolicLink(f.toPath())) f.listFiles()?.forEach { delete(it) }
+        if (!f.delete() && f.exists()) throw IOException("无法删除 ${f.path}")
+    }
+
+    fun rename(f: File, newName: String): File {
+        val t = File(f.parentFile, validName(newName))
+        if (t.exists()) throw IOException("已存在同名文件：${t.name}")
+        if (!f.renameTo(t)) throw IOException("重命名失败")
+        return t
+    }
+
+    fun dirSize(f: File): Long = if (f.isDirectory) f.listFiles()?.sumOf { dirSize(it) } ?: 0 else f.length()
+
+    fun hash(f: File, algo: String): String {
+        val md = MessageDigest.getInstance(algo)
+        f.inputStream().use { i -> val b = ByteArray(1 shl 16); while (true) { val r = i.read(b); if (r < 0) break; md.update(b, 0, r) } }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    fun cacheDir(sub: String): File = File(YunKitApp.app.cacheDir, sub).apply { mkdirs() }
+}
+
+/** Plain SharedPreferences: bookmarks, last paths, view options. Nothing sensitive here. */
+object Prefs {
+    private val sp by lazy { YunKitApp.app.getSharedPreferences("yunkit", Context.MODE_PRIVATE) }
+
+    var bookmarks: List<String>
+        get() = sp.getString("bookmarks", "")!!.split('\n').filter { it.isNotBlank() }
+        set(v) { sp.edit().putString("bookmarks", v.distinct().joinToString("\n")).apply() }
+
+    fun toggleBookmark(path: String): Boolean {
+        val b = bookmarks
+        return if (path in b) { bookmarks = b - path; false } else { bookmarks = b + path; true }
+    }
+
+    var showHidden: Boolean
+        get() = sp.getBoolean("hidden", false)
+        set(v) { sp.edit().putBoolean("hidden", v).apply() }
+
+    var sort: Int
+        get() = sp.getInt("sort", 0)
+        set(v) { sp.edit().putInt("sort", v).apply() }
+
+    var wrap: Boolean
+        get() = sp.getBoolean("wrap", false)
+        set(v) { sp.edit().putBoolean("wrap", v).apply() }
+
+    fun lastPath(pane: Int): String? = sp.getString("path$pane", null)
+    fun setLastPath(pane: Int, p: String) = sp.edit().putString("path$pane", p).apply()
+}

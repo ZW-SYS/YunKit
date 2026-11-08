@@ -1,0 +1,92 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+android {
+    namespace = "io.github.zwsys.yunkit"
+    compileSdk = 37
+
+    defaultConfig {
+        applicationId = "io.github.zwsys.yunkit"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 2
+        versionName = "1.0.1"
+        // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
+        multiDexEnabled = true
+    }
+
+    androidResources {
+        localeFilters += listOf("zh-rCN", "zh", "en")
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        // jadx-core / smali use Java 11+ library APIs (List.of, java.nio.file …) on minSdk 26.
+        isCoreLibraryDesugaringEnabled = true
+    }
+
+    packaging {
+        resources.excludes += setOf(
+            "META-INF/DEPENDENCIES",
+            "META-INF/LICENSE*",
+            "META-INF/NOTICE*",
+            "META-INF/*.kotlin_module",
+            "META-INF/versions/**",
+            "DebugProbesKt.bin",
+        )
+    }
+
+    buildTypes {
+        getByName("release") {
+            // No signingConfig on purpose: the release APK is produced UNSIGNED.
+            // R8 is off: jadx/smali rely on reflection + ServiceLoader and R8 over them needs more RAM
+            // than the build sandbox has. multidex handles the method count instead.
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
+    }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
+
+configurations.configureEach {
+    // smali declares the ANTLR *tool* (+ StringTemplate, ANTLR2, jcommander CLI parser) as runtime deps;
+    // on device only antlr-runtime is needed.
+    exclude(group = "org.antlr", module = "antlr")
+    exclude(group = "org.antlr", module = "ST4")
+    exclude(group = "antlr", module = "antlr")
+    exclude(group = "com.beust", module = "jcommander")
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+
+    implementation(platform("androidx.compose:compose-bom:2026.06.01"))
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.material:material-icons-core:1.7.8")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    // Reverse-engineering engines (all pure Java, run on device)
+    implementation("com.android.tools.smali:smali:3.0.9")
+    implementation("com.android.tools.smali:smali-baksmali:3.0.9")
+    implementation("com.android.tools.smali:smali-dexlib2:3.0.9")
+    implementation("org.antlr:antlr-runtime:3.5.2")
+    implementation("io.github.skylot:jadx-core:1.5.6")
+    implementation("io.github.skylot:jadx-dex-input:1.5.6")
+    implementation("com.android.tools.build:apksig:9.5.1")
+}

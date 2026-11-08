@@ -1,0 +1,101 @@
+package io.github.zwsys.yunkit
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.core.content.FileProvider
+import io.github.zwsys.yunkit.screens.FileManagerScreen
+import io.github.zwsys.yunkit.ui.BusyOverlay
+import io.github.zwsys.yunkit.ui.Nav
+import io.github.zwsys.yunkit.ui.Ui
+import io.github.zwsys.yunkit.ui.YunKitTheme
+import java.io.File
+import java.lang.ref.WeakReference
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        current = WeakReference(this)
+        enableEdgeToEdge()
+        if (Nav.stack.isEmpty()) Nav.push(FileManagerScreen())
+        setContent { YunKitTheme { Root() } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        current = WeakReference(this)
+        Nav.top?.onResume()
+    }
+
+    @Composable
+    private fun Root() {
+        Box(Modifier.fillMaxSize().background(Color.White).systemBarsPadding()) {
+            val top = Nav.stack.lastOrNull()
+            if (top != null) key(top) { top.Content() }
+            BackHandler(enabled = true) {
+                val t = Nav.top
+                if (t != null && t.onBack()) return@BackHandler
+                if (Nav.stack.size > 1) Nav.pop() else finish()
+            }
+            Ui.dialog.value?.invoke()
+            Ui.busy.value?.let { BusyOverlay(it, Ui.busyProgress.value) }
+        }
+    }
+
+    companion object {
+        private var current: WeakReference<MainActivity>? = null
+        private fun act(): MainActivity? = current?.get()
+
+        fun requestStorage() {
+            val a = act() ?: return
+            if (Build.VERSION.SDK_INT >= 30) {
+                try {
+                    a.startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${a.packageName}")))
+                } catch (_: ActivityNotFoundException) {
+                    a.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+                }
+            } else {
+                a.requestPermissions(arrayOf(android.Manifest.permission.READ_EXTERNAL_STORAGE, android.Manifest.permission.WRITE_EXTERNAL_STORAGE), 1)
+            }
+        }
+
+        private fun uri(f: File): Uri = FileProvider.getUriForFile(YunKitApp.app, "${YunKitApp.app.packageName}.files", f)
+
+        fun install(f: File) {
+            val a = act() ?: return
+            if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {
+                Ui.confirm("需要安装权限", "请允许云匣安装应用，然后再试一次。", "去设置") {
+                    a.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${a.packageName}")))
+                }
+                return
+            }
+            try {
+                a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+            } catch (e: Exception) { Ui.error(e) }
+        }
+
+        fun openExternal(f: File) {
+            val a = act() ?: return
+            val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()) ?: "*/*"
+            try {
+                a.startActivity(Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "打开方式"))
+            } catch (e: Exception) { Ui.error(e) }
+        }
+    }
+}

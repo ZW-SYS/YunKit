@@ -1,0 +1,15 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+# never commit signing material
+*.jks
+*.keystore
+*.p12
+*.pk8
+
+# build outputs (APK + checksum are release artifacts, not source)
+out/*.apk

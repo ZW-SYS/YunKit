@@ -1,0 +1,380 @@
+package io.github.zwsys.yunkit.screens
+
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.zwsys.yunkit.BuildConfig
+import io.github.zwsys.yunkit.fs.FileOps
+import io.github.zwsys.yunkit.fs.FileTypes
+import io.github.zwsys.yunkit.fs.Prefs
+import io.github.zwsys.yunkit.ui.C
+import io.github.zwsys.yunkit.ui.Centered
+import io.github.zwsys.yunkit.ui.Chip
+import io.github.zwsys.yunkit.ui.FileIcon
+import io.github.zwsys.yunkit.ui.Ic
+import io.github.zwsys.yunkit.ui.IconBtn
+import io.github.zwsys.yunkit.ui.KV
+import io.github.zwsys.yunkit.ui.Line
+import io.github.zwsys.yunkit.ui.ListRow
+import io.github.zwsys.yunkit.ui.Loading
+import io.github.zwsys.yunkit.ui.Nav
+import io.github.zwsys.yunkit.ui.PrimaryButton
+import io.github.zwsys.yunkit.ui.Screen
+import io.github.zwsys.yunkit.ui.Section
+import io.github.zwsys.yunkit.ui.TopBar
+import io.github.zwsys.yunkit.ui.Ui
+import io.github.zwsys.yunkit.ui.io
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.io.File
+
+/** Image viewer: decoded with sampling to the screen size, pinch to zoom, drag to pan. */
+class ImageScreen(private val f: File, private val name: String = f.name) : Screen() {
+    private var bmp by mutableStateOf<Bitmap?>(null)
+    private var err by mutableStateOf<String?>(null)
+    private var info by mutableStateOf("")
+
+    @Composable
+    override fun Content() {
+        var scale by androidx.compose.runtime.remember { mutableFloatStateOf(1f) }
+        var offset by androidx.compose.runtime.remember { mutableStateOf(Offset.Zero) }
+        LaunchedEffect(Unit) {
+            if (bmp != null) return@LaunchedEffect
+            try {
+                val r = io {
+                    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeFile(f.path, o)
+                    if (o.outWidth <= 0) throw java.io.IOException("无法解码此图片")
+                    var s = 1
+                    while (o.outWidth / s > 4096 || o.outHeight / s > 4096) s *= 2
+                    val b = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s }) ?: throw java.io.IOException("无法解码此图片")
+                    Triple(b, o.outWidth, o.outHeight)
+                }
+                bmp = r.first; info = "${r.second} × ${r.third} · ${FileOps.size(f.length())}"
+            } catch (e: Throwable) { err = Ui.errText(e) }
+        }
+        Column(Modifier.fillMaxSize().background(Color.White)) {
+            TopBar(name, info) { IconBtn(Ic.Close, "重置缩放", { scale = 1f; offset = Offset.Zero }) }
+            Line()
+            Box(Modifier.fillMaxSize().background(C.Fill).pointerInput(Unit) {
+                detectTransformGestures { _, pan, zoom, _ -> scale = (scale * zoom).coerceIn(0.5f, 12f); offset += pan }
+            }, contentAlignment = Alignment.Center) {
+                val b = bmp
+                when {
+                    err != null -> Centered("无法显示", err)
+                    b == null -> Loading()
+                    else -> Image(b.asImageBitmap(), name, modifier = Modifier.fillMaxSize().graphicsLayer {
+                        scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y
+                    })
+                }
+            }
+        }
+    }
+}
+
+/** Recursive name search (substring or regex), optionally also inside small text files. */
+class SearchScreen(private val root: File, private val reveal: (File) -> Unit) : Screen() {
+    private var q by mutableStateOf("")
+    private var regex by mutableStateOf(false)
+    private var content by mutableStateOf(false)
+    private val results = mutableStateListOf<File>()
+    private var running by mutableStateOf(false)
+    private var scanned by mutableStateOf(0)
+    private var job: Job? = null
+
+    override fun onClose() { job?.cancel() }
+
+    private fun start() {
+        job?.cancel()
+        results.clear(); scanned = 0
+        if (q.isBlank()) return
+        val re = try { if (regex) Regex(q, RegexOption.IGNORE_CASE) else null } catch (e: Exception) { Ui.toast("正则表达式有误"); return }
+        val query = q; val inContent = content
+        running = true
+        job = Ui.scope.launch {
+            try {
+                io {
+                    val batch = ArrayList<File>()
+                    var last = System.currentTimeMillis()
+                    root.walkTopDown().onEnter { Prefs.showHidden || !it.name.startsWith(".") || it == root }.forEach { f ->
+                        if (!kotlin.coroutines.coroutineContext.isActive) return@io
+                        scanned++
+                        val nameHit = if (re != null) re.containsMatchIn(f.name) else f.name.contains(query, true)
+                        val hit = nameHit || (inContent && f.isFile && f.length() < 2_000_000 &&
+                            FileTypes.isTextual(FileTypes.kind(f.name)) &&
+                            try { val t = f.readText(); if (re != null) re.containsMatchIn(t) else t.contains(query, true) } catch (_: Exception) { false })
+                        if (hit && f != root) batch += f
+                        if (System.currentTimeMillis() - last > 300 && batch.isNotEmpty()) {
+                            val copy = ArrayList(batch); batch.clear(); last = System.currentTimeMillis()
+                            Ui.scope.launch { results.addAll(copy) }
+                        }
+                        if (results.size + batch.size >= 2000) return@io
+                    }
+                    val copy = ArrayList(batch)
+                    Ui.scope.launch { results.addAll(copy) }
+                }
+            } finally { running = false }
+        }
+    }
+
+    @Composable
+    override fun Content() {
+        Column(Modifier.fillMaxSize().background(Color.White)) {
+            TopBar("搜索", root.path)
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) { SmallField(q, { q = it }, "文件名关键字或正则") }
+                    Spacer(Modifier.width(8.dp))
+                    PrimaryButton(if (running) "停止" else "搜索") { if (running) job?.cancel() else start() }
+                }
+                Row(Modifier.padding(vertical = 8.dp)) {
+                    Chip("正则", regex) { regex = !regex }
+                    Chip("同时搜索文本内容", content) { content = !content }
+                }
+                Text(if (running) "已扫描 $scanned 项，找到 ${results.size} 个…" else if (scanned > 0) "共扫描 $scanned 项，找到 ${results.size} 个" else "",
+                    fontSize = 12.sp, color = C.Text2)
+            }
+            Line()
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(results) { f ->
+                    val k = FileTypes.kind(f.name, f.isDirectory)
+                    ListRow(f.name, f.parent, leading = { FileIcon(k, f, 26.dp) },
+                        onLongClick = { Nav.pop(); reveal(f.parentFile ?: f) }) {
+                        if (f.isDirectory) { Nav.pop(); reveal(f) } else Opener.open(f)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Minimal local file picker used by tools (choose APK / dex / keystore / output dir). */
+class PickFileScreen(
+    private val title: String,
+    start: File = storageRoot,
+    private val accept: (File) -> Boolean,
+    private val pickDir: Boolean = false,
+    private val onPick: (File) -> Unit,
+) : Screen() {
+    private var dir by mutableStateOf(start)
+    private var items by mutableStateOf<List<File>>(emptyList())
+    private var err by mutableStateOf<String?>(null)
+
+    override fun onBack(): Boolean {
+        val p = dir.parentFile ?: return false
+        if (dir.path == "/") return false
+        dir = p; return true
+    }
+
+    @Composable
+    override fun Content() {
+        LaunchedEffect(dir) {
+            try {
+                items = io { (dir.listFiles() ?: throw java.io.IOException("无法读取此文件夹")).filter { Prefs.showHidden || !it.name.startsWith(".") }
+                    .filter { it.isDirectory || (!pickDir && accept(it)) }
+                    .sortedWith(compareByDescending<File> { it.isDirectory }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }) }
+                err = null
+            } catch (e: Throwable) { err = Ui.errText(e); items = emptyList() }
+        }
+        Column(Modifier.fillMaxSize().background(Color.White)) {
+            TopBar(title, dir.path) {
+                if (pickDir) IconBtn(Ic.Check, "选择此文件夹", { Nav.pop(); onPick(dir) }, tint = C.Blue)
+            }
+            Line()
+            if (err != null) Centered("无法打开", err)
+            LazyColumn(Modifier.fillMaxSize()) {
+                if (dir.parentFile != null) item { ListRow("..", "上级目录", Ic.Up) { dir = dir.parentFile!! } }
+                items(items, key = { it.path }) { f ->
+                    val k = FileTypes.kind(f.name, f.isDirectory)
+                    ListRow(f.name, if (f.isDirectory) null else FileOps.size(f.length()), leading = { FileIcon(k, f, 26.dp) }) {
+                        if (f.isDirectory) dir = f else { Nav.pop(); onPick(f) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
+    @Composable
+    override fun Content() {
+        Column(Modifier.fillMaxSize().background(Color.White).verticalScroll(rememberScrollState())) {
+            TopBar("工具", large = true)
+            Section("可用")
+            ListRow("APK 签名", "默认密钥或导入 JKS / PKCS12 / BKS，V1–V3", Ic.Key) { pickApk("选择要签名的 APK") { Nav.push(SignScreen(it)) } }
+            ListRow("APK 优化（Zipalign 对齐）", "4 字节对齐，.so 按 4096 页对齐", Ic.Align) { pickApk("选择要对齐的 APK / ZIP") { ApkTools.zipalign(it) } }
+            ListRow("APK 信息", "包名、版本、权限、签名证书", Ic.Info) { pickApk("选择 APK") { Nav.push(ApkInfoScreen(it)) } }
+            ListRow("签名校验", "用 apksig 校验 APK 签名", Ic.Check) { pickApk("选择 APK") { ApkTools.verify(it) } }
+            ListRow("Dex 编辑器", "Smali 浏览、搜索、编辑、回编译", Ic.Dex) { pickDex() }
+            ListRow("Smali 转 Java", "在 Dex 编辑器中选类 →「查看 Java（jadx）」", Ic.Java) { pickDex() }
+            ListRow("已安装应用", "列出本机应用，查看信息、提取 APK", Ic.Apps) { Nav.push(InstalledAppsScreen()) }
+            ListRow("文本编辑器", "打开任意文本 / 代码文件", Ic.Edit) {
+                Nav.push(PickFileScreen("选择要编辑的文件", accept = { true }) { f -> Opener.text(f, f.name, null) })
+            }
+            ListRow("搜索", "在内部存储中按名称 / 正则 / 内容搜索", Ic.Search) {
+                Nav.push(SearchScreen(storageRoot) { dir -> if (fm != null) { Nav.pop(); fm.cur.go(io.github.zwsys.yunkit.fs.Loc.Local(dir)) } })
+            }
+            if (fm != null) ListRow("书签", "常用目录与已收藏的文件夹", Ic.Bookmark) { Nav.pop(); fm.bookmarks() }
+            Section("开发中")
+            listOf("Arsc++ / AXML 深度编辑", "XML 翻译 / 翻译模式", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
+                "十六进制编辑（保存）", "网络存储（SFTP / SMB / WebDAV）", "Root 操作与插件").forEach {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(it, fontSize = 14.sp, color = C.Text3, modifier = Modifier.weight(1f))
+                    Text("开发中", fontSize = 11.sp, color = C.Text3,
+                        modifier = Modifier.background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+                }
+            }
+            Spacer(Modifier.height(32.dp))
+        }
+    }
+
+    private fun pickDex() = Nav.push(PickFileScreen("选择 APK 或 DEX", accept = { FileTypes.ext(it.name) in setOf("apk", "dex", "jar", "zip") }) { f ->
+        if (FileTypes.ext(f.name) == "dex") Nav.push(DexClassesScreen(f)) else DexClassesScreen.openApk(f)
+    })
+
+    private fun pickApk(title: String, then: (File) -> Unit) =
+        Nav.push(PickFileScreen(title, accept = { FileTypes.ext(it.name) in setOf("apk", "apks", "zip", "jar", "aab") }, onPick = then))
+}
+
+/** Installed packages via PackageManager: label, package, version, icon; info / extract base APK. */
+class InstalledAppsScreen : Screen() {
+    private class App(val label: String, val pkg: String, val version: String, val system: Boolean, val ai: android.content.pm.ApplicationInfo)
+
+    private var all by mutableStateOf<List<App>?>(null)
+    private var err by mutableStateOf<String?>(null)
+    private var showSystem by mutableStateOf(false)
+    private var q by mutableStateOf("")
+
+    @Composable
+    override fun Content() {
+        LaunchedEffect(Unit) {
+            if (all != null) return@LaunchedEffect
+            try {
+                all = io {
+                    val pm = io.github.zwsys.yunkit.YunKitApp.app.packageManager
+                    @Suppress("DEPRECATION")
+                    pm.getInstalledPackages(0).mapNotNull { pi ->
+                        val ai = pi.applicationInfo ?: return@mapNotNull null
+                        val label = try { ai.loadLabel(pm).toString() } catch (_: Throwable) { pi.packageName }
+                        App(label, pi.packageName, pi.versionName ?: "", (ai.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0, ai)
+                    }.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.label })
+                }
+            } catch (e: Throwable) { err = Ui.errText(e) }
+        }
+        val list = all?.filter { (showSystem || !it.system) && (q.isEmpty() || it.label.contains(q, true) || it.pkg.contains(q, true)) }
+        Column(Modifier.fillMaxSize().background(Color.White)) {
+            TopBar("已安装应用", list?.let { "${it.size} 个" })
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Box(Modifier.fillMaxWidth().background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) { SmallField(q, { q = it }, "按名称或包名过滤") }
+                Row(Modifier.padding(vertical = 8.dp)) { Chip("显示系统应用", showSystem) { showSystem = !showSystem } }
+            }
+            Line()
+            when {
+                err != null -> Centered("无法读取应用列表", err)
+                list == null -> Loading()
+                list.isEmpty() -> Centered("没有匹配的应用")
+                else -> LazyColumn(Modifier.fillMaxSize()) {
+                    items(list, key = { it.pkg }) { a ->
+                        ListRow(a.label, a.pkg + (if (a.version.isNotEmpty()) " · " + a.version else ""), leading = { AppIcon(a.ai) }) { menu(a) }
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun AppIcon(ai: android.content.pm.ApplicationInfo) {
+        var bmp by androidx.compose.runtime.remember(ai.packageName) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+        LaunchedEffect(ai.packageName) { bmp = io.github.zwsys.yunkit.ui.ApkIcons.loadInstalled(ai) }
+        val b = bmp
+        if (b != null) androidx.compose.foundation.Image(b, null, modifier = Modifier.size(30.dp))
+        else androidx.compose.material3.Icon(Ic.Android, null, tint = io.github.zwsys.yunkit.ui.FileIcons.color(io.github.zwsys.yunkit.fs.Kind.Apk), modifier = Modifier.size(30.dp))
+    }
+
+    private fun menu(a: App) {
+        val src = File(a.ai.sourceDir ?: "")
+        val opts = listOf("APK 信息", "提取 APK 到 YunKit/apks", "复制包名")
+        Ui.choose(a.label, opts) { i ->
+            when (i) {
+                0 -> Nav.push(ApkInfoScreen(src))
+                1 -> Ui.task("正在提取…") {
+                    val out = io {
+                        val dir = File(storageRoot, "YunKit/apks").apply { mkdirs() }
+                        val name = (a.label.replace(Regex("[\\\\/:*?\"<>|]"), "_") + "_" + a.version.ifEmpty { a.pkg }).take(80) + ".apk"
+                        val t = FileOps.unique(dir, name)
+                        src.inputStream().use { inp -> t.outputStream().use { o -> inp.copyTo(o, 1 shl 16) } }
+                        t
+                    }
+                    val splits = a.ai.splitSourceDirs?.size ?: 0
+                    Ui.message("已提取", out.path + if (splits > 0) "\n\n注意：此应用还有 $splits 个拆分 APK（split），这里只提取了 base.apk。" else "")
+                }
+                2 -> {
+                    val cm = io.github.zwsys.yunkit.YunKitApp.app.getSystemService(android.content.ClipboardManager::class.java)
+                    cm?.setPrimaryClip(android.content.ClipData.newPlainText("package", a.pkg)); Ui.toast("已复制包名")
+                }
+            }
+        }
+    }
+}
+
+class AboutScreen : Screen() {
+    @Composable
+    override fun Content() {
+        Column(Modifier.fillMaxSize().background(Color.White).verticalScroll(rememberScrollState())) {
+            TopBar("关于云匣", large = true, subtitle = "YunKit ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）")
+            Text("开源的文件管理器与 APK 逆向工具箱。全部代码原创，核心能力来自下列开源库。", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+            Section("项目")
+            KV("维护者", "张云安（ZW-SYS）")
+            KV("联系邮箱", "cranecloud@hotmail.com")
+            KV("许可证", "GNU GPL-3.0")
+            KV("包名", BuildConfig.APPLICATION_ID, mono = true)
+            Section("开源库致谢")
+            KV("smali / baksmali", "BSD-3-Clause · Google（原作者 JesusFreke）")
+            KV("dexlib2", "BSD-3-Clause")
+            KV("jadx-core", "Apache-2.0 · skylot")
+            KV("apksig", "Apache-2.0 · AOSP")
+            KV("Jetpack Compose", "Apache-2.0 · Google")
+            KV("Kotlin 协程", "Apache-2.0 · JetBrains")
+            KV("Guava / ANTLR3", "Apache-2.0 / BSD")
+            Section("说明")
+            Text("云匣只提供通用的文件与逆向工具，不包含任何针对特定应用的破解脚本。请只在你有权处理的文件上使用。",
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
+            Spacer(Modifier.height(40.dp))
+        }
+    }
+}

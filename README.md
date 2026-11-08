@@ -1,0 +1,88 @@
+# 云匣 YunKit
+
+开源的 Android 文件管理器 + APK 逆向工具箱。界面简体中文，白底单一蓝色，单色线性图标。
+
+- 维护者：**张云安（ZW-SYS）**
+- 联系邮箱：cranecloud@hotmail.com
+- 许可证：**GPL-3.0**（见 [LICENSE](LICENSE)）
+- 包名：`io.github.zwsys.yunkit` · 版本 1.0.1（versionCode 2）· Android 8.0（API 26）及以上
+
+云匣是一个从零编写的「同类工具」：功能方向参考了 MT 管理器这类工具，但**所有代码均为原创**，没有使用 MT 管理器的任何代码；繁重的逆向工作交给成熟的开源库完成（见下方致谢）。云匣只提供通用的文件与逆向工具，**不包含任何针对特定应用的破解脚本**，请只在你有权处理的文件上使用。
+
+## 下载与安装
+
+发布形式：**维护者签名的 APK，下载即可安装；自行编译的可自签。**
+
+本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.0.1-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
+
+```bash
+apksigner sign --ks 你的密钥库.jks --out YunKit-1.0.1.apk out/YunKit-1.0.1-unsigned-aligned.apk
+```
+
+首次打开时请授予「所有文件访问权限」（Android 11+），否则只能浏览应用自己的目录。云匣不申请网络权限；1.0.1 起声明 `QUERY_ALL_PACKAGES`，仅用于「工具 → 已安装应用」列出本机应用。
+
+更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 功能清单（1.0.1）
+
+### 文件管理
+- 双窗格浏览：**任何宽度（含手机竖屏）都左右并排显示两个窗格**（类似 MT 管理器），点哪个窗格里的条目就直接在那个窗格操作，无需切换；当前窗格白底、路径栏高亮，另一个窗格浅灰；复制、移动的目标就是另一个窗格
+- 按类型显示不同的彩色图标（文件夹、图片、视频、音频、压缩包、APK、Dex、文本、代码、HTML、PDF、字体、so 库、密钥库…）；**APK 文件直接显示它自己的应用图标**（后台解析并缓存）
+- 复制 / 移动 / 重命名 / 删除 / 新建文件和文件夹 / 压缩为 ZIP
+- 批量多选：长按进入；全选、反选、按类型（扩展名）选择
+- 当前目录名称过滤（支持正则）；递归搜索（文件名关键字或正则，可同时搜索文本内容）
+- 书签：内部存储、下载、根目录 + 自定义书签
+- 把 **ZIP / JAR / APK 当作文件夹浏览**，并在里面添加（从另一窗格复制进去）、解压（复制到另一窗格）、删除、重命名、新建；未改动的条目原样拷贝（不重新压缩），STORED 条目保持对齐
+- 文件属性：大小、时间、权限、MD5 / SHA-1 / SHA-256；压缩包内条目显示压缩方式与 CRC32
+- 排序（名称 / 时间 / 大小 / 类型）、显示隐藏文件
+
+### 查看与编辑
+- 语法高亮文本编辑器：Smali、Java/Kotlin/C 类、XML/HTML、JSON、脚本/配置文件；行号、自动换行、撤销/重做、查找/替换（正则、忽略大小写）、跳转到行；自动识别 UTF-8 / UTF-16（BOM）/ GBK 并按原编码保存
+- 大文件：60 万字符以上自动切换「大文件模式」（按行懒加载渲染，点行编辑，支持查找和全部替换），最大 32 MB
+- 压缩包内的文本可以直接编辑，保存时写回压缩包
+- 二进制 XML（APK 里的 AndroidManifest.xml、res/*.xml）只读解码显示
+- 图片查看器：按屏幕采样解码、双指缩放、拖动
+- APK 信息：应用名、图标、包名、版本、最低/目标 SDK、权限列表、Dex 数量、原生库 ABI、签名状态与证书（主体、有效期、MD5/SHA-1/SHA-256、公钥指纹）
+
+### APK 逆向
+- **APK 签名**：云匣默认密钥（首次使用时在本机生成的 RSA-2048 自签名证书）或导入自己的 **JKS / PKCS12 / BKS** 密钥库；可选 V1 / V2 / V3；签名后自动用 apksig 校验
+- **Zipalign**：4 字节对齐，`lib/*.so` 按 4096 页对齐；可先检查是否已对齐
+- **Dex 编辑器**：打开 APK（单个或全部 classesN.dex）或 .dex 文件；按包浏览类、按类名过滤、Smali 全文搜索（正则）；编辑 Smali 后即时汇编校验（语法错误给出行列号），删除类；「编译并保存」重新生成 dex 并写回（原文件自动备份为 `.bak`），写回 APK 后可直接跳转签名
+- **Smali → Java**：用 jadx 反编译单个类（含内部类），只读查看
+
+### 工具页
+「工具」分两组：**可用**（APK 签名、APK 优化 / Zipalign、APK 信息、签名校验、Dex 编辑器、Smali 转 Java、已安装应用、文本编辑器、搜索、书签）在上；**开发中**（灰色）在下。
+- **已安装应用**（1.0.1 新增）：列出本机应用（可显示系统应用、按名称 / 包名过滤），带应用图标；查看 APK 信息、把 base.apk 提取到 `内部存储/YunKit/apks/`、复制包名
+
+### 本版未提供（功能开发中）
+Arsc++ / AXML 深度编辑、XML 翻译 / 翻译模式、RES 资源混淆、DEX 对抗 / 反混淆 / 字符串解密、Dex 对比、十六进制编辑保存、网络存储（SFTP / SMB / WebDAV）、流程图、Root 操作、插件。
+
+## 编译
+
+```bash
+./scripts/build.sh            # 一键构建：out/YunKit-1.0.1-unsigned-aligned.apk + out/SHA256.txt
+./scripts/test-engines.sh     # 在电脑上测试 ZIP/对齐、smali 往返、jadx、apksig 签名、AXML 解码
+```
+
+需要 JDK 17、Android SDK（compileSdk 37，build-tools 35.0.0）。Gradle 9.8.2，AGP 9.3.0，Kotlin Compose 插件 2.4.10，Jetpack Compose + Material 3。详细说明见 [notes/NOTES.md](notes/NOTES.md)。
+
+## 开源库致谢
+
+| 库 | 用途 | 许可证 |
+|---|---|---|
+| [smali / baksmali / dexlib2](https://github.com/google/smali)（Google 维护，原作者 JesusFreke） | dex ⇄ smali 反汇编与汇编、dex 写出 | BSD-3-Clause |
+| [jadx-core / jadx-dex-input](https://github.com/skylot/jadx)（skylot） | Smali → Java 只读反编译 | Apache-2.0 |
+| [apksig](https://android.googlesource.com/platform/tools/apksig/)（AOSP） | APK 签名（V1–V3）与校验 | Apache-2.0 |
+| ANTLR 3 runtime | smali 语法解析 | BSD |
+| Guava | smali / jadx 依赖 | Apache-2.0 |
+| Jetpack Compose、Material 3、AndroidX | 界面 | Apache-2.0 |
+| Kotlin、kotlinx.coroutines | 语言与异步 | Apache-2.0 |
+| desugar_jdk_libs_nio | 在 API 26 上提供 java.nio.file 等 Java 11 API | GPL-2.0 with Classpath Exception |
+
+感谢以上项目的作者与维护者。
+
+## 许可证
+
+Copyright (C) 2026 张云安（ZW-SYS）
+
+本程序是自由软件：你可以依据自由软件基金会发布的 GNU 通用公共许可证第 3 版（GPL-3.0）重新发布和修改它。本程序不提供任何担保。完整条款见 [LICENSE](LICENSE)。
