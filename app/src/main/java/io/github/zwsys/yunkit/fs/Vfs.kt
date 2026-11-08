@@ -46,7 +46,7 @@ sealed class Loc {
 object Vfs {
     fun list(loc: Loc, showHidden: Boolean): List<Node> = when (loc) {
         is Loc.Local -> {
-            val arr = loc.dir.listFiles() ?: throw IOException("无法读取此文件夹（可能需要授予「所有文件访问权限」）")
+            val arr = PathFallback.list(loc.dir) ?: throw IOException("无法读取此文件夹（可能需要授予「所有文件访问权限」）")
             arr.filter { showHidden || !it.name.startsWith(".") }.map {
                 val d = it.isDirectory
                 Node(it.name, d, if (d) 0 else it.length(), it.lastModified(), it, null, if (d) (it.list()?.size ?: -1) else -1)

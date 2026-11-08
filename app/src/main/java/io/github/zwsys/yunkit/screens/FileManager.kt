@@ -236,7 +236,7 @@ class FileManagerScreen : Screen() {
                 Box(Modifier.size(40.dp).clickable(enabled = canUp) { p.up() }, contentAlignment = Alignment.Center) {
                     Icon(Ic.Up, "上级目录", tint = if (canUp) C.Blue else C.Text3, modifier = Modifier.size(20.dp))
                 }
-                Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+                Column(Modifier.weight(1f).clickable { jumpTo(p) }.padding(vertical = 4.dp)) {
                     Text(p.loc.display, fontSize = 12.sp, lineHeight = 15.sp, color = C.Blue, maxLines = 1, fontWeight = FontWeight.Medium,
                         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
                     val dirs = p.items.count { it.isDir }
@@ -253,6 +253,17 @@ class FileManagerScreen : Screen() {
                     modifier = Modifier.background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
             }
             Line()
+        }
+    }
+
+    /** Tap the path bar: type any absolute path and jump the active pane there. */
+    private fun jumpTo(p: Pane) {
+        val init = (p.loc as? Loc.Local)?.dir?.path ?: storageRoot.path
+        Ui.input("跳转到目录", init, "输入绝对路径，如 /storage/emulated/0/Download") { raw ->
+            val f = io.github.zwsys.yunkit.fs.PathFallback.resolve(raw, (p.loc as? Loc.Local)?.dir ?: storageRoot) ?: return@input
+            // A file path opens its folder and highlights the file.
+            if (f.isFile) { p.go(Loc.Local(f.parentFile ?: f)); p.highlight = f.name; p.refresh() }
+            else p.go(Loc.Local(f))
         }
     }
 
@@ -277,7 +288,7 @@ class FileManagerScreen : Screen() {
                 p.error != null -> Centered("无法打开", p.error) {
                     Spacer(Modifier.height(12.dp))
                     PrimaryButton("返回上级") { active = index; p.up() }
-                    if (p.loc is Loc.Local) {
+                    if (p.loc is Loc.Local && !(Elevated.ready && (p.error ?: "").let { it.contains("Shizuku 当前以 adb") || it.contains("提权") })) {
                         Spacer(Modifier.height(8.dp))
                         PrimaryButton(if (Elevated.ready) "用 ${Elevated.mode.label} 查看" else "提权查看（Shizuku / Root）") {
                             active = index

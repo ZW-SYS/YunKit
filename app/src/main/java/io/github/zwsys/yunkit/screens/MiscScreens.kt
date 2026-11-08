@@ -207,7 +207,7 @@ class PickFileScreen(
     override fun Content() {
         LaunchedEffect(dir) {
             try {
-                items = io { (dir.listFiles() ?: throw java.io.IOException("无法读取此文件夹")).filter { Prefs.showHidden || !it.name.startsWith(".") }
+                items = io { (io.github.zwsys.yunkit.fs.PathFallback.list(dir) ?: throw java.io.IOException("无法读取此文件夹（可点右上角输入路径跳转）")).filter { Prefs.showHidden || !it.name.startsWith(".") }
                     .filter { it.isDirectory || (!pickDir && accept(it)) }
                     .sortedWith(compareByDescending<File> { it.isDirectory }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }) }
                 err = null
@@ -215,6 +215,13 @@ class PickFileScreen(
         }
         Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar(title, dir.path) {
+                IconBtn(Ic.Edit, "输入路径", {
+                    Ui.input("跳转到目录", dir.path, "输入绝对路径，~ 表示内部存储") { raw ->
+                        val f = io.github.zwsys.yunkit.fs.PathFallback.resolve(raw, dir) ?: return@input
+                        if (f.isFile) { if (pickDir || !accept(f)) dir = f.parentFile ?: dir else { Nav.pop(); onPick(f) } }
+                        else dir = f
+                    }
+                })
                 if (pickDir) IconBtn(Ic.Check, "选择此文件夹", { Nav.pop(); onPick(dir) }, tint = C.Blue)
             }
             if (pickDir) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {

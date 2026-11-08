@@ -167,3 +167,30 @@ object Prefs {
     fun lastPath(pane: Int): String? = sp.getString("path$pane", null)
     fun setLastPath(pane: Int, p: String) = sp.edit().putString("path$pane", p).apply()
 }
+
+/**
+ * Directories like /storage/emulated are not listable by apps, yet they sit on the way to internal
+ * storage. When listing fails for an ancestor of a known root, show the next path segment instead.
+ */
+object PathFallback {
+    private fun roots(): List<File> = listOfNotNull(android.os.Environment.getExternalStorageDirectory())
+
+    fun list(dir: File): Array<File>? {
+        dir.listFiles()?.let { return it }
+        val base = dir.path.trimEnd('/').ifEmpty { "" } + "/"
+        val kids = roots().mapNotNull { r ->
+            val rp = r.path.trimEnd('/') + "/"
+            if (rp.length > base.length && rp.startsWith(base)) File(base + rp.substring(base.length).substringBefore('/')) else null
+        }.distinctBy { it.path }
+        return if (kids.isEmpty()) null else kids.toTypedArray()
+    }
+
+    /** "~" = internal storage; relative paths resolve against [cwd]. */
+    fun resolve(raw: String, cwd: File): File? {
+        var p = raw.trim().ifEmpty { return null }
+        val home = android.os.Environment.getExternalStorageDirectory().path
+        if (p == "~" || p.startsWith("~/")) p = home + p.removePrefix("~")
+        if (!p.startsWith("/")) p = cwd.path.trimEnd('/') + "/" + p
+        return File(p)
+    }
+}

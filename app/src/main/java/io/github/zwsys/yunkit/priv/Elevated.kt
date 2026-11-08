@@ -154,7 +154,13 @@ object Elevated {
         if (nodes.isEmpty()) {
             // Fallback for shells without find/stat: names only, '/' marks folders.
             val r2 = exec("ls -1Ap ${q(base)}")
-            if (r2.code != 0 && r2.text.isBlank()) throw IOException("提权列目录失败：" + r2.err.ifEmpty { "退出码 ${r2.code}" })
+            if (r2.code != 0 && r2.text.isBlank()) {
+                if (r2.err.contains("Permission denied", true) && mode == Mode.Shizuku && shizukuUid() != 0)
+                    throw IOException("Shizuku 当前以 adb 身份运行（uid ${shizukuUid()}），安卓系统本身不允许这个身份读取 $base。\n" +
+                        "要看这里需要 Root，或让 Shizuku 以 root 方式启动。\n" +
+                        "adb 身份能打开的：Android/data、Android/obb、/data/local/tmp、/system、/vendor 等。")
+                throw IOException("提权列目录失败：" + r2.err.ifEmpty { "退出码 ${r2.code}" })
+            }
             nodes = r2.text.lineSequence().filter { it.isNotBlank() }.map { n ->
                 val d = n.endsWith("/"); val name = n.trimEnd('/')
                 Node(name, d, 0, 0, File(prefix + name), null, -1)
