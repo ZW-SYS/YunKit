@@ -117,7 +117,9 @@ class Pane(val id: Int) {
                 val l = loc
                 var elev = false
                 val r = io {
-                    val raw = if (l is Loc.Local && forceElevated && Elevated.ready) { elev = true; Elevated.list(l.dir.path, Prefs.showHidden) }
+                    Elevated.restore()
+                    val unreadable = l is Loc.Local && (!l.dir.canRead() || l.dir.list() == null)
+                    val raw = if (l is Loc.Local && (forceElevated || unreadable) && Elevated.ready) { elev = true; Elevated.list(l.dir.path, Prefs.showHidden) }
                     else try { Vfs.list(l, Prefs.showHidden) } catch (e: Throwable) {
                         // A folder the app may not read (/data, /data/data/…): fall back to the elevated shell
                         // only when the user has already authorised Shizuku / root.

@@ -18,3 +18,7 @@
 
 ## 1.0.0（versionCode 1）
 - 首个版本：双窗格文件管理、压缩包浏览与编辑、语法高亮文本编辑器、APK 信息 / 签名 / Zipalign、Dex 编辑器、Smali → Java（jadx）。
+
+## 1.0.3（2026-11-08）
+- 修复：Shizuku 授权后进入受限目录报 “process hasn't exited”、要连点多次才能打开（Shizuku 远程进程不支持带超时的 waitFor，改为看门狗线程阻塞等待）。
+- 修复：重启应用后 Shizuku 授权未自动恢复；已授权时进入不可读目录直接走提权列表，不再先报错。

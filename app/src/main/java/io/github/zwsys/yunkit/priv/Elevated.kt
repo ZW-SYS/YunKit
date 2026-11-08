@@ -112,10 +112,26 @@ object Elevated {
         val errT = Thread { try { p.errorStream.copyTo(errBuf) } catch (_: Throwable) {} }.apply { start() }
         val out = java.io.ByteArrayOutputStream()
         p.inputStream.use { it.copyTo(sink ?: out, 1 shl 16) }
-        val finished = p.waitFor(timeoutSec, TimeUnit.SECONDS)
+        // Shizuku's remote process does not support Process.waitFor(timeout, unit): the JDK default polls
+        // exitValue(), and the remote side throws "process hasn't exited" as a non-IllegalThreadState error
+        // until the process really ends. Use the plain blocking waitFor() on a watchdog thread instead.
+        val code = waitExit(p, timeoutSec)
         errT.join(2000)
-        if (!finished) { p.destroy(); throw IOException("提权命令超时") }
-        return Result(p.exitValue(), out.toByteArray(), errBuf.toString().trim())
+        return Result(code, out.toByteArray(), errBuf.toString().trim())
+    }
+
+    private fun waitExit(p: Process, timeoutSec: Long): Int {
+        var code: Int? = null
+        var err: Throwable? = null
+        val t = Thread { try { code = p.waitFor() } catch (e: Throwable) { err = e } }.apply { isDaemon = true; start() }
+        t.join(timeoutSec * 1000)
+        if (t.isAlive) { try { p.destroy() } catch (_: Throwable) {}; throw IOException("提权命令超时") }
+        code?.let { return it }
+        // waitFor itself failed: poll exitValue a few times, tolerating "not exited yet" from the remote side.
+        repeat(50) {
+            try { return p.exitValue() } catch (_: Throwable) { Thread.sleep(40) }
+        }
+        throw IOException("提权命令未正常结束：" + (err?.message ?: "未知"))
     }
 
     fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
