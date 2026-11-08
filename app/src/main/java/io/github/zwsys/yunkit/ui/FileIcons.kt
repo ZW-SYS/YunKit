@@ -47,7 +47,7 @@ object FileIcons {
     }
 
     fun color(k: Kind): Color = when (k) {
-        Kind.Dir -> C.Blue
+        Kind.Dir -> Color(0xFF3482FF)     // Miuix blue
         Kind.Image -> Color(0xFF2DA44E)     // green
         Kind.Video -> Color(0xFFD9480F)     // orange-red
         Kind.Audio -> Color(0xFFC2255C)     // magenta

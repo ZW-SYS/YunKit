@@ -48,6 +48,7 @@ import io.github.zwsys.yunkit.ui.Line
 import io.github.zwsys.yunkit.ui.Loading
 import io.github.zwsys.yunkit.ui.Nav
 import io.github.zwsys.yunkit.ui.Screen
+import io.github.zwsys.yunkit.ui.SyntaxColors
 import io.github.zwsys.yunkit.ui.TopBar
 import io.github.zwsys.yunkit.ui.Ui
 import io.github.zwsys.yunkit.ui.io
@@ -92,11 +93,11 @@ object TextIO {
  * - Larger: "大文件模式" — a lazily rendered, line-numbered view; tap a line to edit just that line.
  */
 class TextEditorScreen(
-    private val title: String,
-    private val subtitle: String?,
-    private val lang: Lang,
+    title: String,
+    subtitle: String?,
+    lang: Lang,
     private val loader: suspend () -> String,
-    private val saver: (suspend (String) -> Unit)?,
+    saver: (suspend (String) -> Unit)?,
     private val extra: List<Pair<String, (String) -> Unit>> = emptyList(),
 ) : Screen() {
     companion object {
@@ -107,8 +108,28 @@ class TextEditorScreen(
             return TextEditorScreen(displayName, sub, Highlight.langFor(displayName),
                 loader = { io { TextIO.load(f).also { loaded = it }.text } },
                 saver = if (readOnly) null else { t -> io { f.writeBytes(TextIO.encode(t, loaded)); onSaved?.invoke(f) } })
+                .also { if (onSaved == null) it.boundFile = f }
         }
+
+        /**
+         * A brand-new, unsaved document. The first 保存 asks for a file name and a destination folder
+         * (prefilled with [dir]); after that the editor is bound to the written file and saves overwrite it.
+         */
+        fun newDocument(dir: File = storageRoot, onSaved: ((File) -> Unit)? = null): TextEditorScreen =
+            TextEditorScreen("未命名", "新文档 · 未保存", Highlight.langFor("untitled.txt"), loader = { "" }, saver = null).also {
+                it.newDocDir = dir; it.onNewSaved = onSaved
+            }
     }
+
+    private var title by mutableStateOf(title)
+    private var subtitle by mutableStateOf(subtitle)
+    private var lang by mutableStateOf(lang)
+    private var saver by mutableStateOf(saver)
+    /** Set while this is an unsaved new document: the default destination folder. */
+    private var newDocDir by mutableStateOf<File?>(null)
+    private var onNewSaved: ((File) -> Unit)? = null
+    /** The real file this editor writes to (for 「定位」), when known. */
+    var boundFile: File? = null
 
     private var value by mutableStateOf(TextFieldValue(""))
     private var lines by mutableStateOf<List<String>>(emptyList())
@@ -128,7 +149,7 @@ class TextEditorScreen(
     private var scrollTarget by mutableIntStateOf(-1)
     private var lineTarget by mutableIntStateOf(-1)
     private var layout: TextLayoutResult? = null
-    private val readOnly get() = saver == null
+    private val readOnly get() = saver == null && newDocDir == null
     private var pendingLine = -1
 
     /** Jump to a 1-based line once the text is loaded. */
@@ -157,9 +178,64 @@ class TextEditorScreen(
     }
 
     private fun save(after: () -> Unit = {}) {
+        val nd = newDocDir
+        if (saver == null && nd != null) { saveAs("untitled.txt", nd, after); return }
         val s = saver ?: return
         val t = text()
         Ui.task("正在保存…") { s(t); dirty = false; Ui.toast("已保存"); after() }
+    }
+
+    /** Save dialog for a new document: file name + destination folder (folder picker), collision handling. */
+    private fun saveAs(name: String, dir: File, after: () -> Unit = {}) {
+        Ui.dialog.value = { SaveAsDialog(name, dir, after) }
+    }
+
+    @Composable
+    private fun SaveAsDialog(initialName: String, dir: File, after: () -> Unit) {
+        var name by remember { mutableStateOf(initialName) }
+        io.github.zwsys.yunkit.ui.MxDialog("保存新文件") {
+            io.github.zwsys.yunkit.ui.Field(name, { name = it }, "文件名")
+            androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 10.dp))
+            Text("保存到", fontSize = 12.sp, color = C.Text3)
+            Row(Modifier.fillMaxWidth().background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .clickable {
+                    Ui.dismiss()
+                    Nav.push(PickFileScreen("选择保存位置", start = dir, accept = { false }, pickDir = true) { d -> saveAs(name, d, after) })
+                }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(dir.path, fontSize = 13.sp, color = C.Text, modifier = Modifier.weight(1f))
+                Text("更改", fontSize = 13.sp, color = C.Blue)
+            }
+            io.github.zwsys.yunkit.ui.DialogButtons("保存") {
+                val n = try { io.github.zwsys.yunkit.fs.FileOps.validName(name.trim()) } catch (e: Exception) { Ui.toast(Ui.errText(e)); return@DialogButtons }
+                Ui.dismiss()
+                val target = File(dir, n)
+                if (target.exists()) {
+                    val alt = io.github.zwsys.yunkit.fs.FileOps.unique(dir, n)
+                    Ui.choose("已存在「$n」", listOf("覆盖原文件", "另存为「${alt.name}」", "换个名字")) { i ->
+                        when (i) {
+                            0 -> if (target.isDirectory) Ui.toast("同名的是文件夹，不能覆盖") else writeNew(target, after)
+                            1 -> writeNew(alt, after)
+                            else -> saveAs(n, dir, after)
+                        }
+                    }
+                } else writeNew(target, after)
+            }
+        }
+    }
+
+    private fun writeNew(f: File, after: () -> Unit) {
+        val t = text()
+        Ui.task("正在保存…") {
+            io { f.parentFile?.mkdirs(); f.writeBytes(TextIO.encode(t, null)) }
+            // Bind the editor to the new file: later saves overwrite it.
+            saver = { s -> io { f.writeBytes(TextIO.encode(s, null)) } }
+            newDocDir = null; boundFile = f
+            title = f.name; subtitle = f.parent; lang = Highlight.langFor(f.name)
+            dirty = false
+            onNewSaved?.invoke(f)
+            Ui.toast("已保存到 ${f.path}")
+            after()
+        }
     }
 
     private fun edit(v: TextFieldValue) {
@@ -241,23 +317,29 @@ class TextEditorScreen(
                 applyPendingLine()
             } catch (e: Throwable) { loadError = Ui.errText(e) }
         }
-        Column(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.White).imePadding()) {
+        Column(Modifier.fillMaxSize().background(C.Card).imePadding()) {
             TopBar(title + if (dirty) " •" else "", subtitle = (if (big) "大文件模式 · " else "") + (if (readOnly) "只读 · " else "") + (subtitle ?: ""), onBack = { if (!onBack()) Nav.pop() }) {
                 if (!big && !readOnly) {
                     IconBtn(Ic.Undo, "撤销", { undo.removeLastOrNull()?.let { redo.addLast(value); value = it; dirty = true } }, enabled = undo.isNotEmpty())
                     IconBtn(Ic.Redo, "重做", { redo.removeLastOrNull()?.let { undo.addLast(value); value = it; dirty = true } }, enabled = redo.isNotEmpty())
                 }
                 IconBtn(Ic.Search, "查找", { showFind = !showFind })
-                if (!readOnly) IconBtn(Ic.Save, "保存", { save() }, tint = if (dirty) C.Blue else C.Text)
+                if (!readOnly) IconBtn(Ic.Save, "保存", { save() }, tint = if (dirty || newDocDir != null) C.Blue else C.Text)
                 IconBtn(Ic.More, "更多", {
+                    val bf = boundFile
                     val opts = mutableListOf("跳转到行", if (wrap) "关闭自动换行" else "自动换行", "复制全部文本")
+                    if (bf != null) opts += "在文件管理中定位"
+                    val base = opts.size
                     opts += extra.map { it.first }
                     Ui.choose("更多", opts) { i ->
-                        when (i) {
-                            0 -> gotoLine()
-                            1 -> { wrap = !wrap; Prefs.wrap = wrap }
-                            2 -> { copyToClipboard(text()); Ui.toast("已复制") }
-                            else -> extra[i - 3].second(text())
+                        when {
+                            i == 0 -> gotoLine()
+                            i == 1 -> { wrap = !wrap; Prefs.wrap = wrap }
+                            i == 2 -> { copyToClipboard(text()); Ui.toast("已复制") }
+                            bf != null && i == 3 -> {
+                                if (dirty) Ui.toast("请先保存") else FileManagerScreen.locate(bf)
+                            }
+                            else -> extra[i - base].second(text())
                         }
                     }
                 })
@@ -298,7 +380,7 @@ class TextEditorScreen(
         val vs = rememberScrollState()
         val hs = rememberScrollState()
         val scope = rememberCoroutineScope()
-        val transform = remember { Highlight.Transform(lang) }
+        val transform = remember(lang, SyntaxColors.dark) { Highlight.Transform(lang) }
         val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp, color = C.Text)
         LaunchedEffect(scrollTarget) {
             if (scrollTarget >= 0) {
@@ -338,7 +420,7 @@ class TextEditorScreen(
         Box(Modifier.fillMaxSize().then(if (wrap) Modifier else Modifier.horizontalScroll(hs))) {
             LazyColumn(state = ls, modifier = if (wrap) Modifier.fillMaxSize() else Modifier.fillMaxSize().widthIn(min = 2000.dp)) {
                 itemsIndexed(lines) { i, l ->
-                    Row(Modifier.background(if (i == lineTarget) C.BlueSoft else androidx.compose.ui.graphics.Color.White).clickable(enabled = !readOnly) { editLine(i) }) {
+                    Row(Modifier.background(if (i == lineTarget) C.BlueSoft else C.Card).clickable(enabled = !readOnly) { editLine(i) }) {
                         Text("${i + 1}", style = style.copy(color = C.Text3, textAlign = TextAlign.End), modifier = Modifier.background(C.Fill).padding(end = 6.dp).widthIn(min = gutterW))
                         Text(Highlight.line(l, lang), style = style, softWrap = wrap, modifier = Modifier.padding(start = 8.dp))
                     }
@@ -357,7 +439,7 @@ class TextEditorScreen(
 
 @Composable
 fun SmallField(v: String, on: (String) -> Unit, hint: String, modifier: Modifier = Modifier) {
-    Box(modifier.background(androidx.compose.ui.graphics.Color.White, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 9.dp)) {
+    Box(modifier.background(C.Card, androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 9.dp)) {
         if (v.isEmpty()) Text(hint, color = C.Text3, fontSize = 14.sp)
         BasicTextField(v, on, singleLine = true, textStyle = TextStyle(fontSize = 14.sp, color = C.Text), cursorBrush = SolidColor(C.Blue), modifier = Modifier.fillMaxWidth())
     }

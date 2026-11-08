@@ -90,7 +90,7 @@ class DexClassesScreen(private val source: File, private val entries: List<Strin
             try { project = io { DexProject.open(source, entries) } } catch (e: Throwable) { err = Ui.errText(e) }
         }
         val p = project
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar("Dex 编辑器" + if (p?.dirty == true) " •" else "", subtitle = source.name + (entries?.let { " · " + if (it.size == 1) it[0] else "${it.size} 个 dex" } ?: ""),
                 onBack = { if (!onBack()) Nav.pop() }) {
                 IconBtn(Ic.Search, "全文搜索", { p?.let { Nav.push(DexSearchScreen(it) { t, line -> openClass(it, t, line) }) } }, enabled = p != null)
@@ -220,7 +220,7 @@ class DexSearchScreen(private val p: DexProject, private val open: (String, Int)
 
     @Composable
     override fun Content() {
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar("Dex 全文搜索", "在 Smali 中查找字符串、方法、字段")
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

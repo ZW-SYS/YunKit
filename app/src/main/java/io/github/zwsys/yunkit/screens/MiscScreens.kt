@@ -55,6 +55,9 @@ import io.github.zwsys.yunkit.ui.PrimaryButton
 import io.github.zwsys.yunkit.ui.Screen
 import io.github.zwsys.yunkit.ui.Section
 import io.github.zwsys.yunkit.ui.TopBar
+import io.github.zwsys.yunkit.ui.Page
+import io.github.zwsys.yunkit.ui.CardGroup
+import io.github.zwsys.yunkit.ui.ArrowRow
 import io.github.zwsys.yunkit.ui.Ui
 import io.github.zwsys.yunkit.ui.io
 import kotlinx.coroutines.Job
@@ -87,7 +90,7 @@ class ImageScreen(private val f: File, private val name: String = f.name) : Scre
                 bmp = r.first; info = "${r.second} × ${r.third} · ${FileOps.size(f.length())}"
             } catch (e: Throwable) { err = Ui.errText(e) }
         }
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar(name, info) { IconBtn(Ic.Close, "重置缩放", { scale = 1f; offset = Offset.Zero }) }
             Line()
             Box(Modifier.fillMaxSize().background(C.Fill).pointerInput(Unit) {
@@ -153,7 +156,7 @@ class SearchScreen(private val root: File, private val reveal: (File) -> Unit) :
 
     @Composable
     override fun Content() {
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar("搜索", root.path)
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -210,9 +213,14 @@ class PickFileScreen(
                 err = null
             } catch (e: Throwable) { err = Ui.errText(e); items = emptyList() }
         }
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar(title, dir.path) {
                 if (pickDir) IconBtn(Ic.Check, "选择此文件夹", { Nav.pop(); onPick(dir) }, tint = C.Blue)
+            }
+            if (pickDir) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("当前：${dir.path}", fontSize = 12.sp, color = C.Text3, maxLines = 2, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                PrimaryButton("选择此文件夹") { Nav.pop(); onPick(dir) }
             }
             Line()
             if (err != null) Centered("无法打开", err)
@@ -232,33 +240,40 @@ class PickFileScreen(
 class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
     @Composable
     override fun Content() {
-        Column(Modifier.fillMaxSize().background(Color.White).verticalScroll(rememberScrollState())) {
-            TopBar("工具", large = true)
-            Section("可用")
-            ListRow("APK 签名", "默认密钥或导入 JKS / PKCS12 / BKS，V1–V3", Ic.Key) { pickApk("选择要签名的 APK") { Nav.push(SignScreen(it)) } }
-            ListRow("APK 优化（Zipalign 对齐）", "4 字节对齐，.so 按 4096 页对齐", Ic.Align) { pickApk("选择要对齐的 APK / ZIP") { ApkTools.zipalign(it) } }
-            ListRow("APK 信息", "包名、版本、权限、签名证书", Ic.Info) { pickApk("选择 APK") { Nav.push(ApkInfoScreen(it)) } }
-            ListRow("签名校验", "用 apksig 校验 APK 签名", Ic.Check) { pickApk("选择 APK") { ApkTools.verify(it) } }
-            ListRow("Dex 编辑器", "Smali 浏览、搜索、编辑、回编译", Ic.Dex) { pickDex() }
-            ListRow("Smali 转 Java", "在 Dex 编辑器中选类 →「查看 Java（jadx）」", Ic.Java) { pickDex() }
-            ListRow("已安装应用", "列出本机应用，查看信息、提取 APK", Ic.Apps) { Nav.push(InstalledAppsScreen()) }
-            ListRow("文本编辑器", "打开任意文本 / 代码文件", Ic.Edit) {
-                Nav.push(PickFileScreen("选择要编辑的文件", accept = { true }) { f -> Opener.text(f, f.name, null) })
-            }
-            ListRow("搜索", "在内部存储中按名称 / 正则 / 内容搜索", Ic.Search) {
-                Nav.push(SearchScreen(storageRoot) { dir -> if (fm != null) { Nav.pop(); fm.cur.go(io.github.zwsys.yunkit.fs.Loc.Local(dir)) } })
-            }
-            if (fm != null) ListRow("书签", "常用目录与已收藏的文件夹", Ic.Bookmark) { Nav.pop(); fm.bookmarks() }
-            Section("开发中")
-            listOf("Arsc++ / AXML 深度编辑", "XML 翻译 / 翻译模式", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
-                "十六进制编辑（保存）", "网络存储（SFTP / SMB / WebDAV）", "Root 操作与插件").forEach {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(it, fontSize = 14.sp, color = C.Text3, modifier = Modifier.weight(1f))
-                    Text("开发中", fontSize = 11.sp, color = C.Text3,
-                        modifier = Modifier.background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+        Page("工具", large = true) { mod ->
+            Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
+                CardGroup("可用") {
+                    ArrowRow("APK 签名", "默认密钥或导入 JKS / PKCS12 / BKS，V1–V3", Ic.Key) { pickApk("选择要签名的 APK") { Nav.push(SignScreen(it)) } }
+                    ArrowRow("APK 优化（Zipalign 对齐）", "4 字节对齐，.so 按 4096 页对齐", Ic.Align) { pickApk("选择要对齐的 APK / ZIP") { ApkTools.zipalign(it) } }
+                    ArrowRow("APK 信息", "包名、版本、权限、签名证书", Ic.Info) { pickApk("选择 APK") { Nav.push(ApkInfoScreen(it)) } }
+                    ArrowRow("签名校验", "用 apksig 校验 APK 签名", Ic.Check) { pickApk("选择 APK") { ApkTools.verify(it) } }
+                    ArrowRow("Dex 编辑器", "Smali 浏览、搜索、编辑、回编译", Ic.Dex) { pickDex() }
+                    ArrowRow("Smali 转 Java", "在 Dex 编辑器中选类 →「查看 Java（jadx）」", Ic.Java) { pickDex() }
+                    ArrowRow("已安装应用", "列出本机应用，查看信息、提取 APK", Ic.Apps) { Nav.push(InstalledAppsScreen()) }
+                    ArrowRow("文本编辑器", "新建空白文档，输入内容后保存到任意文件夹", Ic.Edit) {
+                        val dir = (fm?.cur?.loc as? io.github.zwsys.yunkit.fs.Loc.Local)?.dir?.takeIf { it.canWrite() } ?: storageRoot
+                        Nav.push(TextEditorScreen.newDocument(dir) { saved -> fm?.panes?.forEach { p -> if ((p.loc as? io.github.zwsys.yunkit.fs.Loc.Local)?.dir?.path == saved.parent) p.refresh() } })
+                    }
+                    ArrowRow("打开文件编辑", "选择已有的文本 / 代码文件", Ic.FileText) {
+                        Nav.push(PickFileScreen("选择要编辑的文件", accept = { true }) { f -> Opener.text(f, f.name, null) })
+                    }
+                    ArrowRow("搜索", "在内部存储中按名称 / 正则 / 内容搜索", Ic.Search) {
+                        Nav.push(SearchScreen(storageRoot) { dir -> if (fm != null) { Nav.pop(); fm.cur.go(io.github.zwsys.yunkit.fs.Loc.Local(dir)) } })
+                    }
+                    if (fm != null) ArrowRow("书签", "常用目录与已收藏的文件夹", Ic.Bookmark) { Nav.pop(); fm.bookmarks() }
                 }
+                CardGroup("权限") {
+                    ArrowRow("Shizuku / Root 授权", "提权查看 /data 等受限目录（只读视图）", Ic.Key,
+                        trailingText = io.github.zwsys.yunkit.priv.Elevated.mode.label) { Nav.push(PrivScreen(fm)) }
+                }
+                CardGroup("开发中") {
+                    listOf("Arsc++ / AXML 深度编辑", "XML 翻译 / 翻译模式", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
+                        "十六进制编辑（保存）", "网络存储（SFTP / SMB / WebDAV）", "提权写入（受限目录删除 / 重命名 / 写回）", "插件").forEach {
+                        ArrowRow(it, null, enabled = false, trailingText = "开发中") {}
+                    }
+                }
+                Spacer(Modifier.height(32.dp))
             }
-            Spacer(Modifier.height(32.dp))
         }
     }
 
@@ -296,8 +311,7 @@ class InstalledAppsScreen : Screen() {
             } catch (e: Throwable) { err = Ui.errText(e) }
         }
         val list = all?.filter { (showSystem || !it.system) && (q.isEmpty() || it.label.contains(q, true) || it.pkg.contains(q, true)) }
-        Column(Modifier.fillMaxSize().background(Color.White)) {
-            TopBar("已安装应用", list?.let { "${it.size} 个" })
+        Page("已安装应用", list?.let { "${it.size} 个" }, large = true) { mod ->
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Box(Modifier.fillMaxWidth().background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) { SmallField(q, { q = it }, "按名称或包名过滤") }
                 Row(Modifier.padding(vertical = 8.dp)) { Chip("显示系统应用", showSystem) { showSystem = !showSystem } }
@@ -307,7 +321,7 @@ class InstalledAppsScreen : Screen() {
                 err != null -> Centered("无法读取应用列表", err)
                 list == null -> Loading()
                 list.isEmpty() -> Centered("没有匹配的应用")
-                else -> LazyColumn(Modifier.fillMaxSize()) {
+                else -> LazyColumn(Modifier.fillMaxSize().then(mod)) {
                     items(list, key = { it.pkg }) { a ->
                         ListRow(a.label, a.pkg + (if (a.version.isNotEmpty()) " · " + a.version else ""), leading = { AppIcon(a.ai) }) { menu(a) }
                     }
@@ -325,24 +339,32 @@ class InstalledAppsScreen : Screen() {
         else androidx.compose.material3.Icon(Ic.Android, null, tint = io.github.zwsys.yunkit.ui.FileIcons.color(io.github.zwsys.yunkit.fs.Kind.Apk), modifier = Modifier.size(30.dp))
     }
 
+    private fun extract(a: App, src: File, dir: File) = Ui.task("正在提取…") {
+        val splits = a.ai.splitSourceDirs?.size ?: 0
+        val out = io {
+            dir.mkdirs()
+            val name = (a.label.replace(Regex("[\\\\/:*?\"<>|]"), "_") + "_" + a.version.ifEmpty { a.pkg }).take(80) + ".apk"
+            val t = FileOps.unique(dir, name)
+            src.inputStream().use { inp -> t.outputStream().use { o -> inp.copyTo(o, 1 shl 16) } }
+            t
+        }
+        Ui.message("已提取", out.path + if (splits > 0) "\n\n注意：此应用还有 ${splits} 个拆分 APK（split），这里只提取了 base.apk。" else "", "定位") {
+            FileManagerScreen.locate(out)
+        }
+    }
+
     private fun menu(a: App) {
         val src = File(a.ai.sourceDir ?: "")
-        val opts = listOf("APK 信息", "提取 APK 到 YunKit/apks", "复制包名")
+        val opts = listOf("APK 信息", "提取 APK…（选择保存位置）", "提取 APK 到 YunKit/apks", "复制包名")
         Ui.choose(a.label, opts) { i ->
             when (i) {
                 0 -> Nav.push(ApkInfoScreen(src))
-                1 -> Ui.task("正在提取…") {
-                    val out = io {
-                        val dir = File(storageRoot, "YunKit/apks").apply { mkdirs() }
-                        val name = (a.label.replace(Regex("[\\\\/:*?\"<>|]"), "_") + "_" + a.version.ifEmpty { a.pkg }).take(80) + ".apk"
-                        val t = FileOps.unique(dir, name)
-                        src.inputStream().use { inp -> t.outputStream().use { o -> inp.copyTo(o, 1 shl 16) } }
-                        t
-                    }
-                    val splits = a.ai.splitSourceDirs?.size ?: 0
-                    Ui.message("已提取", out.path + if (splits > 0) "\n\n注意：此应用还有 $splits 个拆分 APK（split），这里只提取了 base.apk。" else "")
+                1 -> {
+                    val def = File(storageRoot, "YunKit/apks").apply { mkdirs() }
+                    Nav.push(PickFileScreen("选择提取到的文件夹", start = if (def.isDirectory) def else storageRoot, accept = { false }, pickDir = true) { dir -> extract(a, src, dir) })
                 }
-                2 -> {
+                2 -> extract(a, src, File(storageRoot, "YunKit/apks"))
+                3 -> {
                     val cm = io.github.zwsys.yunkit.YunKitApp.app.getSystemService(android.content.ClipboardManager::class.java)
                     cm?.setPrimaryClip(android.content.ClipData.newPlainText("package", a.pkg)); Ui.toast("已复制包名")
                 }
@@ -354,27 +376,33 @@ class InstalledAppsScreen : Screen() {
 class AboutScreen : Screen() {
     @Composable
     override fun Content() {
-        Column(Modifier.fillMaxSize().background(Color.White).verticalScroll(rememberScrollState())) {
-            TopBar("关于云匣", large = true, subtitle = "YunKit ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）")
-            Text("开源的文件管理器与 APK 逆向工具箱。全部代码原创，核心能力来自下列开源库。", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
-            Section("项目")
-            KV("维护者", "张云安（ZW-SYS）")
-            KV("联系邮箱", "cranecloud@hotmail.com")
-            KV("许可证", "GNU GPL-3.0")
-            KV("包名", BuildConfig.APPLICATION_ID, mono = true)
-            Section("开源库致谢")
-            KV("smali / baksmali", "BSD-3-Clause · Google（原作者 JesusFreke）")
-            KV("dexlib2", "BSD-3-Clause")
-            KV("jadx-core", "Apache-2.0 · skylot")
-            KV("apksig", "Apache-2.0 · AOSP")
-            KV("Jetpack Compose", "Apache-2.0 · Google")
-            KV("Kotlin 协程", "Apache-2.0 · JetBrains")
-            KV("Guava / ANTLR3", "Apache-2.0 / BSD")
-            Section("说明")
-            Text("云匣只提供通用的文件与逆向工具，不包含任何针对特定应用的破解脚本。请只在你有权处理的文件上使用。",
-                style = androidx.compose.material3.MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
-            Spacer(Modifier.height(40.dp))
+        Page("关于云匣", subtitle = "YunKit ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）", large = true) { mod ->
+            Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
+                Text("开源的文件管理器与 APK 逆向工具箱。全部代码原创，核心能力来自下列开源库。", fontSize = 14.sp, color = C.Text2,
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                CardGroup("项目") {
+                    KV("维护者", "张云安（ZW-SYS）")
+                    KV("联系邮箱", "cranecloud@hotmail.com")
+                    KV("许可证", "GNU GPL-3.0")
+                    KV("包名", BuildConfig.APPLICATION_ID, mono = true)
+                }
+                CardGroup("开源库致谢") {
+                    KV("smali / baksmali", "BSD-3-Clause · Google（原作者 JesusFreke）")
+                    KV("dexlib2", "BSD-3-Clause")
+                    KV("jadx-core", "Apache-2.0 · skylot")
+                    KV("apksig", "Apache-2.0 · AOSP")
+                    KV("Miuix", "Apache-2.0 · compose-miuix-ui（界面组件）")
+                    KV("Shizuku API", "Apache-2.0 · RikkaApps")
+                    KV("Jetpack Compose", "Apache-2.0 · Google")
+                    KV("Kotlin 协程", "Apache-2.0 · JetBrains")
+                    KV("Guava / ANTLR3", "Apache-2.0 / BSD")
+                }
+                CardGroup("说明") {
+                    Text("云匣只提供通用的文件与逆向工具，不包含任何针对特定应用的破解脚本。请只在你有权处理的文件上使用。提权（Shizuku / Root）只在你手动授权后用于查看本机目录。",
+                        fontSize = 12.sp, color = C.Text3, modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                }
+                Spacer(Modifier.height(40.dp))
+            }
         }
     }
 }

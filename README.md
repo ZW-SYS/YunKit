@@ -1,11 +1,11 @@
 # 云匣 YunKit
 
-开源的 Android 文件管理器 + APK 逆向工具箱。界面简体中文，白底单一蓝色，单色线性图标。
+开源的 Android 文件管理器 + APK 逆向工具箱。界面简体中文，采用 Miuix（HyperOS 风格）组件，跟随系统浅色 / 深色模式；文件按类型显示彩色图标。
 
 - 维护者：**张云安（ZW-SYS）**
 - 联系邮箱：cranecloud@hotmail.com
 - 许可证：**GPL-3.0**（见 [LICENSE](LICENSE)）
-- 包名：`io.github.zwsys.yunkit` · 版本 1.0.1（versionCode 2）· Android 8.0（API 26）及以上
+- 包名：`io.github.zwsys.yunkit` · 版本 1.0.2（versionCode 3）· Android 8.0（API 26）及以上
 
 云匣是一个从零编写的「同类工具」：功能方向参考了 MT 管理器这类工具，但**所有代码均为原创**，没有使用 MT 管理器的任何代码；繁重的逆向工作交给成熟的开源库完成（见下方致谢）。云匣只提供通用的文件与逆向工具，**不包含任何针对特定应用的破解脚本**，请只在你有权处理的文件上使用。
 
@@ -13,20 +13,23 @@
 
 发布形式：**维护者签名的 APK，下载即可安装；自行编译的可自签。**
 
-本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.0.1-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
+本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.0.2-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
 
 ```bash
-apksigner sign --ks 你的密钥库.jks --out YunKit-1.0.1.apk out/YunKit-1.0.1-unsigned-aligned.apk
+apksigner sign --ks 你的密钥库.jks --out YunKit-1.0.2.apk out/YunKit-1.0.2-unsigned-aligned.apk
 ```
 
-首次打开时请授予「所有文件访问权限」（Android 11+），否则只能浏览应用自己的目录。云匣不申请网络权限；1.0.1 起声明 `QUERY_ALL_PACKAGES`，仅用于「工具 → 已安装应用」列出本机应用。
+首次打开时请授予「所有文件访问权限」（Android 11+），否则只能浏览应用自己的目录。云匣不申请网络权限；1.0.1 起声明 `QUERY_ALL_PACKAGES`，仅用于「工具 → 已安装应用」列出本机应用。1.0.2 起可选用 Shizuku / Root 提权查看受限目录，只在你手动授权后使用。
 
 更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
-## 功能清单（1.0.1）
+## 功能清单（1.0.2）
 
 ### 文件管理
-- 双窗格浏览：**任何宽度（含手机竖屏）都左右并排显示两个窗格**（类似 MT 管理器），点哪个窗格里的条目就直接在那个窗格操作，无需切换；当前窗格白底、路径栏高亮，另一个窗格浅灰；复制、移动的目标就是另一个窗格
+- 双窗格浏览：**任何宽度（含手机竖屏）都左右并排显示两个窗格**（类似 MT 管理器），点哪个窗格里的条目就直接在那个窗格操作，无需切换；复制、移动的目标就是另一个窗格
+- **顶部单一路径栏**（1.0.2）：显示当前窗格的路径、`文件夹:N 文件:M`、存储 `已用/总容量`，带「上级」按钮，随当前窗格切换而更新
+- 「新建」：文件夹 / 文本文件（直接进编辑器，默认保存到当前目录）/ 空文件
+- **Shizuku / Root 提权查看**（1.0.2）：授权后可列出 `/data`、`/data/data` 等受限目录（只读视图），打开只读副本、复制到另一窗格；不会自动请求 Root
 - 按类型显示不同的彩色图标（文件夹、图片、视频、音频、压缩包、APK、Dex、文本、代码、HTML、PDF、字体、so 库、密钥库…）；**APK 文件直接显示它自己的应用图标**（后台解析并缓存）
 - 复制 / 移动 / 重命名 / 删除 / 新建文件和文件夹 / 压缩为 ZIP
 - 批量多选：长按进入；全选、反选、按类型（扩展名）选择
@@ -37,6 +40,7 @@ apksigner sign --ks 你的密钥库.jks --out YunKit-1.0.1.apk out/YunKit-1.0.1-
 - 排序（名称 / 时间 / 大小 / 类型）、显示隐藏文件
 
 ### 查看与编辑
+- **新建文档**（1.0.2）：工具 → 文本编辑器打开空白文档，保存时填写文件名并选择文件夹
 - 语法高亮文本编辑器：Smali、Java/Kotlin/C 类、XML/HTML、JSON、脚本/配置文件；行号、自动换行、撤销/重做、查找/替换（正则、忽略大小写）、跳转到行；自动识别 UTF-8 / UTF-16（BOM）/ GBK 并按原编码保存
 - 大文件：60 万字符以上自动切换「大文件模式」（按行懒加载渲染，点行编辑，支持查找和全部替换），最大 32 MB
 - 压缩包内的文本可以直接编辑，保存时写回压缩包
@@ -51,20 +55,21 @@ apksigner sign --ks 你的密钥库.jks --out YunKit-1.0.1.apk out/YunKit-1.0.1-
 - **Smali → Java**：用 jadx 反编译单个类（含内部类），只读查看
 
 ### 工具页
-「工具」分两组：**可用**（APK 签名、APK 优化 / Zipalign、APK 信息、签名校验、Dex 编辑器、Smali 转 Java、已安装应用、文本编辑器、搜索、书签）在上；**开发中**（灰色）在下。
-- **已安装应用**（1.0.1 新增）：列出本机应用（可显示系统应用、按名称 / 包名过滤），带应用图标；查看 APK 信息、把 base.apk 提取到 `内部存储/YunKit/apks/`、复制包名
+「工具」按 HyperOS 风格分卡片：**可用**（APK 签名、APK 优化 / Zipalign、APK 信息、签名校验、Dex 编辑器、Smali 转 Java、已安装应用、文本编辑器、打开文件编辑、搜索、书签）、**权限**（Shizuku / Root 授权）、**开发中**（灰色禁用）。
+- **已安装应用**（1.0.1 新增）：列出本机应用（可显示系统应用、按名称 / 包名过滤），带应用图标；查看 APK 信息、提取 base.apk（1.0.2 起可选择保存文件夹，默认 `内部存储/YunKit/apks/`，提取后可「定位」到文件管理）、复制包名
+- **Shizuku / Root 授权**（1.0.2 新增）：查看状态、手动授权、快速打开 /data 等目录
 
 ### 本版未提供（功能开发中）
-Arsc++ / AXML 深度编辑、XML 翻译 / 翻译模式、RES 资源混淆、DEX 对抗 / 反混淆 / 字符串解密、Dex 对比、十六进制编辑保存、网络存储（SFTP / SMB / WebDAV）、流程图、Root 操作、插件。
+Arsc++ / AXML 深度编辑、XML 翻译 / 翻译模式、RES 资源混淆、DEX 对抗 / 反混淆 / 字符串解密、Dex 对比、十六进制编辑保存、网络存储（SFTP / SMB / WebDAV）、流程图、提权写入（受限目录内删除 / 重命名 / 写回）、插件。
 
 ## 编译
 
 ```bash
-./scripts/build.sh            # 一键构建：out/YunKit-1.0.1-unsigned-aligned.apk + out/SHA256.txt
+./scripts/build.sh            # 一键构建：out/YunKit-1.0.2-unsigned-aligned.apk + out/SHA256.txt
 ./scripts/test-engines.sh     # 在电脑上测试 ZIP/对齐、smali 往返、jadx、apksig 签名、AXML 解码
 ```
 
-需要 JDK 17、Android SDK（compileSdk 37，build-tools 35.0.0）。Gradle 9.8.2，AGP 9.3.0，Kotlin Compose 插件 2.4.10，Jetpack Compose + Material 3。详细说明见 [notes/NOTES.md](notes/NOTES.md)。
+需要 JDK 17、Android SDK（compileSdk 37，build-tools 35.0.0）。Gradle 9.8.2，AGP 9.3.0，Kotlin Compose 插件 2.4.10，Jetpack Compose + Miuix 0.9.4。详细说明见 [notes/NOTES.md](notes/NOTES.md)。
 
 ## 开源库致谢
 
@@ -75,7 +80,9 @@ Arsc++ / AXML 深度编辑、XML 翻译 / 翻译模式、RES 资源混淆、DEX 
 | [apksig](https://android.googlesource.com/platform/tools/apksig/)（AOSP） | APK 签名（V1–V3）与校验 | Apache-2.0 |
 | ANTLR 3 runtime | smali 语法解析 | BSD |
 | Guava | smali / jadx 依赖 | Apache-2.0 |
-| Jetpack Compose、Material 3、AndroidX | 界面 | Apache-2.0 |
+| [Miuix](https://github.com/compose-miuix-ui/miuix)（compose-miuix-ui，`top.yukonga.miuix.kmp`：miuix-ui / miuix-preference / miuix-icons 0.9.4） | HyperOS 风格界面组件、主题与深色模式 | Apache-2.0 |
+| [Shizuku API / provider](https://github.com/RikkaApps/Shizuku-API)（RikkaApps，13.1.5） | 用户授权后的提权 shell（查看受限目录） | Apache-2.0 |
+| Jetpack Compose、Material 3、AndroidX | 界面基础 | Apache-2.0 |
 | Kotlin、kotlinx.coroutines | 语言与异步 | Apache-2.0 |
 | desugar_jdk_libs_nio | 在 API 26 上提供 java.nio.file 等 Java 11 API | GPL-2.0 with Classpath Exception |
 

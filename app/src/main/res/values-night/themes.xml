@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Miuix dark surface (follows system dark mode). -->
+    <style name="Theme.YunKit" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/yk_surface</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

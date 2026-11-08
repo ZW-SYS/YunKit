@@ -44,6 +44,10 @@ object Ui {
     fun dismiss() { dialog.value = null }
 
     fun message(title: String, text: String) { dialog.value = { MessageDialog(title, text) } }
+    /** Message with one extra action button (e.g. 「定位」). */
+    fun message(title: String, text: String, action: String, onAction: () -> Unit) {
+        dialog.value = { MessageDialog(title, text, listOf(action to onAction)) }
+    }
     fun error(t: Throwable) = message("出错了", errText(t))
     fun confirm(title: String, text: String, ok: String = "确定", danger: Boolean = false, onOk: () -> Unit) {
         dialog.value = { ConfirmDialog(title, text, ok, danger, onOk) }

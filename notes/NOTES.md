@@ -5,20 +5,20 @@
 ## 构建
 
 ```bash
-./scripts/build.sh          # → out/YunKit-1.0.1-unsigned-aligned.apk + out/SHA256.txt
+./scripts/build.sh          # → out/YunKit-1.0.2-unsigned-aligned.apk + out/SHA256.txt
 ./scripts/test-engines.sh   # 主机侧引擎测试（JUnit），并用 SDK 的 apksigner / zipalign 交叉校验
 ```
 
 环境（与 YunHub 完全相同的已知可用组合）：
 - `source /workspace/work/tools/env.sh` → JDK 17、`ANDROID_SDK_ROOT=/workspace/work/tools/sdk`
 - Gradle 9.8.2（`scripts/build.sh` 会在 `/tmp/gradle-9.8.2` 不存在时自动下载）、AGP 9.3.0、Kotlin Compose 插件 2.4.10
-- compileSdk 37 / minSdk 26 / targetSdk 35，Java 17，Compose BOM 2026.06.01 + Material 3
+- compileSdk 37 / minSdk 26 / targetSdk 35，Java 17，Compose BOM 2026.06.01 + Miuix 0.9.4（Material 3 只作底层兜底）
 - `GRADLE_USER_HOME=/tmp/gh-yunkit`；有 `HTTPS_PROXY` 时脚本会把代理（含认证）写进其 `gradle.properties`
 - aarch64 主机：Maven 上的 aapt2 只有 x86，脚本加 `-Pandroid.aapt2FromMavenOverride=$SDK/build-tools/35.0.0/aapt2`
 - 内存：`org.gradle.jvmargs=-Xmx3400m`，`workers.max=2`（沙箱约 7 GB 内存、2 核）
 - 一次完整构建约 3–4 分钟；沙箱单条命令有 120 s 限制，所以用 `setsid nohup … &` 后台跑再轮询日志
 
-`build.sh` 的检查项：构建产物必须存在；去掉任何 `META-INF/*.SF|RSA|EC|MANIFEST.MF`；`zipalign -p 4` 后 `zipalign -c` 校验；`apksigner verify` 必须**失败**（即未签名）；`aapt2 dump badging` 必须是 `io.github.zwsys.yunkit` / versionCode 2 / versionName 1.0.1（脚本顶部 `VER` / `VCODE`，改版本时与 app/build.gradle.kts 一起改）、有 `MANAGE_EXTERNAL_STORAGE`、**没有** `INTERNET`、启动 Activity 为 `io.github.zwsys.yunkit.MainActivity`、minSdk 26、targetSdk 35、不可调试；最后写 `out/SHA256.txt`（sha256 + 字节数）。脚本从不读写任何密钥库。
+`build.sh` 的检查项：构建产物必须存在；去掉任何 `META-INF/*.SF|RSA|EC|MANIFEST.MF`；`zipalign -p 4` 后 `zipalign -c` 校验；`apksigner verify` 必须**失败**（即未签名）；`aapt2 dump badging` 必须是 `io.github.zwsys.yunkit` / versionCode 3 / versionName 1.0.2（脚本顶部 `VER` / `VCODE`，改版本时与 app/build.gradle.kts 一起改）、有 `MANAGE_EXTERNAL_STORAGE`、**没有** `INTERNET`、启动 Activity 为 `io.github.zwsys.yunkit.MainActivity`、minSdk 26、targetSdk 35、不可调试；最后写 `out/SHA256.txt`（sha256 + 字节数）。脚本从不读写任何密钥库。
 
 ### 为什么关闭了 R8 / 开启 multidex
 jadx-core、smali（ANTLR）、Guava 体量大且大量依赖反射 / ServiceLoader（jadx 插件、`clst/core.jcst` 资源）。R8 在 3.4 GB 堆里跑这么多库风险高，规则也难保证正确，所以 release 关闭 `isMinifyEnabled` / `isShrinkResources`，`multiDexEnabled = true`（方法数远超 64K，产物是 classes.dex…classes5.dex）。APK 约 11 MB。
@@ -35,11 +35,11 @@ jadx-core、smali（ANTLR）、Guava 体量大且大量依赖反射 / ServiceLoa
 ```
 YunKitApp / MainActivity   根导航、BackHandler、全局对话框与进度遮罩；存储授权、安装、外部打开（FileProvider）
 ui/
-  Theme        白底 + 单一蓝色 #1677FF，大标题字号；SyntaxColors
+  Theme        MiuixTheme（跟随系统深色），C.* 全部映射到 MiuixTheme.colorScheme；内嵌 MaterialTheme 颜色由 Miuix 配色推导；SyntaxColors 浅/深两套
   Icons (Ic)   手绘 24×24 单色线性图标（不引入 icons-extended），每种文件类型一个字形
   FileIcons    FileIcons（类型 → 字形 + 强调色）、ApkIcons（APK 启动图标：PackageManager 解析，IO 线程、并发 2、按路径+mtime+大小 LRU 200 缓存、≤96px、失败也缓存）、FileIcon 组件
   Nav / Ui     Screen 基类与回退栈；Ui.task(后台任务+进度+取消)、confirm/input/choose/message；bigStack(256 MB 栈线程)
-  Widgets      TopBar、ListRow、KV、按钮、对话框、BottomAction、Chip、ComingSoon
+  Widgets      Miuix 封装：TopBar(SmallTopAppBar/TopAppBar)、Page(Scaffold + 可折叠大标题)、CardGroup(Card+SmallTitle)、ArrowRow(ArrowPreference)、WindowDialog 对话框、TextButton、TextField、Checkbox、BottomBar
   Highlight    单遍扫描的语法高亮（Smali / Java 类 / XML / JSON / 脚本），按行工作，供大文件懒渲染
 fs/
   Zip          自写 ZIP 读取 + 重写器：未修改条目按原始字节拷贝（不重压缩），可在重写时对齐（zipalign），不支持 ZIP64
@@ -57,7 +57,10 @@ screens/
   TextEditor   编辑器（≤60 万字符可编辑：撤销/重做、查找替换、跳转；更大：大文件模式按行懒加载、点行编辑）
   ApkScreens   APK 信息、签名页、ApkTools(zipalign / 校验)
   DexScreens   类包树、类名过滤、Smali 编辑、Java 查看、全文搜索、编译保存
-  MiscScreens  图片查看、递归搜索、文件选择器、工具页（可用 / 开发中分组）、已安装应用、关于
+  MiscScreens  图片查看、递归搜索、文件选择器、工具页（可用 / 权限 / 开发中 卡片）、已安装应用、关于
+  PrivScreen   ElevateUi（用户主动的 Shizuku / Root 授权流程）+「Shizuku / Root 授权」页
+priv/
+  Elevated     Shizuku（反射调用 Shizuku.newProcess）/ su 提权 shell：状态检测、授权、list（find+stat，退回 ls -1Ap）、readToCache（cat）、copyOut（cp -R）
 ```
 
 ### 关键设计
@@ -96,11 +99,20 @@ screens/
 - **工具页分组**：「可用」在上，「开发中」灰色在下；新增「已安装应用」（需要 `QUERY_ALL_PACKAGES` 才能在 Android 11+ 看到全部应用；未加 INTERNET）。
 - 同样未在真机上运行，只经过编译与 build.sh 检查。
 
+## 1.0.2 改动（versionCode 3）
+- **Miuix**：依赖 `top.yukonga.miuix.kmp:miuix-ui-android` / `miuix-preference-android` / `miuix-icons-android` **0.9.4**（miuix-core、miuix-squircle 由 miuix-ui 传递引入）。0.9 把旧的单一 `miuix` 构件拆成了 miuix-ui / miuix-core / miuix-preference…，旧 SuperArrow / SuperDialog 在 0.9 叫 `ArrowPreference`（miuix-preference）/ `WindowDialog`（window 包，不依赖 Scaffold 的 popupHost，适合全局对话框槽位）。0.9.4 的 POM 要求 kotlin-stdlib 2.4.20、JetBrains Compose foundation 1.12.0，与 Kotlin Compose 插件 2.4.10 / BOM 2026.06.01 第一次就编译通过。组件 API 全部照 sources jar 写。`C.*` 变成 `@Composable` getter（读 MiuixTheme.colorScheme），所以只能在组合里用；`FileIcons.color()` 的文件夹色改为常量 #3482FF（Miuix 蓝）。`values-night/themes.xml` 让窗口底色在深色下为黑色。Manifest 的 `configChanges` 含 `uiMode`，切深浅色不重建 Activity，Compose 直接重组（SyntaxColors.dark 是状态）。
+- **单一路径栏**：`FileManagerScreen.PathBar()` 读 `cur`（当前窗格）：路径、`文件夹:N 文件:M`（由 items 计数）、`StatFs` 的 已用/总；Pane 不再有自己的路径栏，用 2dp 主色细线 + 卡片底色标示当前窗格。底栏去掉「另一窗格」；「交换左右窗格」在「更多」里。
+- **新建文本文件**：`TextEditorScreen.newDocument(dir, onSaved)`：saver 为空、`newDocDir` 非空 → 首次保存弹 SaveAsDialog（文件名 + 目录行，点目录行推 `PickFileScreen(pickDir = true)`，选完回到对话框），同名可覆盖 / `FileOps.unique` 自动改名 / 重填；写入后把 saver 绑定到新文件、标题和高亮语言跟着改。
+- **定位**：`FileManagerScreen.locate(file)` 弹回栈底的文件管理，当前窗格 `go(dir)` 并设置 `Pane.highlight`（刷新后滚到该行并高亮）。用于提取 APK 完成对话框（`Ui.message(…, "定位")`）、APK 信息页、编辑器「更多」、从受限目录复制完成后。
+- **Shizuku / Root**：`dev.rikka.shizuku:api` + `provider` 13.1.5，Manifest 注册 `rikka.shizuku.ShizukuProvider`（authorities `${applicationId}.shizuku`）；provider aar 自带 `moe.shizuku.manager.permission.API_V23` 权限声明，没有 INTERNET。授权只在用户点击时发生（工具 → Shizuku / Root 授权、打开失败页「提权查看」、更多 → 提权查看当前目录）；Shizuku 授权会记住（下次仍由 Shizuku 报告已授权时恢复），Root 每次进程启动都要重新点。Shizuku 13 的 `newProcess` 是 private，这里用反射调用（社区常用做法；完整做法是 UserService，后续可换）。Pane 列目录时普通 `Vfs.list` 失败且已授权 → 改走 `Elevated.list`，`elevatedView = true`，此时删除 / 重命名 / 移动 / 新建被拦下（只读视图），复制只能「复制出来」到另一窗格的本地目录。fs/、apk/、dex/ 引擎代码未改（提权是新包 priv/，不扩展 `Loc`）。
+- 同样**未在真机上运行**：Miuix 的视觉效果、深色模式、可折叠标题、Shizuku/su 交互都只经过编译和 build.sh 检查。
+
 ## 本版未做（界面上标为「开发中」）
-Arsc++ / AXML 深度编辑、XML 翻译、RES 混淆、DEX 对抗、十六进制编辑保存、翻译模式、网络存储（SFTP / SMB / WebDAV）、Dex 对比 / 反混淆 / 字符串解密、流程图、Root 操作、插件。也不包含任何针对特定应用的破解脚本。
+Arsc++ / AXML 深度编辑、XML 翻译、RES 混淆、DEX 对抗、十六进制编辑保存、翻译模式、网络存储（SFTP / SMB / WebDAV）、Dex 对比 / 反混淆 / 字符串解密、流程图、提权写入（受限目录内删除 / 重命名 / 写回，1.0.2 只有只读视图 + 复制出来）、插件。也不包含任何针对特定应用的破解脚本。
 
 ## 下一步建议
-1. 真机冒烟测试（Android 9、13、15 各一台），尤其 Dex 编辑器打开 30 MB 级 APK 的内存。
+1. 真机冒烟测试（Android 9、13、15 各一台），尤其 Dex 编辑器打开 30 MB 级 APK 的内存；1.0.2 重点看 Miuix 深色模式、对话框、Shizuku 授权与 /data 列目录。
+2. 提权写操作：换成 Shizuku UserService（AIDL）后再做删除 / 重命名 / 写回。
 2. 文本编辑器换成按行模型的自绘编辑器，统一大小文件体验。
 3. 资源表解析（resources.arsc）后让 AXML 显示资源名。
 4. 考虑在 Android 8.x 上隐藏依赖 `Type.getTypeName` 的校验路径或提示。

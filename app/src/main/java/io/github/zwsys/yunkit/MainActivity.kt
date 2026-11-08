@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.core.content.FileProvider
 import io.github.zwsys.yunkit.screens.FileManagerScreen
 import io.github.zwsys.yunkit.ui.BusyOverlay
@@ -44,7 +43,7 @@ class MainActivity : ComponentActivity() {
 
     @Composable
     private fun Root() {
-        Box(Modifier.fillMaxSize().background(Color.White).systemBarsPadding()) {
+        Box(Modifier.fillMaxSize().background(io.github.zwsys.yunkit.ui.C.Bg).systemBarsPadding()) {
             val top = Nav.stack.lastOrNull()
             if (top != null) key(top) { top.Content() }
             BackHandler(enabled = true) {
@@ -52,7 +51,7 @@ class MainActivity : ComponentActivity() {
                 if (t != null && t.onBack()) return@BackHandler
                 if (Nav.stack.size > 1) Nav.pop() else finish()
             }
-            Ui.dialog.value?.invoke()
+            Ui.dialog.value?.let { d -> key(d) { d() } }
             Ui.busy.value?.let { BusyOverlay(it, Ui.busyProgress.value) }
         }
     }

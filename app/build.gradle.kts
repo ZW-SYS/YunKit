@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -80,6 +80,16 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.material:material-icons-core:1.7.8")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+
+    // Miuix (HyperOS-style Compose UI, Apache-2.0). 0.9.x split the old `miuix` artifact into
+    // miuix-ui (+ miuix-core / miuix-squircle, transitive) and miuix-preference (ArrowPreference …).
+    implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.4")
+    implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.4")
+    implementation("top.yukonga.miuix.kmp:miuix-icons-android:0.9.4")
+
+    // Shizuku (Apache-2.0): elevated shell for browsing restricted dirs, only after the user authorises it.
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     // Reverse-engineering engines (all pure Java, run on device)
     implementation("com.android.tools.smali:smali:3.0.9")

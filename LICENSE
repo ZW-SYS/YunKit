@@ -672,3 +672,22 @@ may consider it more useful to permit linking proprietary applications with
 the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
+
+--------------------------------------------------------------------------
+
+Third-party notices / 第三方组件声明
+
+YunKit (云匣) is licensed under GPL-3.0 (above). It bundles the following
+components under their own licenses, all compatible with GPL-3.0:
+
+- Miuix (compose-miuix-ui, top.yukonga.miuix.kmp: miuix-ui, miuix-core,
+  miuix-squircle, miuix-preference, miuix-icons) — Apache License 2.0
+  https://github.com/compose-miuix-ui/miuix
+- Shizuku API / provider (dev.rikka.shizuku) — Apache License 2.0
+  https://github.com/RikkaApps/Shizuku-API
+- jadx-core / jadx-dex-input (skylot) — Apache License 2.0
+- apksig (AOSP) — Apache License 2.0
+- smali / baksmali / dexlib2 — BSD-3-Clause
+- ANTLR 3 runtime — BSD; Guava — Apache License 2.0
+- Jetpack Compose / AndroidX, Kotlin, kotlinx.coroutines — Apache License 2.0
+- desugar_jdk_libs_nio — GPL-2.0 with Classpath Exception

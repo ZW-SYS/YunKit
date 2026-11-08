@@ -45,6 +45,8 @@ import io.github.zwsys.yunkit.fs.Loc
 import io.github.zwsys.yunkit.fs.Node
 import io.github.zwsys.yunkit.fs.Prefs
 import io.github.zwsys.yunkit.fs.Vfs
+import io.github.zwsys.yunkit.priv.Elevated
+import io.github.zwsys.yunkit.ui.BottomBar
 import io.github.zwsys.yunkit.ui.BottomAction
 import io.github.zwsys.yunkit.ui.C
 import io.github.zwsys.yunkit.ui.Centered
@@ -79,6 +81,14 @@ class Pane(val id: Int) {
     var filter by mutableStateOf("")
     var filterRegex by mutableStateOf(false)
     val list = LazyListState()
+    /** True when the current folder was listed through the Shizuku / root shell (read-only view). */
+    var elevatedView by mutableStateOf(false)
+    /** List the current folder through the elevated shell even if the normal listing works. */
+    var forceElevated = false
+    /** Name to highlight + scroll to after the next listing (「定位」). */
+    var highlight by mutableStateOf<String?>(null)
+    /** "已用 / 总容量" of the volume holding the current folder. */
+    var storage by mutableStateOf("")
     private val scrollMemory = HashMap<String, Int>()
     private var gen = 0
 
@@ -94,7 +104,7 @@ class Pane(val id: Int) {
 
     fun go(l: Loc) {
         scrollMemory[loc.display] = list.firstVisibleItemIndex
-        loc = l; selected.clear(); filter = ""
+        loc = l; selected.clear(); filter = ""; forceElevated = false; highlight = null
         if (l is Loc.Local) Prefs.setLastPath(id, l.dir.path)
         refresh(restoreScroll = true)
     }
@@ -104,16 +114,36 @@ class Pane(val id: Int) {
         loading = true; error = null
         Ui.scope.launch {
             try {
-                val r = io { Vfs.sort(Vfs.list(loc, Prefs.showHidden), Prefs.sort) }
+                val l = loc
+                var elev = false
+                val r = io {
+                    val raw = if (l is Loc.Local && forceElevated && Elevated.ready) { elev = true; Elevated.list(l.dir.path, Prefs.showHidden) }
+                    else try { Vfs.list(l, Prefs.showHidden) } catch (e: Throwable) {
+                        // A folder the app may not read (/data, /data/data/…): fall back to the elevated shell
+                        // only when the user has already authorised Shizuku / root.
+                        if (l is Loc.Local && Elevated.ready) { elev = true; Elevated.list(l.dir.path, Prefs.showHidden) } else throw e
+                    }
+                    Vfs.sort(raw, Prefs.sort)
+                }
+                val st = io { if (l is Loc.Local) storageOf(l.dir) else "" }
                 if (my != gen) return@launch
-                items = r
+                items = r; elevatedView = elev; storage = st
                 selected.retainAll(r.map { it.name }.toSet())
-                if (restoreScroll) list.scrollToItem(scrollMemory[loc.display] ?: 0)
+                val h = highlight
+                if (h != null) { val i = visible().indexOfFirst { it.name == h }; if (i >= 0) list.scrollToItem((i - 3).coerceAtLeast(0)) }
+                else if (restoreScroll) list.scrollToItem(scrollMemory[loc.display] ?: 0)
             } catch (e: Throwable) {
-                if (my == gen) { items = emptyList(); error = Ui.errText(e) }
+                if (my == gen) { items = emptyList(); elevatedView = false; error = Ui.errText(e) }
             } finally { if (my == gen) loading = false }
         }
     }
+
+    private fun storageOf(dir: File): String = try {
+        val st = android.os.StatFs(dir.path)
+        val total = st.blockCountLong * st.blockSizeLong
+        val free = st.availableBlocksLong * st.blockSizeLong
+        if (total <= 0) "" else "${FileOps.size(total - free)}/${FileOps.size(total)}"
+    } catch (_: Throwable) { "" }
 
     fun up(): Boolean {
         val p = loc.parent() ?: return false
@@ -151,14 +181,15 @@ class FileManagerScreen : Screen() {
     @Composable
     override fun Content() {
         LaunchedEffect(Unit) { if (!started) { started = true; panes.forEach { it.refresh() } } }
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             Header()
+            PathBar()
             if (!permOk) PermissionBanner()
             // MT-style: both panes always side by side, at every width (phone portrait included).
             // Tapping anywhere in a pane focuses it; tapping a row focuses that pane *and* acts on the row.
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 for (i in 0..1) {
-                    Box(Modifier.weight(1f).fillMaxHeight().background(if (i == active) Color.White else PaneInactive)
+                    Box(Modifier.weight(1f).fillMaxHeight().background(if (i == active) C.Card else C.Bg)
                         .clickable(enabled = active != i) { active = i }) { PaneView(panes[i], i) }
                     if (i == 0) Box(Modifier.width(0.8.dp).fillMaxHeight().background(C.Line))
                 }
@@ -190,6 +221,39 @@ class FileManagerScreen : Screen() {
         }
     }
 
+    /**
+     * MT-style single path bar: the ACTIVE pane's path + its folder / file counts and the volume usage.
+     * Follows focus: tapping into the other pane (or navigating) updates it.
+     */
+    @Composable
+    private fun PathBar() {
+        val p = cur
+        val canUp = p.loc.parent() != null
+        Column(Modifier.fillMaxWidth().background(C.Card)) {
+            Row(Modifier.fillMaxWidth().padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(40.dp).clickable(enabled = canUp) { p.up() }, contentAlignment = Alignment.Center) {
+                    Icon(Ic.Up, "上级目录", tint = if (canUp) C.Blue else C.Text3, modifier = Modifier.size(20.dp))
+                }
+                Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
+                    Text(p.loc.display, fontSize = 12.sp, lineHeight = 15.sp, color = C.Blue, maxLines = 1, fontWeight = FontWeight.Medium,
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
+                    val dirs = p.items.count { it.isDir }
+                    val files = p.items.size - dirs
+                    val info = buildString {
+                        append(if (p.loading && p.items.isEmpty()) "读取中…" else "文件夹:$dirs  文件:$files")
+                        if (p.storage.isNotEmpty()) append("  ").append(p.storage)
+                        if (p.elevatedView) append("  · ${Elevated.mode.label} 只读视图")
+                        if (p.selecting) append("  · 已选 ${p.selected.size}")
+                    }
+                    Text(info, fontSize = 10.sp, lineHeight = 13.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Text(if (active == 0) "左" else "右", fontSize = 11.sp, color = C.Blue,
+                    modifier = Modifier.background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
+            }
+            Line()
+        }
+    }
+
     @Composable
     private fun PermissionBanner() {
         Column(Modifier.fillMaxWidth().background(C.BlueSoft).padding(16.dp)) {
@@ -202,24 +266,22 @@ class FileManagerScreen : Screen() {
     @Composable
     private fun PaneView(p: Pane, index: Int) {
         Column(Modifier.fillMaxSize()) {
-            // path bar (per pane; the active pane's bar is highlighted)
-            val on = index == active
-            Row(Modifier.fillMaxWidth().height(36.dp).background(if (on) C.BlueSoft else PaneInactive).padding(end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(36.dp).clickable(enabled = p.loc.parent() != null) { active = index; p.up() }, contentAlignment = Alignment.Center) {
-                    Icon(Ic.Up, "上级", tint = if (p.loc.parent() == null) C.Text3 else if (on) C.Blue else C.Text2, modifier = Modifier.size(18.dp))
-                }
-                Text(p.loc.display, fontSize = 11.sp, color = if (on) C.Blue else C.Text2, maxLines = 1,
-                    fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
-                    modifier = Modifier.weight(1f).horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
-                if (p.loading && p.items.isNotEmpty()) Text("…", fontSize = 11.sp, color = C.Text3)
-            }
-            Line()
+            // MT-style: no per-pane path bar any more — the single PathBar above shows the active pane.
+            // A thin accent line marks which pane is active.
+            Box(Modifier.fillMaxWidth().height(2.dp).background(if (index == active) C.Blue else Color.Transparent))
             val vis = p.visible()
             when {
                 p.loading && p.items.isEmpty() -> Loading()
                 p.error != null -> Centered("无法打开", p.error) {
                     Spacer(Modifier.height(12.dp))
-                    PrimaryButton("返回上级") { p.up() }
+                    PrimaryButton("返回上级") { active = index; p.up() }
+                    if (p.loc is Loc.Local) {
+                        Spacer(Modifier.height(8.dp))
+                        PrimaryButton(if (Elevated.ready) "用 ${Elevated.mode.label} 查看" else "提权查看（Shizuku / Root）") {
+                            active = index
+                            ElevateUi.authorize { p.forceElevated = true; p.refresh() }
+                        }
+                    }
                 }
                 vis.isEmpty() -> Centered(if (p.filter.isNotEmpty()) "没有匹配的文件" else "空文件夹")
                 else -> LazyColumn(state = p.list, modifier = Modifier.fillMaxSize()) {
@@ -235,7 +297,7 @@ class FileManagerScreen : Screen() {
         val sel = n.name in p.selected
         val sub = if (n.isDir) (if (n.childCount >= 0) "${n.childCount} 项" else "文件夹") + (if (n.mtime > 0) " · " + FileOps.date(n.mtime) else "")
         else FileOps.size(n.size) + (if (n.mtime > 0) " · " + FileOps.date(n.mtime) else "")
-        val bg = when { sel -> C.BlueSoft; index == active -> Color.White; else -> PaneInactive }
+        val bg = when { sel || n.name == p.highlight -> C.BlueSoft; else -> Color.Transparent }
         Row(
             Modifier.fillMaxWidth().background(bg)
                 .combinedClickable(
@@ -252,7 +314,7 @@ class FileManagerScreen : Screen() {
             FileIcon(n.kind, if (n.kind == Kind.Apk) n.file else null, 24.dp, stamp = n.mtime xor n.size)
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f)) {
-                Text(n.name, fontSize = 13.sp, lineHeight = 16.sp, color = C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                Text(n.name, fontSize = 13.sp, lineHeight = 16.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 Text(sub, fontSize = 10.sp, lineHeight = 13.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -260,24 +322,19 @@ class FileManagerScreen : Screen() {
 
     @Composable
     private fun NormalBar() {
-        Column {
-            Line()
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 2.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
-                BottomAction(Ic.Home, "主目录") { cur.go(Loc.Local(storageRoot)) }
-                BottomAction(Ic.Plus, "新建") { newItem() }
-                BottomAction(Ic.SelectAll, "全选") { cur.selected.addAll(cur.visible().map { it.name }); if (cur.items.isEmpty()) Ui.toast("当前目录为空") }
-                BottomAction(Ic.Settings, "工具") { Nav.push(ToolsScreen(this@FileManagerScreen)) }
-                BottomAction(Ic.Pane, "另一窗格") { active = 1 - active }
-            }
+        BottomBar {
+            BottomAction(Ic.Home, "主目录") { cur.go(Loc.Local(storageRoot)) }
+            BottomAction(Ic.Plus, "新建") { newItem() }
+            BottomAction(Ic.SelectAll, "全选") { cur.selected.addAll(cur.visible().map { it.name }); if (cur.items.isEmpty()) Ui.toast("当前目录为空") }
+            BottomAction(Ic.Settings, "工具") { Nav.push(ToolsScreen(this@FileManagerScreen)) }
         }
     }
 
     @Composable
     private fun SelectionBar() {
         val p = cur
-        Column {
-            Line()
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 2.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceEvenly) {
+        BottomBar {
+            run {
                 BottomAction(Ic.SelectAll, "全选") { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }) }
                 BottomAction(Ic.Invert, "反选") { val all = p.visible().map { it.name }; val now = p.selected.toSet(); p.selected.clear(); p.selected.addAll(all.filter { it !in now }) }
                 BottomAction(Ic.Filter, "按类型") { selectByType(p) }
@@ -304,6 +361,19 @@ class FileManagerScreen : Screen() {
         val src = cur; val dst = other
         val nodes = src.selectedNodes()
         if (nodes.isEmpty()) return
+        if (src.elevatedView) {
+            val d = dst.loc
+            if (move) { Ui.toast("提权视图为只读：只能复制出来"); return }
+            if (d !is Loc.Local) { Ui.toast("请让另一窗格停在普通文件夹"); return }
+            Ui.confirm("复制 ${nodes.size} 项（${Elevated.mode.label}）", "从受限目录复制到另一窗格：\n${d.display}", "复制") {
+                Ui.task("正在复制…") {
+                    io { Elevated.copyOut(nodes.map { it.file!!.path }, d.dir) { Ui.progress(it) } }
+                    src.selected.clear(); dst.refresh()
+                    Ui.message("已复制", "${nodes.size} 项 → ${d.dir.path}", "定位") { reveal(d.dir, nodes.first().name) }
+                }
+            }
+            return
+        }
         val verb = if (move) "移动" else "复制"
         Ui.confirm("$verb ${nodes.size} 项", "到另一窗格：\n${dst.loc.display}", verb) {
             Ui.task("正在$verb…") {
@@ -339,6 +409,7 @@ class FileManagerScreen : Screen() {
 
     private fun deleteSelected() {
         val p = cur
+        if (p.elevatedView) { Ui.toast("提权视图为只读（可复制到另一窗格）"); return }
         val nodes = p.selectedNodes()
         if (nodes.isEmpty()) return
         Ui.confirm("删除 ${nodes.size} 项？", nodes.take(6).joinToString("\n") { it.name } + (if (nodes.size > 6) "\n…" else "") + "\n\n删除后无法恢复。", "删除", danger = true) {
@@ -358,6 +429,13 @@ class FileManagerScreen : Screen() {
         val p = cur
         val nodes = p.selectedNodes()
         val one = nodes.singleOrNull()
+        if (p.elevatedView) {
+            val eo = listOf("复制到另一窗格") + if (one != null && !one.isDir) listOf("打开只读副本") else emptyList()
+            Ui.choose("更多操作（${Elevated.mode.label} 只读视图）", eo) { i ->
+                if (i == 0) transfer(false) else open(p, one!!)
+            }
+            return
+        }
         val opts = buildList {
             if (one != null) { add("重命名"); add("属性") }
             if (p.loc is Loc.Local && nodes.isNotEmpty()) add("压缩为 ZIP")
@@ -391,7 +469,7 @@ class FileManagerScreen : Screen() {
         }
     }
 
-    private fun rename(p: Pane, n: Node) = Ui.input("重命名", n.name) { name ->
+    private fun rename(p: Pane, n: Node) = if (p.elevatedView) Ui.toast("提权视图为只读") else Ui.input("重命名", n.name) { name ->
         Ui.task("正在重命名…") {
             io { when (val l = p.loc) { is Loc.Local -> FileOps.rename(n.file!!, name); is Loc.InZip -> Vfs.renameInZip(l, n, name) } }
             p.selected.clear(); p.refresh()
@@ -437,21 +515,32 @@ class FileManagerScreen : Screen() {
 
     private fun newItem() {
         val p = cur
-        Ui.choose("新建", listOf("文件夹", "文件")) { i ->
-            Ui.input(if (i == 0) "新建文件夹" else "新建文件", if (i == 0) "新建文件夹" else "新建文件.txt") { name ->
-                Ui.task("正在创建…") {
-                    io {
-                        when (val l = p.loc) {
-                            is Loc.Local -> {
-                                val f = File(l.dir, FileOps.validName(name))
-                                if (f.exists()) throw java.io.IOException("已存在：${f.name}")
-                                val ok = if (i == 0) f.mkdirs() else f.createNewFile()
-                                if (!ok) throw java.io.IOException("创建失败（没有写入权限？）")
+        if (p.elevatedView) { Ui.toast("提权视图为只读"); return }
+        val l = p.loc
+        // MT-style: 新建文本文件 opens the editor on a blank document that saves into the current folder.
+        val opts = if (l is Loc.Local) listOf("新建文件夹", "新建文本文件", "新建空文件") else listOf("新建文件夹", "新建空文件")
+        Ui.choose("新建", opts) { i ->
+            when (opts[i]) {
+                "新建文本文件" -> Nav.push(TextEditorScreen.newDocument((l as Loc.Local).dir) { saved -> panes.forEach { pn -> if ((pn.loc as? Loc.Local)?.dir?.path == saved.parent) pn.refresh() } })
+                else -> {
+                    val dir = opts[i] == "新建文件夹"
+                    Ui.input(opts[i], if (dir) "新建文件夹" else "新建文件.txt") { name ->
+                        Ui.task("正在创建…") {
+                            io {
+                                when (l) {
+                                    is Loc.Local -> {
+                                        val f = File(l.dir, FileOps.validName(name))
+                                        if (f.exists()) throw java.io.IOException("已存在：${f.name}")
+                                        val ok = if (dir) f.mkdirs() else f.createNewFile()
+                                        if (!ok) throw java.io.IOException("创建失败（没有写入权限？）")
+                                    }
+                                    is Loc.InZip -> if (dir) Vfs.mkdirInZip(l, name) else Vfs.newFileInZip(l, name)
+                                }
                             }
-                            is Loc.InZip -> if (i == 0) Vfs.mkdirInZip(l, name) else Vfs.newFileInZip(l, name)
+                            p.highlight = FileOps.validName(name)
+                            p.refresh()
                         }
                     }
-                    p.refresh()
                 }
             }
         }
@@ -483,14 +572,17 @@ class FileManagerScreen : Screen() {
 
     private fun moreMenu() {
         val sorts = listOf("名称", "时间", "大小", "类型")
-        val opts = listOf("刷新", if (Prefs.showHidden) "隐藏隐藏文件" else "显示隐藏文件", "排序：${sorts[Prefs.sort]}", "两个窗格打开同一目录", "关于云匣")
+        val opts = listOf("刷新", if (Prefs.showHidden) "隐藏隐藏文件" else "显示隐藏文件", "排序：${sorts[Prefs.sort]}", "两个窗格打开同一目录",
+            "交换左右窗格", "提权查看当前目录（Shizuku / Root）", "关于云匣")
         Ui.choose("更多", opts) { i ->
             when (i) {
                 0 -> cur.refresh()
                 1 -> { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } }
                 2 -> Ui.choose("排序方式", sorts) { s -> Prefs.sort = s; panes.forEach { it.refresh() } }
                 3 -> other.go(cur.loc)
-                4 -> Nav.push(AboutScreen())
+                4 -> { val a = panes[0].loc; val b = panes[1].loc; panes[0].go(b); panes[1].go(a) }
+                5 -> if (cur.loc is Loc.Local) { val p = cur; ElevateUi.authorize { p.forceElevated = true; p.refresh() } } else Ui.toast("压缩包内无需提权")
+                6 -> Nav.push(AboutScreen())
             }
         }
     }
@@ -510,6 +602,15 @@ class FileManagerScreen : Screen() {
 
     private fun open(p: Pane, n: Node) {
         val l = p.loc
+        if (p.elevatedView && !n.isDir) {
+            Ui.task("正在读取（${Elevated.mode.label}）…") {
+                val f = io { Elevated.readToCache(n.file!!.path) }
+                if (FileTypes.isTextual(n.kind)) Nav.push(TextEditorScreen.forFile(f, n.name, n.file!!.path + "（只读副本）", readOnly = true))
+                else Opener.open(f, n.name, null, null)
+            }
+            return
+        }
+        if (n.isDir && p.elevatedView && l is Loc.Local) { p.go(Loc.Local(n.file!!)); p.forceElevated = true; p.refresh(); return }
         if (n.isDir) {
             when (l) {
                 is Loc.Local -> p.go(Loc.Local(n.file!!))
@@ -523,10 +624,22 @@ class FileManagerScreen : Screen() {
         }
     }
 
+    /** 「定位」: show [dir] in the active pane and highlight [name]. */
+    fun reveal(dir: File, name: String?) {
+        while (Nav.stack.size > 1 && Nav.top !== this) Nav.pop()
+        val p = cur
+        p.go(Loc.Local(dir))
+        p.highlight = name
+    }
+
     companion object {
         fun iconFor(k: Kind) = FileIcons.icon(k)
-        /** Faint fill for the inactive pane (MT-style focus cue). */
-        val PaneInactive = Color(0xFFF7F8FA)
+
+        /** Jump to the file manager (root of the back stack) at [file]'s folder with the file highlighted. */
+        fun locate(file: File) {
+            val fm = Nav.stack.firstOrNull() as? FileManagerScreen ?: return
+            if (file.isDirectory) fm.reveal(file, null) else fm.reveal(file.parentFile ?: storageRoot, file.name)
+        }
     }
 }
 

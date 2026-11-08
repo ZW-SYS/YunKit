@@ -34,15 +34,15 @@ object Highlight {
 
     class State { var inBlockComment = false }
 
-    private val sKw = SpanStyle(color = SyntaxColors.Keyword)
-    private val sStr = SpanStyle(color = SyntaxColors.String)
-    private val sCom = SpanStyle(color = SyntaxColors.Comment, fontStyle = FontStyle.Italic)
-    private val sNum = SpanStyle(color = SyntaxColors.Number)
-    private val sType = SpanStyle(color = SyntaxColors.Type)
-    private val sDir = SpanStyle(color = SyntaxColors.Directive)
-    private val sReg = SpanStyle(color = SyntaxColors.Register)
-    private val sTag = SpanStyle(color = SyntaxColors.Tag)
-    private val sAttr = SpanStyle(color = SyntaxColors.Attr)
+    private val sKw get() = SpanStyle(color = SyntaxColors.Keyword)
+    private val sStr get() = SpanStyle(color = SyntaxColors.String)
+    private val sCom get() = SpanStyle(color = SyntaxColors.Comment, fontStyle = FontStyle.Italic)
+    private val sNum get() = SpanStyle(color = SyntaxColors.Number)
+    private val sType get() = SpanStyle(color = SyntaxColors.Type)
+    private val sDir get() = SpanStyle(color = SyntaxColors.Directive)
+    private val sReg get() = SpanStyle(color = SyntaxColors.Register)
+    private val sTag get() = SpanStyle(color = SyntaxColors.Tag)
+    private val sAttr get() = SpanStyle(color = SyntaxColors.Attr)
 
     fun line(text: String, lang: Lang, st: State = State()): AnnotatedString = buildAnnotatedString {
         append(text)

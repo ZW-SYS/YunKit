@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
+import top.yukonga.miuix.kmp.basic.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +57,9 @@ import io.github.zwsys.yunkit.ui.Screen
 import io.github.zwsys.yunkit.ui.SecondaryButton
 import io.github.zwsys.yunkit.ui.Section
 import io.github.zwsys.yunkit.ui.TopBar
+import io.github.zwsys.yunkit.ui.Page
+import io.github.zwsys.yunkit.ui.CardGroup
+import io.github.zwsys.yunkit.ui.ArrowRow
 import io.github.zwsys.yunkit.ui.Ui
 import io.github.zwsys.yunkit.ui.io
 import java.io.File
@@ -108,14 +111,12 @@ class ApkInfoScreen(private val f: File) : Screen() {
             if (info != null) return@LaunchedEffect
             try { info = io { load() } } catch (e: Throwable) { err = Ui.errText(e) }
         }
-        Column(Modifier.fillMaxSize().background(Color.White)) {
-            TopBar("APK 信息", f.name)
-            Line()
+        Page("APK 信息", f.name, large = true) { mod ->
             val i = info
             when {
                 err != null -> Centered("无法读取", err)
                 i == null -> Loading("正在解析 APK…")
-                else -> Body(i)
+                else -> Body(i, mod)
             }
         }
     }
@@ -145,8 +146,8 @@ class ApkInfoScreen(private val f: File) : Screen() {
     }
 
     @Composable
-    private fun Body(i: Info) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    private fun Body(i: Info, mod: Modifier) {
+        Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
             Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 i.icon?.let { Image(it.asImageBitmap(), null, Modifier.size(56.dp)); Spacer(Modifier.width(14.dp)) }
                 Column {
@@ -155,7 +156,7 @@ class ApkInfoScreen(private val f: File) : Screen() {
                 }
             }
             val pi = i.pi
-            Section("基本信息")
+            CardGroup("基本信息") {
             if (pi != null) {
                 KV("包名", pi.packageName, mono = true)
                 KV("版本名", pi.versionName ?: "—")
@@ -168,7 +169,8 @@ class ApkInfoScreen(private val f: File) : Screen() {
             KV("Dex 数量", "${i.dexCount}")
             KV("原生库", i.abis.joinToString(", ").ifEmpty { "无" })
             KV("路径", f.path)
-            Section("签名")
+            }
+            CardGroup("签名") {
             val v = i.verify
             if (v == null) KV("状态", i.verifyErr ?: "未知") else {
                 KV("状态", if (v.ok) "有效（${v.schemes.joinToString(" + ")}）" else if (v.certs.isEmpty() && ApkSign.v1Certs(f).isEmpty()) "未签名" else "无效 / 已被修改")
@@ -176,18 +178,22 @@ class ApkInfoScreen(private val f: File) : Screen() {
                 certs.forEach { c -> Text(Keys.describe(c), fontSize = 12.sp, color = C.Text2, modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) }
                 if (!v.ok && v.errors.isNotEmpty()) Text(v.errors.take(3).joinToString("\n"), fontSize = 12.sp, color = C.Red, modifier = Modifier.padding(horizontal = 20.dp))
             }
-            val perms = pi?.requestedPermissions?.toList().orEmpty()
-            Section("权限（${perms.size}）")
-            if (perms.isEmpty()) KV("", "无")
-            perms.forEach { Text(it, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 20.dp, vertical = 3.dp)) }
-            Section("操作")
-            ListRow("查看 AndroidManifest.xml", "二进制 XML 只读解码", Ic.FileCode) {
-                Nav.push(readOnlyText("AndroidManifest.xml", f.name, Lang.Xml) { io { Axml.decode(ZipIndex.read(f).readBytes("AndroidManifest.xml")) } })
             }
-            ListRow("Dex 编辑", "${i.dexCount} 个 dex", Ic.Dex) { DexClassesScreen.openApk(f) }
-            ListRow("签名", "V1 / V2 / V3", Ic.Key) { Nav.push(SignScreen(f)) }
-            ListRow("Zipalign 对齐", null, Ic.Align) { ApkTools.zipalign(f) }
-            ListRow("安装", null, Ic.Android) { io.github.zwsys.yunkit.MainActivity.install(f) }
+            val perms = pi?.requestedPermissions?.toList().orEmpty()
+            CardGroup("权限（${perms.size}）") {
+                if (perms.isEmpty()) KV("", "无")
+                perms.forEach { Text(it, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) }
+            }
+            CardGroup("操作") {
+                ArrowRow("查看 AndroidManifest.xml", "二进制 XML 只读解码", Ic.FileCode) {
+                    Nav.push(readOnlyText("AndroidManifest.xml", f.name, Lang.Xml) { io { Axml.decode(ZipIndex.read(f).readBytes("AndroidManifest.xml")) } })
+                }
+                ArrowRow("Dex 编辑", "${i.dexCount} 个 dex", Ic.Dex) { DexClassesScreen.openApk(f) }
+                ArrowRow("签名", "V1 / V2 / V3", Ic.Key) { Nav.push(SignScreen(f)) }
+                ArrowRow("Zipalign 对齐", null, Ic.Align) { ApkTools.zipalign(f) }
+                ArrowRow("安装", null, Ic.Android) { io.github.zwsys.yunkit.MainActivity.install(f) }
+                ArrowRow("在文件管理中定位", f.parent, Ic.Folder) { FileManagerScreen.locate(f) }
+            }
             Spacer(Modifier.height(40.dp))
         }
     }
@@ -207,7 +213,7 @@ class SignScreen(private val apk: File) : Screen() {
 
     @Composable
     override fun Content() {
-        Column(Modifier.fillMaxSize().background(Color.White)) {
+        Column(Modifier.fillMaxSize().background(C.Bg)) {
             TopBar("APK 签名", apk.name)
             Line()
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 40.dp)) {
