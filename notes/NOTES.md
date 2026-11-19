@@ -5,7 +5,7 @@
 ## 构建
 
 ```bash
-./scripts/build.sh          # → out/YunKit-1.0.2-unsigned-aligned.apk + out/SHA256.txt
+./scripts/build.sh          # → out/YunKit-<VER>-unsigned-aligned.apk + out/SHA256.txt
 ./scripts/test-engines.sh   # 主机侧引擎测试（JUnit），并用 SDK 的 apksigner / zipalign 交叉校验
 ```
 
@@ -116,3 +116,12 @@ Arsc++ / AXML 深度编辑、XML 翻译、RES 混淆、DEX 对抗、十六进制
 2. 文本编辑器换成按行模型的自绘编辑器，统一大小文件体验。
 3. 资源表解析（resources.arsc）后让 AXML 显示资源名。
 4. 考虑在 Android 8.x 上隐藏依赖 `Type.getTypeName` 的校验路径或提示。
+
+## 1.0.5 改动（versionCode 6）
+- ui/Motion.kt：NavHost（AnimatedContent 页面过渡，Nav.forward 记方向）、DialogHost（自绘对话框槽：遮罩淡入 + 底部弹簧弹起，MxDialog 不再用 Miuix WindowDialog）、pressScale / appearIn / pressedScale。返回键先关对话框。
+- ui/Gestures.kt：pinchZoom（Initial 阶段只拦双指）、ZoomBadge、CompactBar（编辑器/查看器单行顶栏）。
+- 文件管理：窗格用 pointerInput(Initial) 的 awaitFirstDown 切当前栏（不消费事件，滚动也会切）；Pane.navGen/navDir 驱动列表滑入。
+- docs/：Ole（CFB 读取）、Legacy（.doc 片段表文字+表格、.ppt 记录遍历取最后一个 DocumentContainer、RTF、ODT）、Docx、Pptx（占位符位置从 layout/master 取、组变换、表格、主题色）、Sheets（xlsx/csv）、Books（TXT 章节正则、EPUB）。Opener.office 先嗅探文件头（PK/OLE/{\rtf/<）。
+- screens/：PdfScreen（PdfRenderer 单线程渲染、LRU 96MB、按 25% 档位重渲）、HtmlScreen（+Markdown 转换）、OfficeScreens（DocScreen/SlidesScreen/SheetScreen）、ReaderScreen（Prefs rd* 存字号/行距/主题/位置）。
+- 测试：app/src/test/.../DocsTest.kt 用 /tmp/ds 样例（pandoc 生成 docx/odt/rtf/epub、python-pptx、openpyxl、POI test-data 的 doc/ppt），结果写 /tmp/docs-test.txt；testImplementation kxml2。
+- 同样**未在真机上运行**。旧 .xls/.et/.ods、.mobi/.umd、加密 PDF 不支持内置预览（给外部打开 / 文本打开）。
