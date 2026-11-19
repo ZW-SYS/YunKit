@@ -52,6 +52,7 @@ import io.github.zwsys.yunkit.ui.SyntaxColors
 import io.github.zwsys.yunkit.ui.TopBar
 import io.github.zwsys.yunkit.ui.Ui
 import io.github.zwsys.yunkit.ui.io
+import io.github.zwsys.yunkit.ui.pinchZoom
 import kotlinx.coroutines.launch
 import java.io.File
 import java.nio.ByteBuffer
@@ -143,6 +144,8 @@ class TextEditorScreen(
     private var regex by mutableStateOf(false)
     private var ignoreCase by mutableStateOf(true)
     private var wrap by mutableStateOf(Prefs.wrap)
+    /** Editor font size (sp); pinch with two fingers to change it, like MT. */
+    private var font by androidx.compose.runtime.mutableFloatStateOf(Prefs.editorFont)
     private val undo = ArrayDeque<TextFieldValue>()
     private val redo = ArrayDeque<TextFieldValue>()
     private var lastPush = 0L
@@ -318,7 +321,7 @@ class TextEditorScreen(
             } catch (e: Throwable) { loadError = Ui.errText(e) }
         }
         Column(Modifier.fillMaxSize().background(C.Card).imePadding()) {
-            TopBar(title + if (dirty) " •" else "", subtitle = (if (big) "大文件模式 · " else "") + (if (readOnly) "只读 · " else "") + (subtitle ?: ""), onBack = { if (!onBack()) Nav.pop() }) {
+            io.github.zwsys.yunkit.ui.CompactBar(title + if (dirty) " •" else "", (if (big) "大文件模式 · " else "") + (if (readOnly) "只读 · " else "") + (subtitle ?: ""), onBack = { if (!onBack()) Nav.pop() }) {
                 if (!big && !readOnly) {
                     IconBtn(Ic.Undo, "撤销", { undo.removeLastOrNull()?.let { redo.addLast(value); value = it; dirty = true } }, enabled = undo.isNotEmpty())
                     IconBtn(Ic.Redo, "重做", { redo.removeLastOrNull()?.let { undo.addLast(value); value = it; dirty = true } }, enabled = redo.isNotEmpty())
@@ -327,8 +330,9 @@ class TextEditorScreen(
                 if (!readOnly) IconBtn(Ic.Save, "保存", { save() }, tint = if (dirty || newDocDir != null) C.Blue else C.Text)
                 IconBtn(Ic.More, "更多", {
                     val bf = boundFile
-                    val opts = mutableListOf("跳转到行", if (wrap) "关闭自动换行" else "自动换行", "复制全部文本")
+                    val opts = mutableListOf("跳转到行", if (wrap) "关闭自动换行" else "自动换行", "复制全部文本", "字号：${font.toInt()}（双指缩放可调）")
                     if (bf != null) opts += "在文件管理中定位"
+                    if (bf != null && (title.endsWith(".html", true) || title.endsWith(".htm", true))) opts += "预览网页"
                     val base = opts.size
                     opts += extra.map { it.first }
                     Ui.choose("更多", opts) { i ->
@@ -336,7 +340,9 @@ class TextEditorScreen(
                             i == 0 -> gotoLine()
                             i == 1 -> { wrap = !wrap; Prefs.wrap = wrap }
                             i == 2 -> { copyToClipboard(text()); Ui.toast("已复制") }
-                            bf != null && i == 3 -> {
+                            i == 3 -> Ui.choose("字号", listOf("10", "12", "13（默认）", "15", "17", "20")) { k -> font = listOf(10f, 12f, 13f, 15f, 17f, 20f)[k]; Prefs.editorFont = font }
+                            opts[i] == "预览网页" -> if (dirty) Ui.toast("请先保存") else Nav.push(HtmlScreen(bf!!.name, bf))
+                            bf != null && i == 4 -> {
                                 if (dirty) Ui.toast("请先保存") else FileManagerScreen.locate(bf)
                             }
                             else -> extra[i - base].second(text())
@@ -346,13 +352,52 @@ class TextEditorScreen(
             }
             if (showFind) FindBar()
             Line()
+            if (loaded && !big) StatusLine()
+            Box(Modifier.weight(1f)) {
             when {
                 loadError != null -> Centered("无法打开", loadError)
                 !loaded -> Loading()
                 big -> BigView()
                 else -> EditView()
             }
+            io.github.zwsys.yunkit.ui.ZoomBadge(font / 13f, Modifier.align(androidx.compose.ui.Alignment.Center))
+            }
+            if (loaded && !big && !readOnly) SymbolBar()
         }
+    }
+
+    @Composable
+    private fun StatusLine() {
+        val caret = value.selection.start
+        val pos = androidx.compose.runtime.remember(value.text, caret) {
+            val t = value.text; var line = 1; var ls = 0
+            val end = caret.coerceIn(0, t.length)
+            for (k in 0 until end) if (t[k] == '\n') { line++; ls = k + 1 }
+            "$line:${end - ls + 1}"
+        }
+        Row(Modifier.fillMaxWidth().background(C.Fill).padding(horizontal = 12.dp, vertical = 3.dp)) {
+            Text(title, fontSize = 11.sp, color = C.Text2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f))
+            Text("$pos   ${value.text.length} 字符" + if (value.selection.length > 0) "   已选 ${value.selection.length}" else "", fontSize = 11.sp, color = C.Text3)
+        }
+    }
+
+    /** MT-style quick symbol row above the keyboard. */
+    @Composable
+    private fun SymbolBar() {
+        val syms = listOf("⇥", "{", "}", "(", ")", ";", "=", "\"", "'", "<", ">", "/", "[", "]", ":", ",", ".", "+", "-", "*", "&", "|", "!", "?", "#", "$", "_", "%")
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().background(C.Card)) {
+            items(syms.size) { k ->
+                val sym = syms[k]
+                Text(sym, fontSize = 16.sp, color = C.Text, textAlign = TextAlign.Center, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.widthIn(min = 40.dp).clickable { insert(if (sym == "⇥") "    " else sym) }.padding(vertical = 10.dp, horizontal = 6.dp))
+            }
+        }
+    }
+
+    private fun insert(s: String) {
+        val v = value
+        val t = v.text.replaceRange(v.selection.min, v.selection.max, s)
+        edit(TextFieldValue(t, TextRange(v.selection.min + s.length)))
     }
 
     @Composable
@@ -381,7 +426,7 @@ class TextEditorScreen(
         val hs = rememberScrollState()
         val scope = rememberCoroutineScope()
         val transform = remember(lang, SyntaxColors.dark) { Highlight.Transform(lang) }
-        val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp, color = C.Text)
+        val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = font.sp, lineHeight = (font * 1.46f).sp, color = C.Text)
         LaunchedEffect(scrollTarget) {
             if (scrollTarget >= 0) {
                 var tries = 0
@@ -395,7 +440,7 @@ class TextEditorScreen(
             }
         }
         val lineCount = remember(value.text) { value.text.count { it == '\n' } + 1 }
-        Row(Modifier.fillMaxSize().verticalScroll(vs)) {
+        Row(Modifier.fillMaxSize().pinchZoom(onEnd = { Prefs.editorFont = font }) { z -> font = (font * z).coerceIn(7f, 34f) }.verticalScroll(vs)) {
             if (!wrap) Text((1..lineCount).joinToString("\n"), style = style.copy(color = C.Text3, textAlign = TextAlign.End),
                 modifier = Modifier.background(C.Fill).padding(horizontal = 6.dp, vertical = 8.dp).widthIn(min = 28.dp))
             val fieldMod = if (wrap) Modifier.fillMaxWidth() else Modifier.horizontalScroll(hs)
@@ -415,9 +460,9 @@ class TextEditorScreen(
         val ls = rememberLazyListState()
         val hs = rememberScrollState()
         LaunchedEffect(lineTarget) { if (lineTarget >= 0) ls.scrollToItem((lineTarget - 5).coerceAtLeast(0)) }
-        val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 19.sp, color = C.Text)
-        val gutterW = (lines.size.toString().length * 8 + 12).dp
-        Box(Modifier.fillMaxSize().then(if (wrap) Modifier else Modifier.horizontalScroll(hs))) {
+        val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = font.sp, lineHeight = (font * 1.46f).sp, color = C.Text)
+        val gutterW = (lines.size.toString().length * font * 0.62f + 12).dp
+        Box(Modifier.fillMaxSize().pinchZoom(onEnd = { Prefs.editorFont = font }) { z -> font = (font * z).coerceIn(7f, 34f) }.then(if (wrap) Modifier else Modifier.horizontalScroll(hs))) {
             LazyColumn(state = ls, modifier = if (wrap) Modifier.fillMaxSize() else Modifier.fillMaxSize().widthIn(min = 2000.dp)) {
                 itemsIndexed(lines) { i, l ->
                     Row(Modifier.background(if (i == lineTarget) C.BlueSoft else C.Card).clickable(enabled = !readOnly) { editLine(i) }) {

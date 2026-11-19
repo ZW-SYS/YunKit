@@ -43,6 +43,10 @@ object FileIcons {
         Kind.Dex -> Ic.Dex
         Kind.Archive -> Ic.Archive
         Kind.Keystore -> Ic.Key
+        Kind.Doc -> Ic.Doc
+        Kind.Slides -> Ic.Slides
+        Kind.Sheet -> Ic.Sheet
+        Kind.Ebook -> Ic.Book
         Kind.Other -> Ic.File
     }
 
@@ -61,6 +65,10 @@ object FileIcons {
         Kind.Font -> Color(0xFF5C7CFA)      // indigo
         Kind.Lib -> Color(0xFF6E5494)       // plum
         Kind.Keystore -> Color(0xFFBF8700)  // gold
+        Kind.Doc -> Color(0xFF2B6CD9)       // word blue
+        Kind.Slides -> Color(0xFFD24726)    // ppt orange
+        Kind.Sheet -> Color(0xFF1E7B45)     // excel green
+        Kind.Ebook -> Color(0xFF9C5B2E)     // leather brown
         Kind.Other -> Color(0xFF8F959E)     // neutral
     }
 }

@@ -139,4 +139,25 @@ object Ic {
     val Apps = icon("apps") {
         rect(4f, 4f, 10.5f, 10.5f); rect(13.5f, 4f, 20f, 10.5f); rect(4f, 13.5f, 10.5f, 20f); rect(13.5f, 13.5f, 20f, 20f)
     }
+    private fun PathBuilder.page() {
+        moveTo(6f, 3f); lineTo(14f, 3f); lineTo(19f, 8f); lineTo(19f, 21f); lineTo(6f, 21f); close()
+        moveTo(14f, 3f); lineTo(14f, 8f); lineTo(19f, 8f)
+    }
+    val Doc = icon("doc") { page(); moveTo(8.5f, 11.5f); lineTo(10f, 17.5f); lineTo(12.5f, 13f); lineTo(15f, 17.5f); lineTo(16.5f, 11.5f) }
+    val Slides = icon("slides") { page(); rect(8.5f, 11f, 16.5f, 17f); moveTo(10.5f, 13.5f); lineTo(14.5f, 13.5f) }
+    val Sheet = icon("sheet") { page(); rect(8.5f, 11f, 16.5f, 18f); moveTo(8.5f, 14.5f); lineTo(16.5f, 14.5f); moveTo(12.5f, 11f); lineTo(12.5f, 18f) }
+    val Book = icon("book") {
+        moveTo(12f, 6.5f); arcTo(9f, 9f, 0f, false, false, 3.5f, 5f); lineTo(3.5f, 18.5f); arcTo(9f, 9f, 0f, false, true, 12f, 20f)
+        arcTo(9f, 9f, 0f, false, true, 20.5f, 18.5f); lineTo(20.5f, 5f); arcTo(9f, 9f, 0f, false, false, 12f, 6.5f); close(); moveTo(12f, 6.5f); lineTo(12f, 20f)
+    }
+    val List = icon("list") { moveTo(9f, 6f); lineTo(20f, 6f); moveTo(9f, 12f); lineTo(20f, 12f); moveTo(9f, 18f); lineTo(20f, 18f); circle(5f, 6f, 0.6f); circle(5f, 12f, 0.6f); circle(5f, 18f, 0.6f) }
+    val Code = icon("code") { moveTo(8f, 7f); lineTo(3.5f, 12f); lineTo(8f, 17f); moveTo(16f, 7f); lineTo(20.5f, 12f); lineTo(16f, 17f); moveTo(13.5f, 5f); lineTo(10.5f, 19f) }
+    val Play = icon("play") { moveTo(7f, 4.5f); lineTo(19f, 12f); lineTo(7f, 19.5f); close() }
+    val Text = icon("textsize") { moveTo(3f, 19f); lineTo(8f, 6f); lineTo(13f, 19f); moveTo(5f, 14.5f); lineTo(11f, 14.5f); moveTo(14f, 19f); lineTo(17.5f, 10f); lineTo(21f, 19f); moveTo(15.3f, 16f); lineTo(19.7f, 16f) }
+    val Sun = icon("sun") { circle(12f, 12f, 4f); moveTo(12f, 2.5f); lineTo(12f, 4.5f); moveTo(12f, 19.5f); lineTo(12f, 21.5f); moveTo(2.5f, 12f); lineTo(4.5f, 12f); moveTo(19.5f, 12f); lineTo(21.5f, 12f) }
+    val Open = icon("open") { moveTo(14f, 4f); lineTo(20f, 4f); lineTo(20f, 10f); moveTo(20f, 4f); lineTo(11f, 13f); moveTo(18f, 14f); lineTo(18f, 20f); lineTo(4f, 20f); lineTo(4f, 6f); lineTo(10f, 6f) }
+    val ZoomIn = icon("zoomin") { circle(10.5f, 10.5f, 6.5f); moveTo(15.5f, 15.5f); lineTo(20.5f, 20.5f); moveTo(8f, 10.5f); lineTo(13f, 10.5f); moveTo(10.5f, 8f); lineTo(10.5f, 13f) }
+    val Refresh = icon("refresh") { moveTo(19.5f, 12f); arcTo(7.5f, 7.5f, 0f, true, true, 17.3f, 6.7f); moveTo(19f, 3.5f); lineTo(19f, 8f); lineTo(14.5f, 8f) }
+    val Grid = icon("grid") { rect(4f, 4f, 20f, 20f); moveTo(4f, 9.5f); lineTo(20f, 9.5f); moveTo(4f, 15f); lineTo(20f, 15f); moveTo(10f, 4f); lineTo(10f, 20f) }
+    val Prev = icon("prev") { moveTo(15f, 5f); lineTo(8f, 12f); lineTo(15f, 19f) }
 }

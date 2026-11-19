@@ -30,6 +30,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -265,8 +267,20 @@ fun BusyOverlay(msg: String, progress: String?) {
 
 @Composable
 fun MxDialog(title: String, summary: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    WindowDialog(show = true, title = title, summary = summary, onDismissRequest = { Ui.dismiss() }) {
-        Column { content() }
+    // Rendered inside DialogHost (Motion.kt), which supplies the scrim and the enter / exit animation.
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp)
+            .shadow(24.dp, RoundedCornerShape(30.dp), clip = false)
+            .background(C.Card, RoundedCornerShape(30.dp))
+            .clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {}
+            .padding(horizontal = 24.dp, vertical = 22.dp),
+    ) {
+        MText(title, fontSize = 19.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, color = C.Text,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        if (summary != null) MText(summary, fontSize = 14.sp, color = C.Text2, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
+        Spacer(Modifier.height(14.dp))
+        content()
     }
 }
 
@@ -319,8 +333,9 @@ fun ChoiceDialog(title: String, options: List<String>, onPick: (Int) -> Unit) {
     MxDialog(title) {
         LazyColumn(Modifier.heightIn(max = 440.dp)) {
             itemsIndexed(options) { i, o ->
-                MText(o, fontSize = 16.sp, color = C.Text, modifier = Modifier.fillMaxWidth()
-                    .clickable { Ui.dismiss(); onPick(i) }.padding(vertical = 13.dp, horizontal = 8.dp))
+                MText(o, fontSize = 16.sp, color = C.Text, modifier = Modifier.fillMaxWidth().pressScale()
+                    .clip(RoundedCornerShape(14.dp)).clickable { Ui.dismiss(); onPick(i) }.padding(vertical = 13.dp, horizontal = 12.dp)
+                    .appearIn(i))
             }
         }
         DialogButtons(null)

@@ -44,14 +44,14 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun Root() {
         Box(Modifier.fillMaxSize().background(io.github.zwsys.yunkit.ui.C.Bg).systemBarsPadding()) {
-            val top = Nav.stack.lastOrNull()
-            if (top != null) key(top) { top.Content() }
+            io.github.zwsys.yunkit.ui.NavHost()
             BackHandler(enabled = true) {
+                if (Ui.dialog.value != null) { Ui.dismiss(); return@BackHandler }
                 val t = Nav.top
                 if (t != null && t.onBack()) return@BackHandler
                 if (Nav.stack.size > 1) Nav.pop() else finish()
             }
-            Ui.dialog.value?.let { d -> key(d) { d() } }
+            io.github.zwsys.yunkit.ui.DialogHost()
             Ui.busy.value?.let { BusyOverlay(it, Ui.busyProgress.value) }
         }
     }

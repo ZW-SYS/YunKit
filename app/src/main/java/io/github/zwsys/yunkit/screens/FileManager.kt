@@ -33,6 +33,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -102,7 +107,13 @@ class Pane(val id: Int) {
 
     fun selectedNodes(): List<Node> = items.filter { it.name in selected }
 
+    /** Bumped on every folder change so the list replays its enter animation; +1 = deeper, -1 = up. */
+    var navGen by mutableStateOf(0)
+    var navDir = 1f
+
     fun go(l: Loc) {
+        navDir = if (l.display.length >= loc.display.length) 1f else -1f
+        navGen++
         scrollMemory[loc.display] = list.firstVisibleItemIndex
         loc = l; selected.clear(); filter = ""; forceElevated = false; highlight = null
         if (l is Loc.Local) Prefs.setLastPath(id, l.dir.path)
@@ -191,8 +202,16 @@ class FileManagerScreen : Screen() {
             // Tapping anywhere in a pane focuses it; tapping a row focuses that pane *and* acts on the row.
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 for (i in 0..1) {
-                    Box(Modifier.weight(1f).fillMaxHeight().background(if (i == active) C.Card else C.Bg)
-                        .clickable(enabled = active != i) { active = i }) { PaneView(panes[i], i) }
+                    // Any touch inside a pane focuses it — a tap, a scroll or a fling (MT behaviour). The
+                    // listener runs on the Initial pass and never consumes, so the list still scrolls.
+                    val bg by androidx.compose.animation.animateColorAsState(if (i == active) C.Card else C.Bg, androidx.compose.animation.core.tween(220), label = "pbg")
+                    Box(Modifier.weight(1f).fillMaxHeight().background(bg)
+                        .pointerInput(i) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                if (active != i) active = i
+                            }
+                        }) { PaneView(panes[i], i) }
                     if (i == 0) Box(Modifier.width(0.8.dp).fillMaxHeight().background(C.Line))
                 }
             }
@@ -237,8 +256,13 @@ class FileManagerScreen : Screen() {
                     Icon(Ic.Up, "上级目录", tint = if (canUp) C.Blue else C.Text3, modifier = Modifier.size(20.dp))
                 }
                 Column(Modifier.weight(1f).clickable { jumpTo(p) }.padding(vertical = 4.dp)) {
-                    Text(p.loc.display, fontSize = 12.sp, lineHeight = 15.sp, color = C.Blue, maxLines = 1, fontWeight = FontWeight.Medium,
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
+                    androidx.compose.animation.AnimatedContent(p.loc.display, transitionSpec = {
+                        (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) + androidx.compose.animation.slideInVertically { it / 2 }) togetherWith
+                            (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.slideOutVertically { -it / 2 })
+                    }, label = "path") { d ->
+                        Text(d, fontSize = 12.sp, lineHeight = 15.sp, color = C.Blue, maxLines = 1, fontWeight = FontWeight.Medium,
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
+                    }
                     val dirs = p.items.count { it.isDir }
                     val files = p.items.size - dirs
                     val info = buildString {
@@ -249,8 +273,13 @@ class FileManagerScreen : Screen() {
                     }
                     Text(info, fontSize = 10.sp, lineHeight = 13.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                Text(if (active == 0) "左" else "右", fontSize = 11.sp, color = C.Blue,
-                    modifier = Modifier.background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
+                androidx.compose.animation.AnimatedContent(active, transitionSpec = {
+                    val d = if (targetState > initialState) 1 else -1
+                    (androidx.compose.animation.slideInHorizontally(io.github.zwsys.yunkit.ui.Motion.bouncy()) { it * d } + androidx.compose.animation.fadeIn()) togetherWith
+                        (androidx.compose.animation.slideOutHorizontally(io.github.zwsys.yunkit.ui.Motion.soft()) { -it * d } + androidx.compose.animation.fadeOut())
+                }, label = "lr", modifier = Modifier.background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))) { a ->
+                    Text(if (a == 0) "左栏" else "右栏", fontSize = 11.sp, color = C.Blue, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                }
             }
             Line()
         }
@@ -281,7 +310,10 @@ class FileManagerScreen : Screen() {
         Column(Modifier.fillMaxSize()) {
             // MT-style: no per-pane path bar any more — the single PathBar above shows the active pane.
             // A thin accent line marks which pane is active.
-            Box(Modifier.fillMaxWidth().height(2.dp).background(if (index == active) C.Blue else Color.Transparent))
+            val lineW by androidx.compose.animation.core.animateFloatAsState(if (index == active) 1f else 0f, io.github.zwsys.yunkit.ui.Motion.soft(), label = "acc")
+            Box(Modifier.fillMaxWidth().height(2.dp)) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(lineW.coerceIn(0f, 1f)).align(Alignment.Center).background(C.Blue))
+            }
             val vis = p.visible()
             when {
                 p.loading && p.items.isEmpty() -> Loading()
@@ -297,8 +329,17 @@ class FileManagerScreen : Screen() {
                     }
                 }
                 vis.isEmpty() -> Centered(if (p.filter.isNotEmpty()) "没有匹配的文件" else "空文件夹")
-                else -> LazyColumn(state = p.list, modifier = Modifier.fillMaxSize()) {
-                    items(vis, key = { it.name }) { n -> NodeRow(p, index, n) }
+                else -> androidx.compose.runtime.key(p.navGen) {
+                    // New folder: the list slides in from the side it came from and fades up.
+                    val a = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(0f) }
+                    LaunchedEffect(Unit) { a.animateTo(1f, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 420f)) }
+                    val dir = p.navDir
+                    LazyColumn(state = p.list, modifier = Modifier.fillMaxSize().graphicsLayer {
+                        alpha = (0.25f + 0.75f * a.value).coerceIn(0f, 1f)
+                        translationX = (1f - a.value) * 36f * density * dir
+                    }) {
+                        items(vis, key = { it.name }) { n -> Box(Modifier.animateItem()) { NodeRow(p, index, n) } }
+                    }
                 }
             }
         }
@@ -310,10 +351,12 @@ class FileManagerScreen : Screen() {
         val sel = n.name in p.selected
         val sub = if (n.isDir) (if (n.childCount >= 0) "${n.childCount} 项" else "文件夹") + (if (n.mtime > 0) " · " + FileOps.date(n.mtime) else "")
         else FileOps.size(n.size) + (if (n.mtime > 0) " · " + FileOps.date(n.mtime) else "")
-        val bg = when { sel || n.name == p.highlight -> C.BlueSoft; else -> Color.Transparent }
+        val bg by androidx.compose.animation.animateColorAsState(when { sel || n.name == p.highlight -> C.BlueSoft; else -> Color.Transparent }, androidx.compose.animation.core.tween(180), label = "rowbg")
+        val src = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val sc = io.github.zwsys.yunkit.ui.pressedScale(src)
         Row(
-            Modifier.fillMaxWidth().background(bg)
-                .combinedClickable(
+            Modifier.fillMaxWidth().graphicsLayer { scaleX = sc; scaleY = sc }.background(bg)
+                .combinedClickable(interactionSource = src, indication = androidx.compose.foundation.LocalIndication.current,
                     onClick = {
                         active = index
                         if (p.selecting) { if (sel) p.selected.remove(n.name) else p.selected.add(n.name) }
@@ -668,12 +711,70 @@ object Opener {
             }
             Kind.Dex -> Nav.push(DexClassesScreen(f))
             Kind.Image -> Nav.push(ImageScreen(f, name))
-            Kind.Text, Kind.Code, Kind.Html -> text(f, name, putBack)
-            Kind.Video, Kind.Audio, Kind.Pdf, Kind.Font -> Ui.choose(name, listOf("用其他应用打开", "作为文本打开")) { i ->
+            Kind.Pdf -> Nav.push(PdfScreen(f, name))
+            Kind.Html -> Nav.push(HtmlScreen(name, f, onSource = { text(f, name, putBack) }))
+            Kind.Doc, Kind.Slides, Kind.Sheet, Kind.Ebook -> office(f, name, putBack)
+            Kind.Text -> when (FileTypes.ext(name)) {
+                "txt" -> reader(f, name, putBack)
+                "md", "markdown", "mdown" -> Ui.task("正在读取…") {
+                    val t = io { TextIO.load(f).text }
+                    Nav.push(HtmlScreen.markdown(f, t) { text(f, name, putBack) })
+                }
+                "csv", "tsv" -> Nav.push(SheetScreen(f, name) { listOf(io.github.zwsys.yunkit.docs.Sheets.csv(TextIO.load(f).text)) })
+                else -> text(f, name, putBack)
+            }
+            Kind.Code -> text(f, name, putBack)
+            Kind.Video, Kind.Audio, Kind.Font -> Ui.choose(name, listOf("用其他应用打开", "作为文本打开")) { i ->
                 if (i == 0) io.github.zwsys.yunkit.MainActivity.openExternal(f) else text(f, name, putBack)
             }
             Kind.Keystore -> Ui.message("密钥库", "可在「工具 → APK 签名」中选择此文件作为签名密钥库。")
             else -> other(f, name, putBack)
+        }
+    }
+
+    /** TXT → novel reader (with an 「编辑」 button that opens the text editor). */
+    fun reader(f: File, name: String, putBack: (suspend (File) -> Unit)?) {
+        Nav.push(ReaderScreen(f, name, { io.github.zwsys.yunkit.docs.Books.txt(TextIO.load(f).text, name.substringBeforeLast('.')) }) { text(f, name, putBack) })
+    }
+
+    private fun head(f: File, n: Int = 8): ByteArray = try { f.inputStream().use { val b = ByteArray(n); val r = it.read(b); b.copyOf(maxOf(r, 0)) } } catch (_: Exception) { ByteArray(0) }
+
+    /** Office & e-book files. The real format is sniffed: many ".doc" files are really DOCX, RTF or HTML. */
+    fun office(f: File, name: String, putBack: (suspend (File) -> Unit)?) {
+        val h = head(f)
+        val zip = h.size >= 2 && h[0] == 'P'.code.toByte() && h[1] == 'K'.code.toByte()
+        val ole = io.github.zwsys.yunkit.docs.Ole.isOle(h)
+        val textStart = String(h, Charsets.ISO_8859_1).trimStart()
+        val ext = FileTypes.ext(name)
+        val D = io.github.zwsys.yunkit.docs.Legacy
+        fun unsupported(what: String) = Ui.choose("$what 暂不支持内置预览", listOf("用其他应用打开", "作为文本打开")) { i ->
+            if (i == 0) io.github.zwsys.yunkit.MainActivity.openExternal(f) else text(f, name, putBack)
+        }
+        when (FileTypes.kind(name)) {
+            Kind.Doc -> when {
+                ext == "odt" && zip -> Nav.push(DocScreen(f, name) { D.odt(f) })
+                zip -> Nav.push(DocScreen(f, name) { io.github.zwsys.yunkit.docs.Docx.read(f) })
+                ole -> Nav.push(DocScreen(f, name) { D.doc(f) })
+                textStart.startsWith("{\\rtf") -> Nav.push(DocScreen(f, name) { D.rtf(f) })
+                textStart.startsWith("<") || textStart.startsWith("MIME") -> Nav.push(HtmlScreen(name, f, onSource = { text(f, name, putBack) }))
+                else -> unsupported("这种文档格式")
+            }
+            Kind.Slides -> when {
+                zip && ext != "odp" -> Nav.push(SlidesScreen(f, name, { io.github.zwsys.yunkit.docs.Pptx.read(f) }))
+                ole -> Nav.push(SlidesScreen(f, name, { legacyDeck(D.ppt(f)) }, note = "旧版 .ppt 只显示每页文字，不显示图片和版式"))
+                else -> unsupported("这种演示文稿格式")
+            }
+            Kind.Sheet -> when {
+                zip && ext != "ods" -> Nav.push(SheetScreen(f, name) { io.github.zwsys.yunkit.docs.Sheets.xlsx(f) })
+                !zip && !ole && (textStart.startsWith("<")) -> Nav.push(HtmlScreen(name, f, onSource = { text(f, name, putBack) }))
+                !zip && !ole -> Nav.push(SheetScreen(f, name) { listOf(io.github.zwsys.yunkit.docs.Sheets.csv(TextIO.load(f).text)) })
+                else -> unsupported("旧版 .xls / .et / .ods 表格")
+            }
+            Kind.Ebook -> when {
+                ext == "epub" && zip -> Nav.push(ReaderScreen(f, name, { io.github.zwsys.yunkit.docs.Books.epub(f) }))
+                else -> unsupported("${ext.uppercase()} 电子书")
+            }
+            else -> text(f, name, putBack)
         }
     }
 

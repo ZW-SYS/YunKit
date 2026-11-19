@@ -26,9 +26,11 @@ abstract class Screen {
 
 object Nav {
     val stack = mutableStateListOf<Screen>()
-    fun push(s: Screen) { stack.add(s) }
-    fun pop() { if (stack.size > 1) { stack.removeAt(stack.lastIndex).onClose(); stack.lastOrNull()?.onResume() } }
-    fun replace(s: Screen) { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex).onClose(); stack.add(s) }
+    /** Direction of the last navigation, read by the page transition (push = true, pop = false). */
+    var forward = true
+    fun push(s: Screen) { forward = true; stack.add(s) }
+    fun pop() { if (stack.size > 1) { forward = false; stack.removeAt(stack.lastIndex).onClose(); stack.lastOrNull()?.onResume() } }
+    fun replace(s: Screen) { forward = true; if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex).onClose(); stack.add(s) }
     val top: Screen? get() = stack.lastOrNull()
 }
 

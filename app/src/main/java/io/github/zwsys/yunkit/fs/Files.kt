@@ -9,7 +9,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class Kind { Dir, Text, Code, Html, Image, Video, Audio, Pdf, Font, Lib, Apk, Dex, Archive, Keystore, Other }
+enum class Kind { Dir, Text, Code, Html, Image, Video, Audio, Pdf, Font, Lib, Apk, Dex, Archive, Keystore, Doc, Slides, Sheet, Ebook, Other }
 
 object FileTypes {
     private val text = setOf("txt", "log", "md", "csv", "ini", "cfg", "conf", "properties", "prop", "gradle", "pro", "rc", "list", "srt", "lrc", "ass", "nfo")
@@ -34,6 +34,10 @@ object FileTypes {
             "apk" -> Kind.Apk
             "dex", "odex" -> Kind.Dex
             "pdf" -> Kind.Pdf
+            "doc", "docx", "docm", "dot", "dotx", "wps", "rtf", "odt" -> Kind.Doc
+            "ppt", "pptx", "pptm", "pps", "ppsx", "dps", "odp" -> Kind.Slides
+            "xls", "xlsx", "xlsm", "et", "ods" -> Kind.Sheet
+            "epub", "umd", "mobi", "azw", "azw3", "fb2" -> Kind.Ebook
             in archive -> Kind.Archive
             in image -> Kind.Image
             in video -> Kind.Video
@@ -163,6 +167,17 @@ object Prefs {
     var wrap: Boolean
         get() = sp.getBoolean("wrap", false)
         set(v) { sp.edit().putBoolean("wrap", v).apply() }
+
+    fun getInt(k: String, def: Int) = sp.getInt(k, def)
+    fun putInt(k: String, v: Int) = sp.edit().putInt(k, v).apply()
+    fun getFloat(k: String, def: Float) = sp.getFloat(k, def)
+    fun putFloat(k: String, v: Float) = sp.edit().putFloat(k, v).apply()
+    fun getString(k: String): String? = sp.getString(k, null)
+    fun putString(k: String, v: String) = sp.edit().putString(k, v).apply()
+
+    var editorFont: Float
+        get() = sp.getFloat("editorFont", 13f)
+        set(v) { sp.edit().putFloat("editorFont", v).apply() }
 
     fun lastPath(pane: Int): String? = sp.getString("path$pane", null)
     fun setLastPath(pane: Int, p: String) = sp.edit().putString("path$pane", p).apply()

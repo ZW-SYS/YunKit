@@ -1,2 +1,2 @@
-a8412d28480fd85c16c13fbba05d648eeb583010428c1fbe69bb58e742324878  YunKit-1.0.4-unsigned-aligned.apk
-13440660 bytes
+820be4c7cb282a93f4bb3ef0e526d1fbef4964d4f13722ba8ee7b10c651c2e07  YunKit-1.0.5-unsigned-aligned.apk
+13604500 bytes
