@@ -1,0 +1,140 @@
+Not authorised
+Shizuku / Root not authorised
+Elevated command timed out
+Elevated command did not finish normally:
+Shizuku is currently running as adb (uid ⟦0⟧), and Android itself doesn't let this identity read ⟦1⟧.\n
+To see this you need Root, or start Shizuku as root.\n
+What adb can open: Android/data, Android/obb, /data/local/tmp, /system, /vendor, etc.
+Elevated listing failed:
+Exit code ⟦0⟧
+Read failed:
+Copy failed: ⟦0⟧\n
+⟦0⟧ failed:
+\n(This partition is mounted read-only, like /system; it needs Root and a read-write remount)
+Delete ⟦0⟧
+New file
+Copy ⟦0⟧
+Current: ⟦0⟧
+Not installed
+Installed, not running (start the service in the Shizuku app first)
+Running, authorised (uid ⟦0⟧⟦1⟧
+Running, not authorised
+su detected (only requested when you tap "Use Root")
+su not detected
+Quick edit
+Clone APK
+View components
+Translation mode (resources.arsc)
+Dex editor
+Decompile to Java
+Apktool decompile
+Inject Toast
+Sign
+Verify signature
+Zipalign
+Resource table ARSC
+RES obfuscation
+Reading…
+Version ⟦0⟧ (⟦1⟧) · SDK ⟦2⟧–⟦3⟧
+ · ⟦0⟧ dex
+ · split
+Manifest
+More ▾
+Info
+View
+APK info
+Browse contents
+Select a class, then tap "View Java"
+RES obfuscation
+Renames resource folders / files and obfuscates the resource table to make decompiling harder. Only use it on your own APKs, not on other people's.
+Keep AndroidManifest (safer, recommended)
+Obfuscate ZIP structure (stronger, may have compatibility issues)
+Start obfuscating
+Obfuscating…
+Obfuscation done
+Sign it and it's ready to install. Note: obfuscated packages can still be analysed statically, just with more effort.
+AntiSplit: merge into a single APK
+Output: ⟦0⟧\nSize: ⟦1⟧
+\n\nThe output is unsigned; sign it before installing.
+Sign with default key
+Locate
+Signing…
+Signed
+Verification failed after signing
+Output: ⟦0⟧\nVerification:
+Passed (⟦0⟧
+\n\nThis uses YunKit's default test key; it differs from the original app's signature, so uninstall the original before installing over it (a clone with a different package name can coexist).
+ · resource names resolved
+<!-- Resource table parse failed, falling back to basic decoding: ⟦0⟧ -->\n
+Manifest written to a new APK
+The original APK is unchanged. Saving again overwrites this output file.
+Decodes resources to XML and disassembles code to smali, output to:\n⟦0⟧\n\nWhen you're done, use "More → Apktool rebuild" on that folder to pack it. Large apps can take a few minutes.
+Start
+Decompiling…
+Decompiled
+Output: ⟦0⟧\n\n· AndroidManifest.xml, resources/ (resource XML)\n· smali/ (code)\n· root/ (other files)\n\nWhen you're done, use "More → Apktool rebuild" on that folder.
+Not a decompiled folder
+This folder has no AndroidManifest.xml and resources / smali folders produced by YunKit / APKEditor decompiling.
+Rebuilding…
+Rebuilt
+AntiSplit merge
+Merges the base and every split APK (language, screen density, ABI) in ⟦0⟧ into one directly installable APK:\n⟦1⟧
+Merge
+Merging…
+Merged
+Reading the manifest…
+This APK has no launcher Activity (apps without a home-screen icon can't be injected)
+Inject Toast · ⟦0⟧
+Inject: show a message at launch
+Remove the message injected by YunKit
+Message
+Modified by YunKit
+Shown when ⟦0⟧ starts
+The message is empty
+Removing…
+Injecting…
+Removed
+Injected
+Launcher Activity: ⟦0⟧
+ clone
+Can't read
+Parsing the manifest…
+This is a split APK (split: ⟦0⟧); editing it usually makes no sense. Run AntiSplit on the whole .apks first.
+New identity
+Basics
+App name
+(resource string, changes all languages)
+Package name
+Changing the package name also changes provider authorities, the app's custom permissions and taskAffinity; relative class names are expanded first. Apps with signature checks / hard-coded package names may not run.
+Version & SDK
+Version code
+Version name
+Min SDK
+Target SDK
+Switches
+Debuggable (android:debuggable)
+Extract native libs on install (extractNativeLibs)
+Output
+Sign with YunKit's default key when done
+The original APK is not modified; the output goes in the same folder (or YunKit/out if that's read-only).
+Create clone
+Save changes
+Invalid package name
+A clone needs a different package name
+No changes
+Creating clone…
+Writing…
+Clone created
+Changes saved
+Output (signed with the default key):\n⟦0⟧
+\n\nNew package name ⟦0⟧; it can be installed alongside the original.
+\n\nThe signature differs from the original app; uninstall the original before installing over it.
+Services
+Broadcast receivers
+Content providers
+Aliases
+Permissions
+Filter by class name / action
+No permissions
+No components of this type
+Exported

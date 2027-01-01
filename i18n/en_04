@@ -1,0 +1,140 @@
+Not exported
+Implicitly exported
+Disabled
+Launcher entry
+… ⟦0⟧ actions in total
+Copy class name
+Find in Dex editor
+Class name copied; you can filter by it in the Dex editor
+Traditional Chinese (Taiwan)
+Reading the resource table…
+Existing
+⟦0⟧  ⟦1⟧ (new)
+Other language code…
+Translate into which language
+Language qualifier
+e.g. zh-rCN, ja, pt-rBR
+Discard ⟦0⟧ changes?
+They haven't been written to the APK yet.
+Discard
+Translation mode · ⟦0⟧
+⟦0⟧ strings · ⟦1⟧ changed
+Write to APK
+Search name / original / translation
+Untranslated only
+Fill untranslated with the original
+Plugin translation
+Reading strings…
+No matching strings
+Untranslated
+Original:
+No untranslated strings
+Filled ⟦0⟧ strings
+Writing ⟦0⟧ translations…
+Translations written
+Language: ⟦0⟧, ⟦1⟧ strings. Further edits are saved as a new file based on this output.
+Resource table (ARSC)
+Can't open the resource table
+This APK has no resources.arsc
+⟦0⟧ · ⟦1⟧ entries
+Filter resource names
+Complex value
+@⟦0⟧/⟦1⟧ is a complex value (style / array / plurals, etc.) and can't be edited here yet. Use "Translation mode" or Apktool.
+New value
+Saving…
+Written to a new APK
+Output: ⟦0⟧\nUnsigned; sign it before installing.
+Checking alignment…
+Aligned
+All uncompressed entries in ⟦0⟧ are 4-byte aligned (.so at 4096); nothing to do.
+⟦0⟧ entries are not aligned.\nOutput: ⟦1⟧
+\n\nNote: aligning invalidates V2/V3 signatures; sign again afterwards (we recommend just using "Sign", which aligns automatically).
+Align
+Aligning…
+Aligned
+All aligned ✓
+⟦0⟧ entries still not aligned
+Verifying signature…
+Signature valid
+Signature invalid
+Schemes: ⟦0⟧
+— Certificate ⟦0⟧ —
+Error:
+Warning:
+Parsing APK…
+Can't verify the signature
+(The system can't parse this APK's manifest)
+Basic info
+File size
+Dex count
+Native libraries
+None
+Path
+Status
+Valid (⟦0⟧
+Unsigned
+Invalid / modified
+Permissions (⟦0⟧)
+Actions
+APK functions…
+Quick edit, clone, components, translate, decompile, inject Toast
+Resolves resource names; edit and write to a new APK
+Activities / services / receivers / providers
+⟦0⟧ dex
+Locate in file manager
+APK signing
+Key
+YunKit default key (for testing)
+My keystore (JKS / PKCS12 / BKS)
+The default key is generated on this device on first use (RSA 2048, self-signed, 30 years) and kept only in the app's private folder. It's lost if you uninstall YunKit; use your own keystore for real releases.
+View default certificate
+Default certificate
+No keystore file selected
+Choose
+Choose keystore
+Keystore password
+Alias (blank = first one)
+Read
+Key password (blank = same as keystore)
+The password is only used for this signing and is never saved.
+Signature schemes
+V1 (JAR signing, needed below Android 7.0)
+V2 (APK Signature Scheme v2)
+V3 (supports key rotation, Android 9+)
+Output file name (same folder as the original APK)
+Signing also zipaligns (4-byte alignment, .so at 4096).
+Start signing
+Choose a keystore first
+Reading aliases…
+No private key
+This keystore has no private key entry that can sign.
+Choose alias
+The output file can't overwrite the original APK
+Please choose a keystore file
+Using key: ⟦0⟧
+Output: ⟦0⟧\nSize: ⟦1⟧\nVerification:
+\nCertificate SHA-256:\n
+Overwrite file?
+⟦0⟧ already exists.
+Overwrite
+No Dex
+No classes.dex in ⟦0⟧.
+All (⟦0⟧)
+Choose Dex
+Discard changes?
+Some changes are compiled but not written back to the file yet.
+Dex editor
+Full-text search
+Compile & save
+Filter by class name (all packages)
+Can't open Dex
+Parsing Dex…
+Found ⟦0⟧ classes
+(showing the first 1000 only)
+Root package
+ · ⟦0⟧ classes in total
+⟦0⟧ classes
+Modified
+Edit Smali
+View Java (jadx)
+Delete this class

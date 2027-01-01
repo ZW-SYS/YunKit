@@ -1,0 +1,140 @@
+Delete class?
+Class not found
+Smali compile failed:\n
+jadx decompile · read-only
+Regenerates the modified dex and writes it back to ⟦0⟧ (the original is backed up as .bak).\n\nThe APK's signature becomes invalid afterwards; sign it again before installing.
+Regenerates ⟦0⟧ (the original is backed up as .bak).
+Save
+Compiling Dex…
+Saved
+Written back to ⟦0⟧. Sign now?
+Sign
+Searching…
+Searching… ⟦0⟧ / ⟦1⟧
+Found ⟦0⟧ matches
+(showing the first 500 only)
+Dex full-text search
+Find strings, methods and fields in Smali
+e.g. const-string, a method name, Lcom/…;
+Search
+Regex
+Ignore case
+Compare ⟦0⟧ / ⟦1⟧
+Dex compare
+Compare failed
+Comparing class by class…
+Added ⟦0⟧
+Changed ⟦0⟧
+Identical classes: ⟦0⟧
+Disassembling…
+(not in A)
+(not in B)
+Disk usage
+This folder: ⟦0⟧
+Partition used ⟦0⟧ / ⟦1⟧, free ⟦2⟧
+Counting… ⟦0⟧
+ · ⟦0⟧ files
+=
+Families looking for children
+Children looking for families
+(name not given)
+Looking for family
+Baobei Huijia · latest registrations
+Baobei Huijia (open data mirror)
+Can't reach the missing-children site right now (⟦0⟧). You can open the Baobei Huijia website directly.
+Finding children a way home
+May every child find their way home
+Reading the latest registrations…
+They're waiting for a chance to go home
+Behind every photo is a family that has waited for many years.\n\n
+Some of these children went missing on the way home from school; some left their parents while still in swaddling clothes. The years have changed their faces, but their families have never stopped searching — many parents have looked for ten or twenty years, across most of China.\n\n
+If any face looks even a little familiar, open their details and pass the lead to the police or Baobei Huijia volunteers. One more look, one more share, could be the start of a family's reunion.\n\n
+YunKit's purpose is "Serve the people". May no child ever be taken, and may every child find their way home.
+Source: ⟦0⟧ (non-profit, free). Tap a photo for the original registration page; YunKit doesn't store or change any of this information.
+If you have a lead, call the police right away
+Call 110
+Baobei Huijia hotline
+Baobei Huijia website
+National rescue & family search site
+Ministry of Public Security missing-child alert platform
+All help from Baobei Huijia is free; anyone asking for money may be a scam.
+Used / total
+Exit multi-select
+⟦0⟧ selected
+Select all
+Menu
+Reading…
+Folders:⟦0⟧ Files:⟦1⟧
+ Storage:
+More
+Regex filter (case-insensitive)
+Filter by name
+Close filter
+Installed apps
+Extract / back up / info
+Running processes
+See what's taking up space
+Search files
+Search text in files
+Supports replace
+Find duplicate files
+Including similar images / videos
+Text editor
+New scratch text
+Terminal
+Remote connections
+LocalSend transfer
+Send and receive files and text on your LAN
+Browser access
+Manage phone files from a computer browser
+FTP server
+Decoder check
+MT plugins · plugin store
+Script plugins
+More tools
+APK / Dex / signing / archives / hashes / databases…
+new_text_
+Open a regular folder first
+Local
+Root
+Internal storage
+Downloads
+App data (Android/data)
+Home
+Remove this storage entry?
+Add storage
+Bookmarks (⟦0⟧)
+In a folder, tap the menu at the top right → Bookmarks → Add
+Delete bookmark?
+Long-press a tool to hide it from the list
+Restore all tools?
+⟦0⟧ tools hidden.
+Restore
+⟦0⟧ hidden · long-press "Tools" to restore
+About
+Exit
+Light
+Dark
+Follow system
+Appearance: ⟦0⟧ (tap to switch)
+Appearance:
+Accent colour
+YunKit's accent colour, for both dark and light
+OK
+Doesn't exist: ⟦0⟧
+Choose a folder to add to "Local"
+Added: ⟦0⟧
+External storage (⟦0⟧)
+Hide "⟦0⟧"?
+Long-press the "Tools" heading in the side bar to restore them all.
+Hide
+⟦0⟧ · system partition (read-only)
+⟦0⟧ used, ⟦1⟧ free (⟦2⟧%)
+Go to folder
+Enter an absolute path, e.g. /storage/emulated/0/Download
+"All files access" is needed to manage files in storage.
+Grant
+Can't open
+Up one level
+Shizuku is currently running as adb
+Elevated

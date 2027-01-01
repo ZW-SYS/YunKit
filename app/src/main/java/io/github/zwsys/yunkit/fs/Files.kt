@@ -296,7 +296,7 @@ object Prefs {
     fun getFloat(k: String, def: Float) = sp.getFloat(k, def)
     fun putFloat(k: String, v: Float) = sp.edit().putFloat(k, v).apply()
     fun getString(k: String): String? = sp.getString(k, null)
-    fun putString(k: String, v: String) = sp.edit().putString(k, v).apply()
+    fun putString(k: String, v: String?) = sp.edit().putString(k, v).apply()
 
     var editorFont: Float
         get() = sp.getFloat("editorFont", 13f)

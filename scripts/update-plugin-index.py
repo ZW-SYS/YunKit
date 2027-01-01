@@ -42,7 +42,7 @@ def meta(url):
     m = lenient(z.read("manifest.json").decode("utf-8-sig"))
     get = mtl(z)
     res = lambda v: (get(v[1:-1]) or v) if isinstance(v, str) and v.startswith("{") and v.endswith("}") else v
-    return {"id": m.get("pluginID"), "name": res(m.get("name", "")), "description": res(m.get("description", "")),
+    return {"id": m.get("pluginID"), "name": res(m.get("name", "")), "description": re.sub(r"\n{3,}", "\n\n", res(m.get("description", "")).replace("\\r", "").replace("\\n", "\n").replace("\\t", "  ")).strip(),
             "versionName": m.get("versionName", ""), "versionCode": m.get("versionCode", 0), "sdk": m.get("pluginSdkVersion", 2), "size": len(data)}
 
 items = []

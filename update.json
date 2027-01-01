@@ -1,7 +1,7 @@
 {
- "version": "1.4.0",
- "code": 11,
- "notes": "侧边栏重做（图标、深浅色、主题色）、插件商店、打开方式、缩略图、LocalSend 互传、检查更新等，详见发布页。",
- "apk": "https://github.com/ZW-SYS/YunKit/releases/download/v1.4.0/YunKit-1.4.0-signed.apk",
- "page": "https://github.com/ZW-SYS/YunKit/releases/tag/v1.4.0"
+ "version": "1.4.1",
+ "code": 12,
+ "notes": "连不上 GitHub 时自动走加速线路（插件商店、检查更新、下载），设置里可换线路或填自己的加速地址；插件说明里的 \\n 显示修好了。",
+ "apk": "https://github.com/ZW-SYS/YunKit/releases/download/v1.4.1/YunKit-1.4.1-signed.apk",
+ "page": "https://github.com/ZW-SYS/YunKit/releases/tag/v1.4.1"
 }

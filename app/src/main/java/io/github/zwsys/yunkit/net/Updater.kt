@@ -39,9 +39,7 @@ object Updater {
             }
             return Release(j.optString("tag_name").removePrefix("v"), j.optString("body"), url, j.optString("html_url", PAGE), size)
         } catch (e: Throwable) {
-            val j = JSONObject(Http.getAny(
-                "https://cdn.jsdelivr.net/gh/$REPO@main/update.json",
-                "https://raw.githubusercontent.com/$REPO/main/update.json"))
+            val j = JSONObject(Http.getGh("https://raw.githubusercontent.com/$REPO/main/update.json"))
             return Release(j.optString("version"), j.optString("notes"), j.optString("apk").ifBlank { null }, j.optString("page", PAGE), j.optLong("size"))
         }
     }
@@ -81,7 +79,7 @@ object Updater {
 
     private fun download(r: Release) = Ui.task("正在下载 v${r.version}…") {
         val out = File(FileOps.cacheDir("update"), "YunKit-${r.version}.apk")
-        io { Http.download(r.apkUrl!!, out) { d, t -> Ui.progress(if (t > 0) "${FileOps.size(d)} / ${FileOps.size(t)}（${d * 100 / t}%）" else FileOps.size(d)) } }
+        io { Http.downloadGh(r.apkUrl!!, out, { route -> Ui.progress("正在下载（$route）…") }) { d, t -> Ui.progress(if (t > 0) "${FileOps.size(d)} / ${FileOps.size(t)}（${d * 100 / t}%）" else FileOps.size(d)) } }
         io.github.zwsys.yunkit.MainActivity.install(out)
     }
 }

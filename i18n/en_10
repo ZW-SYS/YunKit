@@ -1,0 +1,140 @@
+Stop
+Start
+Access log
+Invalid port
+Starting…
+Address
+Anonymous
+Allowed (read-only)
+Choose root folder
+Allow anonymous login (read-only)
+Invalid port (1024–65535)
+Image (format can't be previewed)
+⟦0⟧ · ⟦1⟧ characters · ⟦2⟧
+Zoom
+Copy all text
+Can't open the document
+Parsing the document…
+⟦0⟧ slides · ⟦1⟧
+Present
+Can't open the presentation
+Parsing slides…
+No slides
+Notes:
+Exit presentation
+⟦0⟧ · ⟦1⟧ rows
+(showing the first ⟦0⟧ rows / ⟦1⟧ columns only)
+Can't open the spreadsheet
+Reading the spreadsheet…
+Empty sheet
+Novel reader
+Archive viewer
+Open it in the file manager
+Image viewer
+Music player
+Video player
+PDF reader
+Word reader
+Spreadsheet viewer
+Web page / HTML
+XML decode
+DEX editor
+ARSC editor
+APK functions
+Run script
+Install MT plugin
+This PDF has a password; the built-in reader doesn't support encrypted PDFs yet
+Go to page
+The PDF has no pages
+⟦0⟧ pages · ⟦1⟧
+Go to page
+Can't open the PDF
+Opening…
+Page ⟦0⟧
+Use Shizuku
+Use Root (su)
+Status / help
+Elevated access (only for viewing this device's restricted folders)
+Shizuku not detected
+Install Shizuku and start its service as it describes (wireless debugging or root), then come back here to authorise.
+Shizuku is not running
+Open the Shizuku app, start the service and try again.
+Shizuku authorised
+Shizuku refused, or the Shizuku version is too old (v11 or later needed).
+su wasn't found in the usual places. Request Root anyway?
+Try
+Requesting Root (allow it in your Root manager)…
+Root authorised
+Root not authorised
+su is unavailable or was refused.
+Authorise
+List, read and copy folders as shell / root via Shizuku
+su only runs when you tap here, confirmed by your Root manager's prompt
+Revoke this app's elevated access
+Stop using the elevated channel (manage Shizuku's own grant in Shizuku)
+Open a restricted folder (elevated read-only view)
+Elevation is only for viewing folders on your own device: restricted folders are listed read-only; you can open read-only copies and copy them to the other pane.
+Writing / deleting / renaming restricted files is still in development. YunKit never requests Root by itself and doesn't go online for it.
+Paper
+Parchment
+Eye care
+Grey blue
+Night
+Laying out…
+⟦0⟧ chapters · ⟦1⟧
+Edit text
+Previous chapter
+Next chapter
+Contents
+Font
+Day
+Contents · ⟦0⟧ chapters
+⟦0⟧ characters
+Font size
+Serif
+Sans
+Line spacing
+Compact
+Medium
+Loose
+Background
+A
+Invalid expression: ⟦0⟧
+Invalid expression
+Enter the text to find
+Enter a file name
+Line ⟦0⟧:
+Replace ⟦1⟧ matches in ⟦0⟧ files?
+"⟦0⟧" → "⟦1⟧"\n\nFiles are rewritten directly (keeping their encoding) and this can't be undone.
+Replace all
+Replacing…
+Replace done
+Rewrote ⟦0⟧ files.
+File name (optional, * ? wildcards supported)
+File name or extension, * ? wildcards supported, e.g. *.mtp
+Text to find
+Replace with (optional)
+Search subfolders
+Case-sensitive
+Regular expression
+Text content
+Advanced
+Min KB
+Max KB
+Modified within days
+Files only
+Folders only
+Scanned ⟦0⟧ items, found ⟦1⟧…
+Scanned ⟦0⟧ items, found ⟦1⟧
+⟦0⟧ matches · ⟦1⟧
+sh (app permissions)
+[process ended]
+YunKit terminal · ⟦0⟧ · type a command and press Enter. exit to quit.
+Can't start:
+Write failed: ⟦0⟧
+^C (shell restarted)
+Clear
+Authorise first in Tools → Shizuku / Root authorisation.
+⟦0⟧ · ⟦1⟧ in total · refreshes every 5 seconds
+Filter by process name
+App processes only

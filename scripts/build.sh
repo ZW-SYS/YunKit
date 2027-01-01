@@ -4,11 +4,15 @@
 # Never touches any keystore.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VER=1.4.0
-VCODE=11
+VER=1.4.1
+VCODE=12
 [ -f /workspace/work/tools/env.sh ] && source /workspace/work/tools/env.sh
 : "${ANDROID_SDK_ROOT:?set ANDROID_SDK_ROOT}"
 BT="$ANDROID_SDK_ROOT/build-tools/35.0.0"
+
+# UI translations (assets/i18n/*.tsv) from the Chinese strings in the sources; new strings without an English line are reported
+python3 -c "import opencc" 2>/dev/null || pip install -q opencc-python-reimplemented >/dev/null 2>&1 || true
+(python3 "$ROOT/scripts/i18n-extract.py" >/dev/null && python3 "$ROOT/scripts/i18n-build.py") || echo "i18n: skipped"
 
 # Gradle 9.8.2 distribution (recreated under /tmp if wiped)
 G=/tmp/gradle-9.8.2

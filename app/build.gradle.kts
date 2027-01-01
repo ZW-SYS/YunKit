@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.4.0"
+        versionCode = 12
+        versionName = "1.4.1"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }

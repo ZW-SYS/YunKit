@@ -1,0 +1,140 @@
+Discover again
+Announced; wait a few seconds
+Nearby devices (⟦0⟧)
+Scanning…
+Scan LAN
+No devices found yet. Open LocalSend on the other device (free at localsend.org) and put both on the same Wi-Fi; if it still doesn't show up, tap "Scan LAN".
+Received (⟦0⟧)
+From ⟦0⟧ · ⟦1⟧
+Not an official LocalSend product; a compatible implementation of the public protocol. Files go directly over your LAN, never through the internet or a server. Receiving is off by default and always asks you first.
+Device name
+The name other devices see
+⟦0⟧ · tap to rename
+Not on a LAN
+Receiving on: you'll be asked first; files go to Download/LocalSend
+Receiving off (turn on the switch on the right so others can send to you)
+Set PIN
+Receive PIN
+Blank = no PIN
+Open the receive folder
+Encrypted
+Send to "⟦0⟧"
+Choose files…
+Send text…
+Choose files to send
+Send text
+Text or link to send
+No files to send
+Sending to "⟦0⟧"…
+Waiting for the other device to accept…
+⟦0⟧ / ⟦1⟧ in total
+Sent ⟦0⟧ items to "⟦1⟧"
+"⟦0⟧" needs a PIN
+The PIN set on the other device's screen
+Not sent
+Can't decode this image
+Back
+Rotate
+Size: ⟦0⟧ × ⟦1⟧
+Type: ⟦0⟧
+Taken
+Camera
+Aperture
+Exposure
+Focal length
+\nLocation: %.5f, %.5f
+Image info
+Can't display
+Can't play:
+This device's decoders can't play this video
+Unsupported container (e.g. rmvb / wmv) or the file is corrupted
+Auto
+Hardware first
+Hardware only (force)
+Software first
+Decoding (current: ⟦0⟧)
+Decoding: ⟦0⟧
+Decoder check (see which part isn't supported)
+Switched to: ⟦0⟧
+Decoding
+Change decoding
+Other apps
+Playback speed
+Music
+Stop and close
+Repeat one
+Repeat all
+In order
+Previous
+Next
+Shuffle
+No shuffle
+Playlist · ⟦0⟧ tracks
+Check failed
+Analysing…
+Some parts aren't supported
+Everything looks supported
+Duration ⟦0⟧ · size ⟦1⟧
+Decoders available on this device
+What to do:\n• Profile / bit depth, resolution, frame rate or bitrate not supported: the hardware really can't decode it. Try "Hardware only" under Decoding at the top right of the player; if that fails you need software decoding (a future optional plugin) or a 1080p / 8-bit conversion.\n• Only "System overall verdict" is ✗ and everything else ✓: the vendor's declaration is probably conservative; try "Hardware only".\n• Audio not supported: video without sound; use another player or convert the audio track to AAC.
+This device's decoders
+Can't read this folder (tap the top right to enter a path)
+Enter path
+Enter an absolute path; ~ means internal storage
+Choose this folder
+Parent folder
+Available
+Default key or imported JKS / PKCS12 / BKS, V1–V3
+Choose an APK to sign
+APK optimise (Zipalign)
+4-byte alignment, .so aligned to 4096 pages
+Choose an APK / ZIP to align
+Package name, version, permissions, signing certificate
+Choose APK
+Signature check
+Verify APK signatures with apksig
+APK quick edit
+App name, package name, version, SDK, no decompiling
+Change the package name to make a clone that coexists with the original
+Translation mode
+Translate resources.arsc strings one by one
+Merge .apks / .xapk / .apkm into a single APK
+Choose a split package
+Resources to XML, code to smali, output to a folder
+Pack a decompiled folder into an APK
+Choose a decompiled folder
+Show a message at launch (smali injection)
+Browse, search, edit and rebuild Smali
+Smali to Java
+In the Dex editor, pick a class → "View Java (jadx)"
+List installed apps, view info, extract APKs
+New blank document; type and save it to any folder
+Open file to edit
+Pick an existing text / code file
+Choose a file to edit
+Find files with the same content by size + hash
+Choose a folder to scan
+SQLite database
+Browse tables, edit cells, run SQL
+Choose database
+View, search and edit any file byte by byte
+Choose file
+Search internal storage by name / regex / content
+Common folders and bookmarked folders
+Network
+Browse, download and upload over SFTP / FTP / WebDAV
+Manage phone files from a computer browser (same Wi-Fi)
+Use the phone as an FTP server
+System
+An sh with the app's permissions for running commands
+Elevated terminal
+sh under Shizuku / Root
+Pick a video and see which part this device can't decode
+Choose video
+Decoder list
+All audio/video decoders and their max resolution
+Memory use, kill processes (needs Shizuku / Root)
+Shizuku / Root authorisation
+View / delete / rename / write back restricted folders with elevation
+Reverse engineering
+Classes added, removed and changed between two APK / DEX files

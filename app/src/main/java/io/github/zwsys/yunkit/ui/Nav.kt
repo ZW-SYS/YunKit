@@ -49,7 +49,7 @@ object Ui {
     fun bars(b: BusyBars?) { scope.launch { busyBars.value = b } }
     var busyJob: Job? = null
 
-    fun toast(msg: String) = Toast.makeText(YunKitApp.app, msg, Toast.LENGTH_SHORT).show()
+    fun toast(msg: String) = Toast.makeText(YunKitApp.app, L.tr(msg), Toast.LENGTH_SHORT).show()
     fun dismiss() { dialog.value = null }
 
     fun message(title: String, text: String) { dialog.value = { MessageDialog(title, text) } }

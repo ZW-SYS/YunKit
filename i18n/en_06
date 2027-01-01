@@ -1,0 +1,140 @@
+View with ⟦0⟧
+Elevated view (Shizuku / Root)
+No matching files
+Empty folder
+Up
+⟦0⟧ items
+Folder
+Back
+Forward
+New
+Switch pane
+Invert selection
+Move
+(no extension)
+Select type
+The elevated view is read-only: you can only copy out
+Keep the other pane in a regular folder
+Copy ⟦0⟧ items (⟦1⟧)
+Copy from a restricted folder to the other pane:\n⟦0⟧
+Copying…
+⟦0⟧ items → ⟦1⟧
+Copy ⟦0⟧ items into a restricted folder (⟦1⟧)
+⟦0⟧ ⟦1⟧ items
+To the other pane:\n⟦0⟧
+⟦0⟧…
+⟦0⟧ ⟦1⟧ items done
+(⟦0⟧ files, ⟦1⟧)
+⟦0⟧ / ⟦1⟧ files · ⟦2⟧ / ⟦3⟧
+Delete ⟦1⟧ items with ⟦0⟧?
+\n\nDeleting files in a restricted folder may affect the system or apps and can't be undone.
+Deleting…
+Delete ⟦0⟧ items?
+\n\nThis can't be undone.
+Copy to the other pane
+Edit and write back
+Open a copy
+More actions (⟦0⟧)
+Open with…
+Send with LocalSend
+(written back with ⟦0⟧ on save)
+Properties
+Compress to ZIP
+Compress to tar.gz
+Extract to the other pane
+Open with text editor
+Add to bookmarks
+Apktool rebuild
+AntiSplit: merge split APKs in this folder
+Batch rename
+Compare files
+Plugins…
+Hex editor
+Permissions (chmod)
+Create a symlink in the other pane
+Split file
+Join parts
+More actions
+Compress to
+Compressing…
+Bookmark added
+Keep the other pane in a regular folder
+Rename (⟦0⟧)
+Renaming…
+Counting…
+Selected: ⟦0⟧ items (⟦1⟧ folders, ⟦2⟧ files)
+Contains: ⟦0⟧ files
+Total size: ⟦0⟧ (⟦1⟧ bytes)
+Location: ⟦0⟧
+(⟦0⟧ files)
+Reading properties…
+Name: ⟦0⟧
+Path: ⟦0⟧
+Size: ⟦0⟧
+ (⟦0⟧ bytes)
+Modified: ⟦0⟧
+Permissions:
+Location: ⟦0⟧!/⟦1⟧
+Original size: ⟦0⟧
+Compressed: ⟦0⟧ (⟦1⟧
+New (⟦0⟧)
+New empty file
+new_file.txt
+Creating…
+New text file
+Already exists: ⟦0⟧
+Create failed (no write permission?)
+Root /
+Remove bookmark for this folder
+Bookmark this folder
+Bookmarks
+Bookmark removed
+Refresh
+Search files…
+Search text in files (replace)…
+Find duplicate files…
+Filter
+Sort & view…
+This folder is empty
+Select by type…
+Hidden files and folders
+Swap panes
+Open the same folder in the other pane
+Remove bookmark
+Add bookmark
+Can't bookmark inside an archive
+Bookmarks…
+Set as home
+Set as home; ⌂ in the bottom bar goes straight here
+Export file list
+Open terminal here
+No elevation needed inside an archive
+Name
+Modified
+Size
+Type
+Sort & view
+Sort by
+Apply to
+This folder only
+This folder and subfolders
+All folders
+Smart sort is on: the root is sorted by name, folders by time. Choosing "All folders" turns it off.
+View
+Image / video thumbnails
+Exporting…
+file_list_
+# ⟦0⟧  (⟦1⟧ items, exported ⟦2⟧)
+Name\tType\tSize\tBytes\tModified
+Extracting…
+Reading (⟦0⟧)…
+(read-only copy)
+Install MT plugin
+View as archive
+Open the archive in the file manager
+Open with another app
+Open as text
+Keystore
+You can pick this file as the signing keystore in Tools → APK signing.
+Extract to ⟦0⟧/
+Extract here

@@ -1,0 +1,140 @@
+Not declared (assuming 30)
+Achievable at this resolution
+Can't reach this frame rate at this resolution (may stutter or fail)
+(vendor performance table)
+Can't reach %.0f fps at ⟦0⟧×⟦1⟧
+Bitrate
+(estimated from the file)
+Decoder limit %.0f Mbps
+Decoder declares no limit
+Bitrate %.0f Mbps exceeds the limit of %.0f Mbps
+System software decoder
+Max ⟦0⟧
+Can play this video, but on the CPU: try "Software first" under Decoding in the player; 4K may drop frames and heat up
+Not supported either (needs a stronger FFmpeg software decoder)
+System overall verdict
+⟦0⟧ declares it can fully decode this format
+⟦0⟧ declares it can't fully decode it (try "Force hardware decoding")
+Audio codec
+ · ⟦0⟧ channels
+No decoder for this audio on this device — video will play without sound
+Audio ⟦0⟧ not supported (video without sound)
+Video
+No video track
+This is an audio-only file
+Everything is within this device's decoder limits. If it still won't play, it's most likely a decoder driver issue; try "Force hardware decoding" or another decoder.
+What the hardware decoder doesn't support:\n• 
+\n\n→ The system's built-in software decoder can handle it; try "Software first" under Decoding in the player.
+HDR not supported
+Supports 
+Type ⟦0⟧
+Unknown
+Profile ⟦0⟧
+No src/*.java sources in this v2 plugin
+Compiling ⟦0⟧ Java files
+Compile failed:\n
+Converting to dex
+dex conversion failed:\n
+No app can open this link
+ log
+OK
+Cancel
+Close
+Notice
+Warning
+Error
+Loading…
+Preparing…
+Reloading…
+Working…
+Cancelling…
+Press again to cancel
+Low on memory
+Overall progress
+Translation engine
+Quick action
+Tool menu
+Floating menu
+Not an MT plugin: manifest.json missing
+No pluginID in manifest.json
+Extract
+This plugin needs MT plugin system v⟦0⟧; YunKit supports v2 and v3.
+No classes.dex in this v3 plugin
+A newer version (⟦0⟧) is installed; can't downgrade.
+Plugin ⟦0⟧ has no runnable code
+Unsupported interface type: ⟦0⟧
+Failed to load ⟦0⟧
+Load failed
+Auto detect
+Chinese
+Simplified Chinese
+Traditional Chinese
+Traditional Chinese (Hong Kong)
+English
+Japanese
+Korean
+Russian
+French
+German
+Spanish
+Portuguese
+Portuguese (Brazil)
+Italian
+Arabic
+Vietnamese
+Thai
+Indonesian
+Malay
+Turkish
+Ukrainian
+Polish
+Dutch
+Swedish
+Finnish
+Danish
+Norwegian
+Czech
+Greek
+Hebrew
+Hindi
+Bengali
+Persian
+Hungarian
+Romanian
+Bulgarian
+Slovak
+Lao
+Khmer
+Burmese
+Mongolian
+Tibetan
+Uyghur
+Cantonese
+Classical Chinese
+All
+Reading plugins…
+(no description)
+Version: ⟦0⟧ (⟦1⟧)
+, ⟦0⟧ installed
+Plugin system: v⟦0⟧
+(Java sources are compiled on the phone; the first time may take a dozen seconds)
+The plugin's code runs inside YunKit and can use the network and read/write any file YunKit can access. Only install plugins you trust.
+Update plugin:
+Install plugin:
+Update
+Install
+Installing ⟦0⟧…
+Installed
+View plugin
+Load failed: ⟦0⟧
+No usable functions (maybe an unsupported interface; see the plugin log).
+\n\nTranslation engine: used by the APK "Translation mode".\nQuick action: the ⚡ button at the bottom of the text editor.\nTool menu: the puzzle button in the editor's top bar, or long-press a file → More → Plugins…\nFloating menu: appears after selecting text in the editor.
+Plugins & Store
+Compatible with MT Manager plugins v2 / v3
+Refresh store
+Import .mtp
+Choose an MT plugin (.mtp)
+Installed · ↑⟦0⟧
+Installed (⟦0⟧)
+Store
+Repos

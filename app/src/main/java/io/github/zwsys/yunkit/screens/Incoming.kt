@@ -59,8 +59,13 @@ object Incoming {
                         out
                     }
                 }
-                Ui.toast("已保存 ${saved.size} 个到 ${dir.path}")
                 FileManagerScreen.locate(saved.first())
+                val first = saved.first()
+                val acts = mutableListOf<Pair<String, () -> Unit>>("定位" to { FileManagerScreen.locate(first) })
+                if (saved.size == 1) acts += "打开" to { Opener.open(first) }
+                acts += "完成" to {}
+                Ui.dialog.value = { io.github.zwsys.yunkit.ui.MessageDialog("已保存到云匣",
+                    (if (saved.size == 1) first.name else "${saved.size} 个文件：" + saved.take(5).joinToString("、") { it.name } + (if (saved.size > 5) " 等" else "")) + "\n\n位置：${dir.path}\n\n已在文件列表里定位并高亮。", acts) }
             }
         })
     }

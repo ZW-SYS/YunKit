@@ -1,0 +1,140 @@
+Install permission needed
+Please allow YunKit to install apps, then try again.
+Open settings
+Only files can be shared (compress folders first)
+Share
+No app can open this link
+Can't dial
+Open with
+The output file can't be the same as the input
+No AndroidManifest.xml in this APK
+Invalid package name: ⟦0⟧ (at least two parts, e.g. com.example.app)
+Can't encode XML:
+The manifest has no package attribute
+This APK has no resources.arsc
+No changes to save
+Merge failed: no output was produced
+Rebuild failed: no output was produced
+Obfuscating resources…
+Done
+(default)
+(complex value, e.g. a style / array)
+No resources.arsc
+Resource not found
+Configuration not found, or it's a complex value that can't be edited directly
+Not a binary XML
+YunKit default key
+No private key in the keystore
+Alias "⟦0⟧" is not a private key entry
+Alias "⟦0⟧" has no certificate
+Alias not found: ⟦0⟧
+JCEKS is not supported yet; convert it to PKCS12 with keytool first
+Wrong keystore password
+Unrecognised keystore format (JKS / PKCS12 / BKS supported)
+Subject: ⟦0⟧
+Issuer: ⟦0⟧
+Serial: ⟦0⟧
+Valid: ⟦0⟧ to ⟦1⟧
+Signature algorithm: ⟦0⟧
+Public key: ⟦0⟧⟦1⟧
+Public key SHA-256: ⟦0⟧
+ ⟦0⟧ bit
+Not a JKS file
+Unsupported JKS version ⟦0⟧
+Unknown JKS entry type
+JKS private key data is corrupted
+Wrong key password
+DER structure error
+// Class not found: ⟦0⟧
+// jadx could not load this class
+Smali compile failed
+Unsupported dex version: ⟦0⟧
+Syntax error at ⟦0⟧ (check string quotes / invalid characters)
+Class not found: ⟦0⟧
+Compiling ⟦0⟧
+Writing back ⟦0⟧
+No classes.dex in this file
+Can't determine the superclass
+Launcher Activity not found in dex: ⟦0⟧\n(the app may be packed / dynamically loaded)
+Disassembling ⟦0⟧
+This APK has no Toast injected by YunKit
+=
+=
+Opening
+Section ⟦0⟧
+Not a valid EPUB (container.xml missing)
+EPUB has no OPF
+No readable text in this EPUB
+Not a valid Word document (word/document.xml missing)
+Word document
+Heading 1
+=
+Heading
+No WordDocument stream (not Word 97-2003 format)
+Unsupported Word version (Word 97 or later only)
+The document is encrypted and can't be opened
+Table stream missing
+Word 97-2003 document
+Old .doc files show text and tables only, no images or layout
+Can't locate the body text
+Not a PowerPoint 97-2003 presentation
+Not an RTF document
+RTF document
+RTF shows text only
+Not an OpenDocument file
+OpenDocument file
+Not an OLE2 compound file (maybe a newer format or corrupted)
+Not a valid PowerPoint presentation
+Not a valid Excel workbook
+Sheet
+Blocked an out-of-bounds path (zip-slip): ⟦0⟧
+Unsupported archive format
+Invalid name
+Can't copy a folder into itself
+Can't create ⟦0⟧
+Can't move a folder into itself
+Can't delete ⟦0⟧
+Rename failed
+A file with the same name already exists: ⟦0⟧
+Can't read this folder (you may need to grant "All files access")
+Refused to extract outside the target folder: ⟦0⟧
+An entry with the same name already exists
+Failed to write back to the archive
+Corrupted local file header: ⟦0⟧
+Unsupported compression method ⟦0⟧: ⟦1⟧
+⟦0⟧ is not in the archive
+Not a valid ZIP file (end of central directory not found)
+ZIP64 archives are not supported yet
+Too many entries (ZIP64 not supported yet)
+File too large (ZIP64 not supported yet)
+Can't overwrite ⟦0⟧
+The archive is truncated
+Dolby Vision
+Dolby AC-3
+Dolby E-AC-3
+Dolby Atmos (E-AC-3 JOC)
+Dolby TrueHD
+ · max ⟦0⟧×⟦1⟧
+Can't read audio/video tracks (unsupported container or corrupted file)
+Video codec
+This device has no ⟦0⟧ decoder at all
+⟦0⟧ hardware, ⟦1⟧ software
+This device has no ⟦0⟧ decoder
+Hardware decoder
+(software decoders only)
+Profile / bit depth
+⟦0⟧ supported
+⟦0⟧ doesn't support this profile
+⟦0⟧ doesn't support ⟦1⟧
+Level
+Up to ⟦0⟧
+Only up to ⟦0⟧, may not keep up
+Level too high (needs ⟦0⟧, max ⟦1⟧)
+Screen: ⟦0⟧; screens without HDR show it as SDR, colours may look washed out
+Resolution
+(rotated ⟦0⟧°)
+Supported (max ⟦0⟧×⟦1⟧)
+Supported when rotated; portrait videos usually decode too
+Too large, max ⟦0⟧×⟦1⟧
+Resolution ⟦0⟧×⟦1⟧ too large (max ⟦2⟧×⟦3⟧)
+Frame rate

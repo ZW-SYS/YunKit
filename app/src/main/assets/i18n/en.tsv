@@ -1,0 +1,1653 @@
+需要安装权限	Install permission needed
+请允许云匣安装应用，然后再试一次。	Please allow YunKit to install apps, then try again.
+去设置	Open settings
+只能分享文件（文件夹请先压缩）	Only files can be shared (compress folders first)
+分享	Share
+没有可打开链接的应用	No app can open this link
+无法拨号	Can't dial
+打开方式	Open with
+输出文件不能与输入相同	The output file can't be the same as the input
+APK 中没有 AndroidManifest.xml	No AndroidManifest.xml in this APK
+包名格式不对：⟦0⟧（至少两段，如 com.example.app）	Invalid package name: ⟦0⟧ (at least two parts, e.g. com.example.app)
+XML 无法编码：	Can't encode XML:
+清单里缺少 package 属性	The manifest has no package attribute
+此 APK 没有 resources.arsc	This APK has no resources.arsc
+没有要保存的修改	No changes to save
+合并失败：没有生成输出文件	Merge failed: no output was produced
+回编译失败：没有生成输出文件	Rebuild failed: no output was produced
+开始混淆资源…	Obfuscating resources…
+完成	Done
+(默认)	(default)
+（复合值，如样式 / 数组）	(complex value, e.g. a style / array)
+没有 resources.arsc	No resources.arsc
+找不到这个资源	Resource not found
+没找到这个配置，或它是不能直接改的复合值	Configuration not found, or it's a complex value that can't be edited directly
+不是二进制 XML	Not a binary XML
+YunKit 默认密钥	YunKit default key
+密钥库中没有私钥	No private key in the keystore
+别名「⟦0⟧」不是私钥条目	Alias "⟦0⟧" is not a private key entry
+别名「⟦0⟧」没有证书	Alias "⟦0⟧" has no certificate
+找不到别名：⟦0⟧	Alias not found: ⟦0⟧
+暂不支持 JCEKS 格式，请先用 keytool 转换为 PKCS12	JCEKS is not supported yet; convert it to PKCS12 with keytool first
+密钥库密码错误	Wrong keystore password
+无法识别的密钥库格式（支持 JKS / PKCS12 / BKS）	Unrecognised keystore format (JKS / PKCS12 / BKS supported)
+主体：⟦0⟧	Subject: ⟦0⟧
+颁发者：⟦0⟧	Issuer: ⟦0⟧
+序列号：⟦0⟧	Serial: ⟦0⟧
+有效期：⟦0⟧ 至 ⟦1⟧	Valid: ⟦0⟧ to ⟦1⟧
+签名算法：⟦0⟧	Signature algorithm: ⟦0⟧
+公钥：⟦0⟧⟦1⟧	Public key: ⟦0⟧⟦1⟧
+公钥 SHA-256：⟦0⟧	Public key SHA-256: ⟦0⟧
+ ⟦0⟧ 位	 ⟦0⟧ bit
+不是 JKS 文件	Not a JKS file
+不支持的 JKS 版本 ⟦0⟧	Unsupported JKS version ⟦0⟧
+JKS 条目类型无法识别	Unknown JKS entry type
+JKS 私钥数据损坏	JKS private key data is corrupted
+密钥密码错误	Wrong key password
+DER 结构错误	DER structure error
+// 类不存在：⟦0⟧	// Class not found: ⟦0⟧
+// jadx 未能加载此类	// jadx could not load this class
+Smali 编译失败	Smali compile failed
+不支持的 dex 版本：⟦0⟧	Unsupported dex version: ⟦0⟧
+词法错误 ⟦0⟧ 处（检查字符串引号 / 非法字符）	Syntax error at ⟦0⟧ (check string quotes / invalid characters)
+类不存在：⟦0⟧	Class not found: ⟦0⟧
+编译 ⟦0⟧	Compiling ⟦0⟧
+写回 ⟦0⟧	Writing back ⟦0⟧
+此文件中没有 classes.dex	No classes.dex in this file
+无法确定父类	Can't determine the superclass
+dex 里找不到启动 Activity：⟦0⟧\n（可能是加固 / 动态加载的应用）	Launcher Activity not found in dex: ⟦0⟧\n(the app may be packed / dynamically loaded)
+反汇编 ⟦0⟧	Disassembling ⟦0⟧
+此 APK 没有云匣注入的 Toast	This APK has no Toast injected by YunKit
+开篇	Opening
+第 ⟦0⟧ 节	Section ⟦0⟧
+不是有效的 EPUB（缺少 container.xml）	Not a valid EPUB (container.xml missing)
+EPUB 缺少 OPF	EPUB has no OPF
+EPUB 中没有可显示的正文	No readable text in this EPUB
+不是有效的 Word 文档（缺少 word/document.xml）	Not a valid Word document (word/document.xml missing)
+Word 文档	Word document
+标题 1	Heading 1
+标题	Heading
+文档中没有 WordDocument 流（不是 Word 97-2003 格式）	No WordDocument stream (not Word 97-2003 format)
+不支持的 Word 版本（只支持 Word 97 及以后）	Unsupported Word version (Word 97 or later only)
+文档已加密，无法打开	The document is encrypted and can't be opened
+缺少表格流	Table stream missing
+Word 97-2003 文档	Word 97-2003 document
+旧版 .doc 只显示文字和表格内容，不显示图片和排版	Old .doc files show text and tables only, no images or layout
+无法定位正文	Can't locate the body text
+不是 PowerPoint 97-2003 演示文稿	Not a PowerPoint 97-2003 presentation
+不是 RTF 文档	Not an RTF document
+RTF 文档	RTF document
+RTF 只显示文字内容	RTF shows text only
+不是 OpenDocument 文档	Not an OpenDocument file
+OpenDocument 文档	OpenDocument file
+不是 OLE2 复合文档（可能是新格式或已损坏）	Not an OLE2 compound file (maybe a newer format or corrupted)
+不是有效的 PowerPoint 演示文稿	Not a valid PowerPoint presentation
+不是有效的 Excel 工作簿	Not a valid Excel workbook
+表格	Sheet
+拦截了越界路径（zip-slip）：⟦0⟧	Blocked an out-of-bounds path (zip-slip): ⟦0⟧
+不支持的压缩格式	Unsupported archive format
+名称无效	Invalid name
+不能把文件夹复制到它自身里面	Can't copy a folder into itself
+无法创建 ⟦0⟧	Can't create ⟦0⟧
+不能把文件夹移动到它自身里面	Can't move a folder into itself
+无法删除 ⟦0⟧	Can't delete ⟦0⟧
+重命名失败	Rename failed
+已存在同名文件：⟦0⟧	A file with the same name already exists: ⟦0⟧
+无法读取此文件夹（可能需要授予「所有文件访问权限」）	Can't read this folder (you may need to grant "All files access")
+拒绝解压到目标目录之外：⟦0⟧	Refused to extract outside the target folder: ⟦0⟧
+已存在同名条目	An entry with the same name already exists
+写回压缩包失败	Failed to write back to the archive
+本地文件头损坏：⟦0⟧	Corrupted local file header: ⟦0⟧
+不支持的压缩方式 ⟦0⟧：⟦1⟧	Unsupported compression method ⟦0⟧: ⟦1⟧
+压缩包中没有 ⟦0⟧	⟦0⟧ is not in the archive
+不是有效的 ZIP 文件（找不到目录结尾）	Not a valid ZIP file (end of central directory not found)
+暂不支持 ZIP64 压缩包	ZIP64 archives are not supported yet
+条目过多（ZIP64 暂不支持）	Too many entries (ZIP64 not supported yet)
+文件过大（ZIP64 暂不支持）	File too large (ZIP64 not supported yet)
+无法覆盖 ⟦0⟧	Can't overwrite ⟦0⟧
+压缩包被截断	The archive is truncated
+杜比视界	Dolby Vision
+杜比 AC-3	Dolby AC-3
+杜比 E-AC-3	Dolby E-AC-3
+杜比全景声（E-AC-3 JOC）	Dolby Atmos (E-AC-3 JOC)
+杜比 TrueHD	Dolby TrueHD
+ · 最大 ⟦0⟧×⟦1⟧	 · max ⟦0⟧×⟦1⟧
+读不出这个文件的音视频轨道（封装格式不支持或文件损坏）	Can't read audio/video tracks (unsupported container or corrupted file)
+视频编码	Video codec
+本机没有任何 ⟦0⟧ 解码器	This device has no ⟦0⟧ decoder at all
+硬件 ⟦0⟧ 个、软件 ⟦1⟧ 个	⟦0⟧ hardware, ⟦1⟧ software
+本机没有 ⟦0⟧ 解码器	This device has no ⟦0⟧ decoder
+硬件解码器	Hardware decoder
+（只有软件解码器）	(software decoders only)
+档次 / 位深	Profile / bit depth
+⟦0⟧ 支持	⟦0⟧ supported
+⟦0⟧ 不支持这个档次	⟦0⟧ doesn't support this profile
+⟦0⟧ 不支持 ⟦1⟧	⟦0⟧ doesn't support ⟦1⟧
+级别（Level）	Level
+最高支持 ⟦0⟧	Up to ⟦0⟧
+最高只到 ⟦0⟧，可能解不动	Only up to ⟦0⟧, may not keep up
+级别超出（需要 ⟦0⟧，最高 ⟦1⟧）	Level too high (needs ⟦0⟧, max ⟦1⟧)
+屏幕：⟦0⟧；不支持 HDR 的屏幕会按 SDR 显示，颜色可能偏灰	Screen: ⟦0⟧; screens without HDR show it as SDR, colours may look washed out
+分辨率	Resolution
+（旋转 ⟦0⟧°）	(rotated ⟦0⟧°)
+支持（最大 ⟦0⟧×⟦1⟧）	Supported (max ⟦0⟧×⟦1⟧)
+横过来支持；竖拍视频一般也能解	Supported when rotated; portrait videos usually decode too
+超出，最大 ⟦0⟧×⟦1⟧	Too large, max ⟦0⟧×⟦1⟧
+分辨率 ⟦0⟧×⟦1⟧ 超出（最大 ⟦2⟧×⟦3⟧）	Resolution ⟦0⟧×⟦1⟧ too large (max ⟦2⟧×⟦3⟧)
+帧率	Frame rate
+未标注（按 30）	Not declared (assuming 30)
+这个分辨率下能跑到	Achievable at this resolution
+这个分辨率下跑不到这么高的帧率（会卡顿或失败）	Can't reach this frame rate at this resolution (may stutter or fail)
+（厂商性能表）	(vendor performance table)
+⟦0⟧×⟦1⟧ 下解不到 %.0f fps	Can't reach %.0f fps at ⟦0⟧×⟦1⟧
+码率	Bitrate
+（按文件估算）	(estimated from the file)
+解码器上限 %.0f Mbps	Decoder limit %.0f Mbps
+解码器未声明上限	Decoder declares no limit
+码率 %.0f Mbps 超过上限 %.0f Mbps	Bitrate %.0f Mbps exceeds the limit of %.0f Mbps
+系统软件解码器	System software decoder
+最大 ⟦0⟧	Max ⟦0⟧
+能解这个视频，但靠 CPU：在播放器「解码」里选「软件优先」试试，4K 可能掉帧、发热	Can play this video, but on the CPU: try "Software first" under Decoding in the player; 4K may drop frames and heat up
+也不支持（需要更强的 FFmpeg 软解）	Not supported either (needs a stronger FFmpeg software decoder)
+系统综合判断	System overall verdict
+⟦0⟧ 声明能完整解这个格式	⟦0⟧ declares it can fully decode this format
+⟦0⟧ 声明不能完整解（可用「强制硬解」试试）	⟦0⟧ declares it can't fully decode it (try "Force hardware decoding")
+音频编码	Audio codec
+ · ⟦0⟧ 声道	 · ⟦0⟧ channels
+本机没有这种音频解码器 —— 会有画面没声音	No decoder for this audio on this device — video will play without sound
+音频 ⟦0⟧ 不支持（有画面没声音）	Audio ⟦0⟧ not supported (video without sound)
+视频	Video
+没有视频轨道	No video track
+这是纯音频文件	This is an audio-only file
+各项都在本机解码器的能力范围内。如果还是放不了，多半是解码器驱动的问题，可以试试「强制硬解」或换一个解码器。	Everything is within this device's decoder limits. If it still won't play, it's most likely a decoder driver issue; try "Force hardware decoding" or another decoder.
+硬件解码器不支持的地方：\n• 	What the hardware decoder doesn't support:\n• 
+\n\n→ 系统自带的软件解码器能解，播放器「解码」里选「软件优先」试试。	\n\n→ The system's built-in software decoder can handle it; try "Software first" under Decoding in the player.
+不支持 HDR	HDR not supported
+支持 	Supports 
+类型⟦0⟧	Type ⟦0⟧
+未知	Unknown
+档次 ⟦0⟧	Profile ⟦0⟧
+v2 插件里没有 src/*.java 源码	No src/*.java sources in this v2 plugin
+编译 ⟦0⟧ 个 Java 文件	Compiling ⟦0⟧ Java files
+编译失败：\n	Compile failed:\n
+转换为 dex	Converting to dex
+dex 转换失败：\n	dex conversion failed:\n
+没有可以打开链接的应用	No app can open this link
+ 日志	 log
+确定	OK
+取消	Cancel
+关闭	Close
+提示	Notice
+警告	Warning
+错误	Error
+正在加载…	Loading…
+正在准备…	Preparing…
+正在重新加载…	Reloading…
+正在处理…	Working…
+正在取消…	Cancelling…
+再按一次取消操作	Press again to cancel
+运行内存不足	Low on memory
+总进度	Overall progress
+翻译引擎	Translation engine
+快捷功能	Quick action
+工具菜单	Tool menu
+浮动菜单	Floating menu
+不是 MT 插件：缺少 manifest.json	Not an MT plugin: manifest.json missing
+manifest.json 里没有 pluginID	No pluginID in manifest.json
+解压	Extract
+插件要求 MT 插件系统 v⟦0⟧，云匣目前支持 v2 和 v3。	This plugin needs MT plugin system v⟦0⟧; YunKit supports v2 and v3.
+v3 插件里没有 classes.dex	No classes.dex in this v3 plugin
+已安装更高版本（⟦0⟧），不能降级安装。	A newer version (⟦0⟧) is installed; can't downgrade.
+插件 ⟦0⟧ 没有可运行的代码	Plugin ⟦0⟧ has no runnable code
+不支持的接口类型：⟦0⟧	Unsupported interface type: ⟦0⟧
+加载 ⟦0⟧ 失败	Failed to load ⟦0⟧
+加载失败	Load failed
+自动检测	Auto detect
+中文	Chinese
+简体中文	Simplified Chinese
+繁体中文	Traditional Chinese
+繁体中文（香港）	Traditional Chinese (Hong Kong)
+英语	English
+日语	Japanese
+韩语	Korean
+俄语	Russian
+法语	French
+德语	German
+西班牙语	Spanish
+葡萄牙语	Portuguese
+葡萄牙语（巴西）	Portuguese (Brazil)
+意大利语	Italian
+阿拉伯语	Arabic
+越南语	Vietnamese
+泰语	Thai
+印尼语	Indonesian
+马来语	Malay
+土耳其语	Turkish
+乌克兰语	Ukrainian
+波兰语	Polish
+荷兰语	Dutch
+瑞典语	Swedish
+芬兰语	Finnish
+丹麦语	Danish
+挪威语	Norwegian
+捷克语	Czech
+希腊语	Greek
+希伯来语	Hebrew
+印地语	Hindi
+孟加拉语	Bengali
+波斯语	Persian
+匈牙利语	Hungarian
+罗马尼亚语	Romanian
+保加利亚语	Bulgarian
+斯洛伐克语	Slovak
+老挝语	Lao
+高棉语	Khmer
+缅甸语	Burmese
+蒙古语	Mongolian
+藏语	Tibetan
+维吾尔语	Uyghur
+粤语	Cantonese
+文言文	Classical Chinese
+全部	All
+正在读取插件…	Reading plugins…
+（没有说明）	(no description)
+版本：⟦0⟧（⟦1⟧）	Version: ⟦0⟧ (⟦1⟧)
+，已安装 ⟦0⟧	, ⟦0⟧ installed
+插件系统：v⟦0⟧	Plugin system: v⟦0⟧
+（需要在手机上编译 Java 源码，第一次可能要十几秒）	(Java sources are compiled on the phone; the first time may take a dozen seconds)
+插件的代码会在云匣里运行，能联网、读写云匣能访问的文件。只安装你信任的插件。	The plugin's code runs inside YunKit and can use the network and read/write any file YunKit can access. Only install plugins you trust.
+更新插件：	Update plugin:
+安装插件：	Install plugin:
+更新	Update
+安装	Install
+正在安装 ⟦0⟧…	Installing ⟦0⟧…
+已安装	Installed
+查看插件	View plugin
+加载失败：⟦0⟧	Load failed: ⟦0⟧
+没有可用的功能（可能是不支持的接口，详情看插件日志）。	No usable functions (maybe an unsupported interface; see the plugin log).
+\n\n翻译引擎：APK「翻译模式」里使用。\n快捷功能：文本编辑器底部的 ⚡ 按钮。\n工具菜单：文本编辑器顶栏的拼图按钮，或文件长按 → 更多 → 插件…\n浮动菜单：在编辑器里选中文字后出现。	\n\nTranslation engine: used by the APK "Translation mode".\nQuick action: the ⚡ button at the bottom of the text editor.\nTool menu: the puzzle button in the editor's top bar, or long-press a file → More → Plugins…\nFloating menu: appears after selecting text in the editor.
+插件与商店	Plugins & Store
+兼容 MT 管理器插件 v2 / v3	Compatible with MT Manager plugins v2 / v3
+刷新商店	Refresh store
+导入 .mtp	Import .mtp
+选择 MT 插件（.mtp）	Choose an MT plugin (.mtp)
+已安装 · ↑⟦0⟧	Installed · ↑⟦0⟧
+已安装（⟦0⟧）	Installed (⟦0⟧)
+商店	Store
+仓库	Repos
+还没有安装插件	No plugins installed yet
+去「商店」一键下载，或点右上角 + 导入 .mtp 文件。\n支持翻译引擎、文本编辑器快捷功能 / 工具菜单 / 浮动菜单、插件设置。	Download from the Store in one tap, or tap + at the top right to import a .mtp file.\nSupports translation engines, text editor quick actions / tool menu / floating menu, and plugin settings.
+打开商店	Open Store
+设置	Settings
+已停用	Disabled
+更新到 ⟦0⟧	Update to ⟦0⟧
+搜索插件…	Search plugins…
+正在读取插件仓库…	Reading the plugin repository…
+商店暂时是空的	The Store is empty for now
+检查网络后点右上角刷新	Check your network, then tap refresh at the top right
+插件 v⟦0⟧ · 	Plugin v⟦0⟧ · 
+来自 ⟦0⟧	From ⟦0⟧
+重新安装	Reinstall
+已安装 ✓	Installed ✓
+商店里的插件都由各自作者在 GitHub 公开发布，云匣只帮你从作者的发布页下载，不转存、不修改。插件会在云匣里运行，请只装你信任的。	Every plugin in the Store is published on GitHub by its own author. YunKit only downloads it from the author's release page, without re-hosting or changing it. Plugins run inside YunKit, so only install ones you trust.
+添加 GitHub 仓库	Add GitHub repo
+作者/仓库名，或仓库链接（里面的 Release 或文件里有 .mtp）	owner/repo, or a repo link (with .mtp in its Releases or files)
+格式不对，例如 guobao2333/MT-Plugin	Wrong format, e.g. guobao2333/MT-Plugin
+已添加 ⟦0⟧，正在刷新商店	Added ⟦0⟧, refreshing the Store
+云匣插件仓库	YunKit plugin repository
+收录作者公开发布的 MT 插件（⟦0⟧ 个）	MT plugins published by their authors (⟦0⟧)
+⟦0⟧ 个插件	⟦0⟧ plugins
+想把自己的插件放进云匣仓库？在 github.com/ZW-SYS/YunKit 提 Issue 或改 plugins/sources.json。	Want your plugin in the YunKit repository? Open an issue at github.com/ZW-SYS/YunKit or edit plugins/sources.json.
+移除	Remove
+移除仓库 ⟦0⟧？	Remove repo ⟦0⟧?
+已安装的插件不受影响。	Installed plugins are not affected.
+功能与用法	Features & usage
+停用	Disable
+启用	Enable
+查看日志	View log
+卸载	Uninstall
+卸载 ⟦0⟧？	Uninstall ⟦0⟧?
+插件的设置也会一起删除。	The plugin's settings will be deleted too.
+翻译	Translate
+编辑器	Editor
+工具	Tools
+云匣插件仓库读取失败：⟦0⟧	Couldn't read the YunKit plugin repository: ⟦0⟧
+⟦0⟧ 读取失败：⟦1⟧	Couldn't read ⟦0⟧: ⟦1⟧
+正在下载 ⟦0⟧…	Downloading ⟦0⟧…
+正在下载 ⟦0⟧（⟦1⟧）…	Downloading ⟦0⟧ (⟦1⟧)…
+这个插件没有设置界面	This plugin has no settings screen
+设置界面 ⟦0⟧ 失败	Settings screen ⟦0⟧ failed
+设置界面打不开	Can't open the settings screen
+没有需要翻译的字符串	No strings to translate
+插件翻译需要带「翻译引擎」的 MT 插件，比如 DeepLX 翻译。可以在商店里直接下载。	Plugin translation needs an MT plugin with a "translation engine", such as DeepLX Translate. You can download one in the Store.
+去商店	Go to Store
+已装的插件里没有翻译引擎	None of your plugins provides a translation engine
+你装了 ⟦0⟧ 个插件（	You have ⟦0⟧ plugins installed (
+），但它们都不提供翻译引擎（可能是编辑器插件或已停用）。要用插件翻译，请再装一个翻译插件，比如商店里的 DeepLX 翻译。	), but none of them provides a translation engine (they may be editor plugins or disabled). To translate with a plugin, install a translation plugin such as DeepLX Translate from the Store.
+选择翻译引擎（⟦0⟧ 条）	Choose a translation engine (⟦0⟧ strings)
+源语言	Source language
+目标语言	Target language
+正在用 ⟦0⟧ 翻译…	Translating with ⟦0⟧…
+翻译中断	Translation interrupted
+已翻译 ⟦0⟧ / ⟦1⟧ 条，其余没有改动。\n\n	Translated ⟦0⟧ / ⟦1⟧ strings; the rest are unchanged.\n\n
+已翻译 ⟦0⟧ 条，检查无误后点保存写入 APK	Translated ⟦0⟧ strings. Check them, then tap Save to write them into the APK
+没有编辑器插件	No editor plugins
+安装带「文本编辑器快捷功能 / 工具菜单 / 浮动菜单」的 MT v3 插件后会出现在这里。可以在「插件与商店 → 商店」里直接下载。	MT v3 plugins with "text editor quick action / tool menu / floating menu" appear here after installing. You can download them in Plugins & Store → Store.
+当前没有可用的插件功能（有的需要先选中文本）	No plugin functions available right now (some need text selected first)
+插件	Plugins
+执行	Run
+界面不在前台	The screen is not in the foreground
+出错了	Something went wrong
+没有设置 id	No id set
+界面属性 ⟦0⟧ 失败	Setting view attribute ⟦0⟧ failed
+不是云匣创建的视图	Not a view created by YunKit
+没有 id	No id
+找不到 id：⟦0⟧	id not found: ⟦0⟧
+无法连接	Can't connect
+直连 GitHub	Direct to GitHub
+经 	via 
+连不上 GitHub，几个加速线路也都没通。\n可以换个网络（比如流量 / 开代理）再试，或者到 设置 → GitHub 加速 里换线路、填自己的加速地址。\n\n原始错误：⟦0⟧	Can't reach GitHub, and none of the mirror routes worked either.\nTry another network (e.g. mobile data / a proxy), or change the route or enter your own mirror in Settings → GitHub mirror.\n\nOriginal error: ⟦0⟧
+下载失败：HTTP ⟦0⟧	Download failed: HTTP ⟦0⟧
+下载的文件是空的	The downloaded file is empty
+云匣 · 	YunKit · 
+云匣	YunKit
+无法监听局域网广播：⟦0⟧	Can't listen for LAN broadcasts: ⟦0⟧
+没有连接局域网（Wi-Fi / 热点）	Not connected to a local network (Wi-Fi / hotspot)
+正在扫描 ⟦0⟧.*…	Scanning ⟦0⟧.*…
+扫描完成，找到 ⟦0⟧ 台设备	Scan finished, found ⟦0⟧ devices
+文字_⟦0⟧.txt	text_⟦0⟧.txt
+对方设置了 PIN	The other device requires a PIN
+对方拒绝了	The other device declined
+对方正在接收别的文件	The other device is receiving other files
+请求太频繁，稍后再试	Too many requests, try again later
+对方返回 HTTP ⟦0⟧	The other device returned HTTP ⟦0⟧
+上传 ⟦0⟧ 失败：HTTP ⟦1⟧	Upload of ⟦0⟧ failed: HTTP ⟦1⟧
+正在接收：其他设备现在能看到「⟦0⟧」	Receiving: other devices can now see "⟦0⟧"
+无法开启接收	Can't start receiving
+端口 ⟦0⟧ 被占用或没有网络：⟦1⟧	Port ⟦0⟧ is busy or there's no network: ⟦1⟧
+接收已关闭	Receiving turned off
+拒绝	Decline
+「⟦0⟧」发来一段文字	"⟦0⟧" sent you some text
+复制	Copy
+已复制	Copied
+文字	Text
+接收「⟦0⟧」的 ⟦1⟧ 个文件？	Receive ⟦1⟧ files from "⟦0⟧"?
+共 ⟦0⟧，保存到 Download/LocalSend\n\n⟦1⟧	⟦0⟧ in total, saved to Download/LocalSend\n\n⟦1⟧
+接收	Receive
+正在接收「⟦0⟧」的 ⟦1⟧ 个文件…	Receiving ⟦1⟧ files from "⟦0⟧"…
+连接中断	Connection lost
+已收到「⟦0⟧」的文件 → Download/LocalSend	Received files from "⟦0⟧" → Download/LocalSend
+LocalSend：接收完成	LocalSend: received
+对方取消了发送	The sender cancelled
+SMB（Windows 共享）	SMB (Windows share)
+未知协议 ⟦0⟧	Unknown protocol ⟦0⟧
+FTP 服务器拒绝连接：⟦0⟧	The FTP server refused the connection: ⟦0⟧
+登录失败：⟦0⟧	Login failed: ⟦0⟧
+⟦0⟧ 失败：⟦1⟧	⟦0⟧ failed: ⟦1⟧
+下载失败：⟦0⟧	Download failed: ⟦0⟧
+上传	Upload
+删除文件夹	Delete folder
+删除	Delete
+新建文件夹	New folder
+重命名	Rename
+WebDAV 请求失败：⟦0⟧	WebDAV request failed: ⟦0⟧
+请把共享名写进路径，如 /共享名 或 /共享名/子目录	Put the share name in the path, e.g. /share or /share/subfolder
+SMB 读取失败	SMB read failed
+云匣 · 访问码	YunKit · Access code
+禁止访问	Forbidden
+没有这个文件	No such file
+上传 ⟦0⟧	Upload ⟦0⟧
+>⬆ 上一级</a></td><td></td></tr>	>⬆ Up</a></td><td></td></tr>
+>下载</a></td></tr>	>Download</a></td></tr>
+新文件夹名称	New folder name
+正在检查更新…	Checking for updates…
+已是最新版本	You're up to date
+当前 v⟦0⟧，GitHub 上最新 v⟦1⟧。	Current v⟦0⟧, latest on GitHub v⟦1⟧.
+当前 v⟦0⟧ → 新版 v⟦1⟧⟦2⟧\n\n⟦3⟧\n\n	Current v⟦0⟧ → new v⟦1⟧⟦2⟧\n\n⟦3⟧\n\n
+提示：GitHub 上的安装包用云匣的固定签名。如果你装的是自己签名的版本，系统会提示签名不一致，需要先卸载再装（数据会清空）。	Note: the packages on GitHub use YunKit's fixed signature. If you installed a build you signed yourself, Android will report a signature mismatch and you'll need to uninstall first (data will be cleared).
+下载并安装	Download & install
+打开发布页	Open release page
+跳过这个版本	Skip this version
+不再提醒 v⟦0⟧	Won't remind about v⟦0⟧ again
+发现新版本 v⟦0⟧	New version v⟦0⟧ available
+正在下载 v⟦0⟧…	Downloading v⟦0⟧…
+正在下载（⟦0⟧）…	Downloading (⟦0⟧)…
+未授权	Not authorised
+未授权 Shizuku / Root	Shizuku / Root not authorised
+提权命令超时	Elevated command timed out
+提权命令未正常结束：	Elevated command did not finish normally:
+Shizuku 当前以 adb 身份运行（uid ⟦0⟧），安卓系统本身不允许这个身份读取 ⟦1⟧。\n	Shizuku is currently running as adb (uid ⟦0⟧), and Android itself doesn't let this identity read ⟦1⟧.\n
+要看这里需要 Root，或让 Shizuku 以 root 方式启动。\n	To see this you need Root, or start Shizuku as root.\n
+adb 身份能打开的：Android/data、Android/obb、/data/local/tmp、/system、/vendor 等。	What adb can open: Android/data, Android/obb, /data/local/tmp, /system, /vendor, etc.
+提权列目录失败：	Elevated listing failed:
+退出码 ⟦0⟧	Exit code ⟦0⟧
+读取失败：	Read failed:
+复制失败：⟦0⟧\n	Copy failed: ⟦0⟧\n
+⟦0⟧ 失败：	⟦0⟧ failed:
+\n（这个分区是只读挂载的，如 /system，需要 Root 并重新挂载为可写）	\n(This partition is mounted read-only, like /system; it needs Root and a read-write remount)
+删除 ⟦0⟧	Delete ⟦0⟧
+新建文件	New file
+复制 ⟦0⟧	Copy ⟦0⟧
+当前：⟦0⟧	Current: ⟦0⟧
+未安装	Not installed
+已安装，未运行（请先在 Shizuku 应用中启动服务）	Installed, not running (start the service in the Shizuku app first)
+运行中，已授权（uid ⟦0⟧⟦1⟧	Running, authorised (uid ⟦0⟧⟦1⟧
+运行中，未授权	Running, not authorised
+检测到 su（点「使用 Root」时才会请求）	su detected (only requested when you tap "Use Root")
+未检测到 su	su not detected
+快速编辑	Quick edit
+克隆 APK	Clone APK
+查看组件	View components
+翻译模式（resources.arsc）	Translation mode (resources.arsc)
+Dex 编辑	Dex editor
+反编译为 Java	Decompile to Java
+Apktool 反编译	Apktool decompile
+注入 Toast	Inject Toast
+签名	Sign
+校验签名	Verify signature
+Zipalign 对齐	Zipalign
+资源表 ARSC	Resource table ARSC
+RES 混淆	RES obfuscation
+正在读取…	Reading…
+版本 ⟦0⟧（⟦1⟧）· SDK ⟦2⟧–⟦3⟧	Version ⟦0⟧ (⟦1⟧) · SDK ⟦2⟧–⟦3⟧
+ · ⟦0⟧ 个 dex	 · ⟦0⟧ dex
+ · 拆分包	 · split
+清单	Manifest
+更多功能 ▾	More ▾
+信息	Info
+查看	View
+APK 信息	APK info
+浏览内容	Browse contents
+选中一个类后点「查看 Java」	Select a class, then tap "View Java"
+RES 资源混淆	RES obfuscation
+重命名资源目录 / 文件、混淆资源表，增加反编译难度。只对你自己的 APK 用，别拿去改别人的包。	Renames resource folders / files and obfuscates the resource table to make decompiling harder. Only use it on your own APKs, not on other people's.
+保留 AndroidManifest（更稳，推荐）	Keep AndroidManifest (safer, recommended)
+混淆 ZIP 结构（更强，可能有兼容问题）	Obfuscate ZIP structure (stronger, may have compatibility issues)
+开始混淆	Start obfuscating
+正在混淆…	Obfuscating…
+混淆完成	Obfuscation done
+签名后即可安装。注意：混淆过的包仍可被静态分析，只是更麻烦。	Sign it and it's ready to install. Note: obfuscated packages can still be analysed statically, just with more effort.
+AntiSplit：合并为单个 APK	AntiSplit: merge into a single APK
+输出：⟦0⟧\n大小：⟦1⟧	Output: ⟦0⟧\nSize: ⟦1⟧
+\n\n输出未签名，安装前需要签名。	\n\nThe output is unsigned; sign it before installing.
+用默认密钥签名	Sign with default key
+定位	Locate
+正在签名…	Signing…
+签名完成	Signed
+签名后校验未通过	Verification failed after signing
+输出：⟦0⟧\n校验：	Output: ⟦0⟧\nVerification:
+通过（⟦0⟧	Passed (⟦0⟧
+\n\n用的是云匣默认测试密钥；它和原应用的签名不同，需要先卸载原应用才能覆盖安装（克隆的包名不同则可并存）。	\n\nThis uses YunKit's default test key; it differs from the original app's signature, so uninstall the original before installing over it (a clone with a different package name can coexist).
+ · 资源名已解析	 · resource names resolved
+<!-- 资源表解析失败，退回基础解码：⟦0⟧ -->\n	<!-- Resource table parse failed, falling back to basic decoding: ⟦0⟧ -->\n
+清单已写入新 APK	Manifest written to a new APK
+原 APK 未改动。再次保存会覆盖这个输出文件。	The original APK is unchanged. Saving again overwrites this output file.
+把资源解码为 XML、代码反汇编为 smali，输出到：\n⟦0⟧\n\n改完后对该文件夹用「更多 → Apktool 回编译」打包。大应用可能需要几分钟。	Decodes resources to XML and disassembles code to smali, output to:\n⟦0⟧\n\nWhen you're done, use "More → Apktool rebuild" on that folder to pack it. Large apps can take a few minutes.
+开始	Start
+正在反编译…	Decompiling…
+反编译完成	Decompiled
+输出：⟦0⟧\n\n· AndroidManifest.xml、resources/（资源 XML）\n· smali/（代码）\n· root/（其他文件）\n\n改完后对该文件夹用「更多 → Apktool 回编译」。	Output: ⟦0⟧\n\n· AndroidManifest.xml, resources/ (resource XML)\n· smali/ (code)\n· root/ (other files)\n\nWhen you're done, use "More → Apktool rebuild" on that folder.
+不是反编译目录	Not a decompiled folder
+该文件夹里没有云匣 / APKEditor 反编译生成的 AndroidManifest.xml 与 resources / smali 目录。	This folder has no AndroidManifest.xml and resources / smali folders produced by YunKit / APKEditor decompiling.
+正在回编译…	Rebuilding…
+回编译完成	Rebuilt
+AntiSplit 合并	AntiSplit merge
+把 ⟦0⟧ 里的 base 与各个拆分 APK（语言、屏幕密度、架构）合并成一个可直接安装的 APK：\n⟦1⟧	Merges the base and every split APK (language, screen density, ABI) in ⟦0⟧ into one directly installable APK:\n⟦1⟧
+合并	Merge
+正在合并…	Merging…
+合并完成	Merged
+正在读取清单…	Reading the manifest…
+这个 APK 没有启动 Activity（没有桌面图标的应用无法注入）	This APK has no launcher Activity (apps without a home-screen icon can't be injected)
+注入 Toast · ⟦0⟧	Inject Toast · ⟦0⟧
+注入：启动时显示一条提示	Inject: show a message at launch
+移除云匣注入的提示	Remove the message injected by YunKit
+提示内容	Message
+由云匣修改	Modified by YunKit
+启动 ⟦0⟧ 时弹出	Shown when ⟦0⟧ starts
+内容为空	The message is empty
+正在移除…	Removing…
+正在注入…	Injecting…
+已移除	Removed
+已注入	Injected
+启动 Activity：⟦0⟧	Launcher Activity: ⟦0⟧
+ 分身	 clone
+无法读取	Can't read
+正在解析清单…	Parsing the manifest…
+这是拆分 APK（split: ⟦0⟧），修改它通常没有意义。请先对整个 .apks 做 AntiSplit。	This is a split APK (split: ⟦0⟧); editing it usually makes no sense. Run AntiSplit on the whole .apks first.
+新的身份	New identity
+基本	Basics
+应用名	App name
+（资源字符串，所有语言一起改）	(resource string, changes all languages)
+包名	Package name
+改包名会同时改 provider authorities、应用自定义权限和 taskAffinity，相对类名先补全。用了签名校验 / 硬编码包名的应用可能无法运行。	Changing the package name also changes provider authorities, the app's custom permissions and taskAffinity; relative class names are expanded first. Apps with signature checks / hard-coded package names may not run.
+版本与 SDK	Version & SDK
+版本号	Version code
+版本名	Version name
+最低 SDK	Min SDK
+目标 SDK	Target SDK
+开关	Switches
+可调试（android:debuggable）	Debuggable (android:debuggable)
+安装时解压原生库（extractNativeLibs）	Extract native libs on install (extractNativeLibs)
+输出	Output
+完成后用云匣默认密钥签名	Sign with YunKit's default key when done
+原 APK 不会被修改；输出写在同一文件夹（只读位置则写到 YunKit/out）。	The original APK is not modified; the output goes in the same folder (or YunKit/out if that's read-only).
+生成克隆	Create clone
+保存修改	Save changes
+包名不对	Invalid package name
+克隆需要换一个包名	A clone needs a different package name
+没有修改	No changes
+正在生成克隆…	Creating clone…
+正在写入…	Writing…
+克隆完成	Clone created
+修改完成	Changes saved
+输出（已用默认密钥签名）：\n⟦0⟧	Output (signed with the default key):\n⟦0⟧
+\n\n新包名 ⟦0⟧，可以和原应用同时安装。	\n\nNew package name ⟦0⟧; it can be installed alongside the original.
+\n\n签名与原应用不同，覆盖安装前需先卸载原应用。	\n\nThe signature differs from the original app; uninstall the original before installing over it.
+服务	Services
+广播接收器	Broadcast receivers
+内容提供器	Content providers
+别名	Aliases
+权限	Permissions
+按类名 / action 过滤	Filter by class name / action
+没有权限	No permissions
+没有此类组件	No components of this type
+已导出	Exported
+未导出	Not exported
+隐式导出	Implicitly exported
+已禁用	Disabled
+启动入口	Launcher entry
+… 共 ⟦0⟧ 个 action	… ⟦0⟧ actions in total
+复制类名	Copy class name
+在 Dex 编辑器中查找	Find in Dex editor
+类名已复制，可在 Dex 编辑器里过滤	Class name copied; you can filter by it in the Dex editor
+繁体中文（台湾）	Traditional Chinese (Taiwan)
+正在读取资源表…	Reading the resource table…
+已有	Existing
+⟦0⟧  ⟦1⟧（新增）	⟦0⟧  ⟦1⟧ (new)
+其他语言代码…	Other language code…
+翻译成哪种语言	Translate into which language
+语言限定符	Language qualifier
+如 zh-rCN、ja、pt-rBR	e.g. zh-rCN, ja, pt-rBR
+放弃 ⟦0⟧ 条修改？	Discard ⟦0⟧ changes?
+还没有写入 APK。	They haven't been written to the APK yet.
+放弃	Discard
+翻译模式 · ⟦0⟧	Translation mode · ⟦0⟧
+⟦0⟧ 条字符串 · 已改 ⟦1⟧	⟦0⟧ strings · ⟦1⟧ changed
+写入 APK	Write to APK
+搜索名称 / 原文 / 译文	Search name / original / translation
+只看未翻译	Untranslated only
+用原文填充未翻译	Fill untranslated with the original
+插件翻译	Plugin translation
+正在读取字符串…	Reading strings…
+没有匹配的字符串	No matching strings
+未翻译	Untranslated
+原文：	Original:
+没有未翻译的字符串	No untranslated strings
+已填充 ⟦0⟧ 条	Filled ⟦0⟧ strings
+正在写入 ⟦0⟧ 条译文…	Writing ⟦0⟧ translations…
+译文已写入	Translations written
+语言：⟦0⟧，共 ⟦1⟧ 条。继续修改会在这个输出的基础上另存新文件。	Language: ⟦0⟧, ⟦1⟧ strings. Further edits are saved as a new file based on this output.
+资源表（ARSC）	Resource table (ARSC)
+打不开资源表	Can't open the resource table
+这个 APK 没有 resources.arsc	This APK has no resources.arsc
+⟦0⟧ · ⟦1⟧ 条	⟦0⟧ · ⟦1⟧ entries
+过滤资源名	Filter resource names
+复合值	Complex value
+@⟦0⟧/⟦1⟧ 是样式 / 数组 / 插件等复合值，暂不支持在这里直接改。可用「翻译模式」或 Apktool。	@⟦0⟧/⟦1⟧ is a complex value (style / array / plurals, etc.) and can't be edited here yet. Use "Translation mode" or Apktool.
+新的值	New value
+正在保存…	Saving…
+已写入新 APK	Written to a new APK
+输出：⟦0⟧\n未签名，安装前需签名。	Output: ⟦0⟧\nUnsigned; sign it before installing.
+正在检查对齐…	Checking alignment…
+已对齐	Aligned
+⟦0⟧ 中所有未压缩条目都已 4 字节对齐（.so 按 4096 对齐），无需处理。	All uncompressed entries in ⟦0⟧ are 4-byte aligned (.so at 4096); nothing to do.
+有 ⟦0⟧ 个条目未对齐。\n输出：⟦1⟧	⟦0⟧ entries are not aligned.\nOutput: ⟦1⟧
+\n\n注意：对齐会使 V2/V3 签名失效，对齐后请重新签名（推荐直接用「签名」，它会自动对齐）。	\n\nNote: aligning invalidates V2/V3 signatures; sign again afterwards (we recommend just using "Sign", which aligns automatically).
+对齐	Align
+正在对齐…	Aligning…
+对齐完成	Aligned
+全部对齐 ✓	All aligned ✓
+仍有 ⟦0⟧ 项未对齐	⟦0⟧ entries still not aligned
+正在校验签名…	Verifying signature…
+签名有效	Signature valid
+签名无效	Signature invalid
+方案：⟦0⟧	Schemes: ⟦0⟧
+— 证书 ⟦0⟧ —	— Certificate ⟦0⟧ —
+错误：	Error:
+警告：	Warning:
+正在解析 APK…	Parsing APK…
+无法校验签名	Can't verify the signature
+（系统无法解析此 APK 的清单）	(The system can't parse this APK's manifest)
+基本信息	Basic info
+文件大小	File size
+Dex 数量	Dex count
+原生库	Native libraries
+无	None
+路径	Path
+状态	Status
+有效（⟦0⟧	Valid (⟦0⟧
+未签名	Unsigned
+无效 / 已被修改	Invalid / modified
+权限（⟦0⟧）	Permissions (⟦0⟧)
+操作	Actions
+APK 功能…	APK functions…
+快速编辑、克隆、组件、翻译、反编译、注入 Toast	Quick edit, clone, components, translate, decompile, inject Toast
+解析资源名，可编辑后写入新 APK	Resolves resource names; edit and write to a new APK
+Activity / 服务 / 广播 / 提供器	Activities / services / receivers / providers
+⟦0⟧ 个 dex	⟦0⟧ dex
+在文件管理中定位	Locate in file manager
+APK 签名	APK signing
+密钥	Key
+云匣默认密钥（测试用）	YunKit default key (for testing)
+我的密钥库（JKS / PKCS12 / BKS）	My keystore (JKS / PKCS12 / BKS)
+默认密钥在首次使用时于本机生成（RSA 2048，自签名，30 年），只保存在本应用私有目录。卸载云匣后会丢失，正式发布请用自己的密钥库。	The default key is generated on this device on first use (RSA 2048, self-signed, 30 years) and kept only in the app's private folder. It's lost if you uninstall YunKit; use your own keystore for real releases.
+查看默认证书	View default certificate
+默认证书	Default certificate
+未选择密钥库文件	No keystore file selected
+选择	Choose
+选择密钥库	Choose keystore
+密钥库密码	Keystore password
+别名（留空用第一个）	Alias (blank = first one)
+读取	Read
+密钥密码（留空与密钥库相同）	Key password (blank = same as keystore)
+密码只在本次签名时使用，不会被保存。	The password is only used for this signing and is never saved.
+签名方案	Signature schemes
+V1（JAR 签名，Android 7.0 以下需要）	V1 (JAR signing, needed below Android 7.0)
+V2（APK 签名方案 v2）	V2 (APK Signature Scheme v2)
+V3（支持密钥轮替，Android 9+）	V3 (supports key rotation, Android 9+)
+输出文件名（与原 APK 同目录）	Output file name (same folder as the original APK)
+签名时会同时完成 zipalign（4 字节对齐，.so 4096 对齐）。	Signing also zipaligns (4-byte alignment, .so at 4096).
+开始签名	Start signing
+请先选择密钥库	Choose a keystore first
+正在读取别名…	Reading aliases…
+没有私钥	No private key
+此密钥库中没有可用于签名的私钥条目。	This keystore has no private key entry that can sign.
+选择别名	Choose alias
+输出文件不能覆盖原 APK	The output file can't overwrite the original APK
+请选择密钥库文件	Please choose a keystore file
+使用密钥：⟦0⟧	Using key: ⟦0⟧
+输出：⟦0⟧\n大小：⟦1⟧\n校验：	Output: ⟦0⟧\nSize: ⟦1⟧\nVerification:
+\n证书 SHA-256：\n	\nCertificate SHA-256:\n
+覆盖文件？	Overwrite file?
+⟦0⟧ 已存在。	⟦0⟧ already exists.
+覆盖	Overwrite
+没有 Dex	No Dex
+⟦0⟧ 中没有 classes.dex。	No classes.dex in ⟦0⟧.
+全部（⟦0⟧ 个）	All (⟦0⟧)
+选择 Dex	Choose Dex
+放弃修改？	Discard changes?
+有已编译但尚未写回文件的修改。	Some changes are compiled but not written back to the file yet.
+Dex 编辑器	Dex editor
+全文搜索	Full-text search
+编译并保存	Compile & save
+按类名过滤（全部包）	Filter by class name (all packages)
+无法打开 Dex	Can't open Dex
+正在解析 Dex…	Parsing Dex…
+找到 ⟦0⟧ 个类	Found ⟦0⟧ classes
+（只显示前 1000 个）	(showing the first 1000 only)
+根包	Root package
+ · 共 ⟦0⟧ 个类	 · ⟦0⟧ classes in total
+⟦0⟧ 个类	⟦0⟧ classes
+已修改	Modified
+编辑 Smali	Edit Smali
+查看 Java（jadx）	View Java (jadx)
+删除此类	Delete this class
+删除类？	Delete class?
+类不存在	Class not found
+Smali 编译失败：\n	Smali compile failed:\n
+jadx 反编译 · 只读	jadx decompile · read-only
+将重新生成修改过的 dex 并写回 ⟦0⟧（原文件备份为 .bak）。\n\n写回后 APK 的签名会失效，需要重新签名才能安装。	Regenerates the modified dex and writes it back to ⟦0⟧ (the original is backed up as .bak).\n\nThe APK's signature becomes invalid afterwards; sign it again before installing.
+将重新生成 ⟦0⟧（原文件备份为 .bak）。	Regenerates ⟦0⟧ (the original is backed up as .bak).
+保存	Save
+正在编译 Dex…	Compiling Dex…
+已保存	Saved
+已写回 ⟦0⟧。现在签名？	Written back to ⟦0⟧. Sign now?
+去签名	Sign
+搜索中…	Searching…
+搜索中… ⟦0⟧ / ⟦1⟧	Searching… ⟦0⟧ / ⟦1⟧
+找到 ⟦0⟧ 处	Found ⟦0⟧ matches
+（只显示前 500 处）	(showing the first 500 only)
+Dex 全文搜索	Dex full-text search
+在 Smali 中查找字符串、方法、字段	Find strings, methods and fields in Smali
+如 const-string、方法名、Lcom/…;	e.g. const-string, a method name, Lcom/…;
+搜索	Search
+正则	Regex
+忽略大小写	Ignore case
+比较 ⟦0⟧ / ⟦1⟧	Compare ⟦0⟧ / ⟦1⟧
+Dex 对比	Dex compare
+对比失败	Compare failed
+正在逐个类比较…	Comparing class by class…
+新增 ⟦0⟧	Added ⟦0⟧
+修改 ⟦0⟧	Changed ⟦0⟧
+相同的类：⟦0⟧	Identical classes: ⟦0⟧
+正在反汇编…	Disassembling…
+（A 中没有这个类）	(not in A)
+（B 中没有这个类）	(not in B)
+磁盘分析	Disk usage
+这个文件夹：⟦0⟧	This folder: ⟦0⟧
+所在分区已用 ⟦0⟧ / ⟦1⟧，剩余 ⟦2⟧	Partition used ⟦0⟧ / ⟦1⟧, free ⟦2⟧
+正在统计… ⟦0⟧	Counting… ⟦0⟧
+ · ⟦0⟧ 个文件	 · ⟦0⟧ files
+家寻宝贝	Families looking for children
+宝贝寻家	Children looking for families
+（未留姓名）	(name not given)
+寻亲	Looking for family
+宝贝回家寻子网 · 最新登记	Baobei Huijia · latest registrations
+宝贝回家寻子网（开放数据镜像）	Baobei Huijia (open data mirror)
+暂时连不上寻亲网站（⟦0⟧）。可以直接打开宝贝回家网站查看。	Can't reach the missing-children site right now (⟦0⟧). You can open the Baobei Huijia website directly.
+寻找回家的孩子	Finding children a way home
+愿每一个孩子都能回家	May every child find their way home
+正在读取最新寻亲登记…	Reading the latest registrations…
+他们在等一个回家的机会	They're waiting for a chance to go home
+每一张照片背后，都有一个等了很多年的家。\n\n	Behind every photo is a family that has waited for many years.\n\n
+这些孩子，有的走失在放学的路上，有的还在襁褓里就离开了爸爸妈妈。岁月改变了他们的模样，却没能让家人停下寻找的脚步——很多父母找了十年、二十年，走遍了大半个中国。\n\n	Some of these children went missing on the way home from school; some left their parents while still in swaddling clothes. The years have changed their faces, but their families have never stopped searching — many parents have looked for ten or twenty years, across most of China.\n\n
+如果你觉得哪一张脸似曾相识，哪怕只有一点点，请点开看看他的详细信息，把线索告诉警方或宝贝回家志愿者。多看一眼、多转发一次，也许就是一个家庭团圆的开始。\n\n	If any face looks even a little familiar, open their details and pass the lead to the police or Baobei Huijia volunteers. One more look, one more share, could be the start of a family's reunion.\n\n
+云匣的宗旨是「为人民服务」。愿天下无拐，愿每一个孩子都能回家。	YunKit's purpose is "Serve the people". May no child ever be taken, and may every child find their way home.
+信息来源：⟦0⟧（公益、免费）。点开照片即原文登记页，云匣不保存、不修改任何寻亲信息。	Source: ⟦0⟧ (non-profit, free). Tap a photo for the original registration page; YunKit doesn't store or change any of this information.
+发现线索，请第一时间报警	If you have a lead, call the police right away
+拨打 110	Call 110
+宝贝回家热线	Baobei Huijia hotline
+宝贝回家网站	Baobei Huijia website
+全国救助寻亲网	National rescue & family search site
+公安部儿童失踪信息紧急发布平台	Ministry of Public Security missing-child alert platform
+宝贝回家的所有寻亲帮助都是免费的，任何收费的都可能是骗局。	All help from Baobei Huijia is free; anyone asking for money may be a scam.
+已用 / 总容量	Used / total
+退出多选	Exit multi-select
+已选 ⟦0⟧ 项	⟦0⟧ selected
+全选	Select all
+菜单	Menu
+读取中…	Reading…
+文件夹:⟦0⟧ 文件:⟦1⟧	Folders:⟦0⟧ Files:⟦1⟧
+ 储存:	 Storage:
+更多	More
+正则过滤（不区分大小写）	Regex filter (case-insensitive)
+按名称过滤	Filter by name
+关闭过滤	Close filter
+已安装应用	Installed apps
+提取 / 备份 / 信息	Extract / back up / info
+运行中的进程	Running processes
+看看空间都被谁占了	See what's taking up space
+搜索文件	Search files
+在文件中搜索文本	Search text in files
+支持替换	Supports replace
+查找重复文件	Find duplicate files
+含相似图片 / 视频	Including similar images / videos
+文本编辑器	Text editor
+新建一个临时文本	New scratch text
+终端	Terminal
+远程连接	Remote connections
+LocalSend 互传	LocalSend transfer
+局域网收发文件和文字	Send and receive files and text on your LAN
+浏览器访问	Browser access
+电脑浏览器管理手机文件	Manage phone files from a computer browser
+FTP 服务	FTP server
+解码器检测	Decoder check
+MT 插件 · 插件商店	MT plugins · plugin store
+脚本插件	Script plugins
+更多工具	More tools
+APK / Dex / 签名 / 压缩 / 哈希 / 数据库…	APK / Dex / signing / archives / hashes / databases…
+新建文本_	new_text_
+请先进入普通文件夹	Open a regular folder first
+本地	Local
+根目录	Root
+内部存储	Internal storage
+下载	Downloads
+应用数据（Android/data）	App data (Android/data)
+主页	Home
+移除存储入口？	Remove this storage entry?
+添加存储	Add storage
+书签（⟦0⟧）	Bookmarks (⟦0⟧)
+在文件夹里点右上角菜单 → 书签 → 添加	In a folder, tap the menu at the top right → Bookmarks → Add
+删除书签？	Delete bookmark?
+长按某个工具可以把它从列表里隐藏	Long-press a tool to hide it from the list
+恢复全部工具？	Restore all tools?
+已隐藏 ⟦0⟧ 个工具。	⟦0⟧ tools hidden.
+恢复	Restore
+已隐藏 ⟦0⟧ 个 · 长按「工具」恢复	⟦0⟧ hidden · long-press "Tools" to restore
+关于	About
+退出	Exit
+浅色	Light
+深色	Dark
+跟随系统	Follow system
+外观：⟦0⟧（点按切换）	Appearance: ⟦0⟧ (tap to switch)
+外观：	Appearance:
+主题色	Accent colour
+整个云匣的强调色，深色和浅色都适用	YunKit's accent colour, for both dark and light
+好	OK
+不存在：⟦0⟧	Doesn't exist: ⟦0⟧
+选择要加入「本地」的文件夹	Choose a folder to add to "Local"
+已添加：⟦0⟧	Added: ⟦0⟧
+外置存储（⟦0⟧）	External storage (⟦0⟧)
+隐藏「⟦0⟧」？	Hide "⟦0⟧"?
+长按侧边栏的「工具」标题可以全部恢复。	Long-press the "Tools" heading in the side bar to restore them all.
+隐藏	Hide
+⟦0⟧ · 系统分区（只读）	⟦0⟧ · system partition (read-only)
+⟦0⟧ 已用，⟦1⟧ 可用（⟦2⟧%）	⟦0⟧ used, ⟦1⟧ free (⟦2⟧%)
+跳转到目录	Go to folder
+输入绝对路径，如 /storage/emulated/0/Download	Enter an absolute path, e.g. /storage/emulated/0/Download
+需要「所有文件访问权限」才能管理存储中的文件。	"All files access" is needed to manage files in storage.
+去授权	Grant
+无法打开	Can't open
+返回上级	Up one level
+Shizuku 当前以 adb	Shizuku is currently running as adb
+提权	Elevated
+用 ⟦0⟧ 查看	View with ⟦0⟧
+提权查看（Shizuku / Root）	Elevated view (Shizuku / Root)
+没有匹配的文件	No matching files
+空文件夹	Empty folder
+上一级	Up
+⟦0⟧ 项	⟦0⟧ items
+文件夹	Folder
+后退	Back
+前进	Forward
+新建	New
+切换窗格	Switch pane
+反选	Invert selection
+移动	Move
+(无扩展名)	(no extension)
+选择类型	Select type
+提权视图为只读：只能复制出来	The elevated view is read-only: you can only copy out
+请让另一窗格停在普通文件夹	Keep the other pane in a regular folder
+复制 ⟦0⟧ 项（⟦1⟧）	Copy ⟦0⟧ items (⟦1⟧)
+从受限目录复制到另一窗格：\n⟦0⟧	Copy from a restricted folder to the other pane:\n⟦0⟧
+正在复制…	Copying…
+⟦0⟧ 项 → ⟦1⟧	⟦0⟧ items → ⟦1⟧
+复制 ⟦0⟧ 项到受限目录（⟦1⟧）	Copy ⟦0⟧ items into a restricted folder (⟦1⟧)
+⟦0⟧ ⟦1⟧ 项	⟦0⟧ ⟦1⟧ items
+到另一窗格：\n⟦0⟧	To the other pane:\n⟦0⟧
+正在⟦0⟧…	⟦0⟧…
+已⟦0⟧ ⟦1⟧ 项	⟦0⟧ ⟦1⟧ items done
+（⟦0⟧ 个文件，⟦1⟧）	(⟦0⟧ files, ⟦1⟧)
+共 ⟦0⟧ / ⟦1⟧ 个文件 · ⟦2⟧ / ⟦3⟧	⟦0⟧ / ⟦1⟧ files · ⟦2⟧ / ⟦3⟧
+用 ⟦0⟧ 删除 ⟦1⟧ 项？	Delete ⟦1⟧ items with ⟦0⟧?
+\n\n受限目录里的文件删了可能影响系统或应用，无法恢复。	\n\nDeleting files in a restricted folder may affect the system or apps and can't be undone.
+正在删除…	Deleting…
+删除 ⟦0⟧ 项？	Delete ⟦0⟧ items?
+\n\n删除后无法恢复。	\n\nThis can't be undone.
+复制到另一窗格	Copy to the other pane
+编辑并写回	Edit and write back
+打开副本	Open a copy
+更多操作（⟦0⟧）	More actions (⟦0⟧)
+打开方式…	Open with…
+用 LocalSend 发送	Send with LocalSend
+（保存时用 ⟦0⟧ 写回）	(written back with ⟦0⟧ on save)
+属性	Properties
+压缩为 ZIP	Compress to ZIP
+压缩为 tar.gz	Compress to tar.gz
+解压到另一窗格	Extract to the other pane
+用文本编辑器打开	Open with text editor
+添加到书签	Add to bookmarks
+Apktool 回编译	Apktool rebuild
+AntiSplit：合并文件夹里的拆分 APK	AntiSplit: merge split APKs in this folder
+批量重命名	Batch rename
+比较文件	Compare files
+插件…	Plugins…
+十六进制编辑	Hex editor
+权限（chmod）	Permissions (chmod)
+在另一窗格创建符号链接	Create a symlink in the other pane
+分割文件	Split file
+合并分卷	Join parts
+更多操作	More actions
+压缩为	Compress to
+正在压缩…	Compressing…
+已添加书签	Bookmark added
+另一窗格请停在普通文件夹	Keep the other pane in a regular folder
+重命名（⟦0⟧）	Rename (⟦0⟧)
+正在重命名…	Renaming…
+正在统计…	Counting…
+已选：⟦0⟧ 项（⟦1⟧ 个文件夹，⟦2⟧ 个文件）	Selected: ⟦0⟧ items (⟦1⟧ folders, ⟦2⟧ files)
+包含文件：⟦0⟧ 个	Contains: ⟦0⟧ files
+总大小：⟦0⟧（⟦1⟧ 字节）	Total size: ⟦0⟧ (⟦1⟧ bytes)
+位置：⟦0⟧	Location: ⟦0⟧
+（⟦0⟧ 个文件）	(⟦0⟧ files)
+正在读取属性…	Reading properties…
+名称：⟦0⟧	Name: ⟦0⟧
+路径：⟦0⟧	Path: ⟦0⟧
+大小：⟦0⟧	Size: ⟦0⟧
+（⟦0⟧ 字节）	 (⟦0⟧ bytes)
+修改时间：⟦0⟧	Modified: ⟦0⟧
+权限：	Permissions:
+位置：⟦0⟧!/⟦1⟧	Location: ⟦0⟧!/⟦1⟧
+原始大小：⟦0⟧	Original size: ⟦0⟧
+压缩后：⟦0⟧（⟦1⟧	Compressed: ⟦0⟧ (⟦1⟧
+新建（⟦0⟧）	New (⟦0⟧)
+新建空文件	New empty file
+新建文件.txt	new_file.txt
+正在创建…	Creating…
+新建文本文件	New text file
+已存在：⟦0⟧	Already exists: ⟦0⟧
+创建失败（没有写入权限？）	Create failed (no write permission?)
+根目录 /	Root /
+移除当前目录书签	Remove bookmark for this folder
+将当前目录加入书签	Bookmark this folder
+书签	Bookmarks
+已移除书签	Bookmark removed
+刷新	Refresh
+搜索文件…	Search files…
+在文件中搜索文本（替换）…	Search text in files (replace)…
+查找重复文件…	Find duplicate files…
+筛选	Filter
+排序与视图…	Sort & view…
+当前目录为空	This folder is empty
+按类型选择…	Select by type…
+隐藏的文件和文件夹	Hidden files and folders
+交换窗口	Swap panes
+另一窗格打开同一目录	Open the same folder in the other pane
+移除书签	Remove bookmark
+添加书签	Add bookmark
+压缩包内不能加书签	Can't bookmark inside an archive
+书签…	Bookmarks…
+设为主页	Set as home
+已设为主页，底栏 ⌂ 直达	Set as home; ⌂ in the bottom bar goes straight here
+导出文件列表	Export file list
+在此打开终端	Open terminal here
+压缩包内无需提权	No elevation needed inside an archive
+名称	Name
+修改时间	Modified
+大小	Size
+类型	Type
+排序与视图	Sort & view
+排序方式	Sort by
+应用到	Apply to
+仅此文件夹	This folder only
+此文件夹和子文件夹	This folder and subfolders
+所有文件夹	All folders
+现在是智能排序：根目录按名称、文件夹里按时间。选「所有文件夹」会关掉它。	Smart sort is on: the root is sorted by name, folders by time. Choosing "All folders" turns it off.
+视图	View
+图片 / 视频缩略图	Image / video thumbnails
+正在导出…	Exporting…
+文件列表_	file_list_
+# ⟦0⟧  （⟦1⟧ 项，导出于 ⟦2⟧）	# ⟦0⟧  (⟦1⟧ items, exported ⟦2⟧)
+名称\t类型\t大小\t字节\t修改时间	Name\tType\tSize\tBytes\tModified
+正在解压…	Extracting…
+正在读取（⟦0⟧）…	Reading (⟦0⟧)…
+（只读副本）	(read-only copy)
+安装 MT 插件	Install MT plugin
+作为压缩包查看	View as archive
+请在文件管理中打开压缩包	Open the archive in the file manager
+用其他应用打开	Open with another app
+作为文本打开	Open as text
+密钥库	Keystore
+可在「工具 → APK 签名」中选择此文件作为签名密钥库。	You can pick this file as the signing keystore in Tools → APK signing.
+解压到 ⟦0⟧/	Extract to ⟦0⟧/
+解压到当前文件夹	Extract here
+查看内容	View contents
+解压完成	Extracted
+⟦0⟧ 个文件 → ⟦1⟧	⟦0⟧ files → ⟦1⟧
+⟦0⟧（⟦1⟧ 个文件）	⟦0⟧ (⟦1⟧ files)
+密码不对，再试一次	Wrong password, try again
+「⟦0⟧」需要密码	"⟦0⟧" needs a password
+压缩包密码	Archive password
+⟦0⟧ 暂不支持内置预览	⟦0⟧ has no built-in preview yet
+这种文档格式	this document format
+旧版 .ppt 只显示每页文字，不显示图片和版式	Old .ppt files show each slide's text only, no images or layout
+这种演示文稿格式	this presentation format
+旧版 .xls / .et / .ods 表格	old .xls / .et / .ods spreadsheets
+⟦0⟧ 电子书	⟦0⟧ e-book
+二进制 XML（只读解码）	Binary XML (read-only decode)
+放弃 ⟦0⟧ 处修改？	Discard ⟦0⟧ changes?
+还没有保存。	Not saved yet.
+⟦0⟧ · 已改 ⟦1⟧ 字节	⟦0⟧ · ⟦1⟧ bytes changed
+跳转	Go to
+空文件	Empty file
+偏移 0x%X（%d）	Offset 0x%X (%d)
+int64 ⟦0⟧ · float ⟦1⟧ · 二进制 ⟦2⟧（小端）	int64 ⟦0⟧ · float ⟦1⟧ · binary ⟦2⟧ (little-endian)
+编辑 0x%08X（%d 字节，覆盖模式）	Edit 0x%08X (%d bytes, overwrite mode)
+十六进制，空格分隔	Hex, space-separated
+格式不对：最多 ⟦0⟧ 个两位十六进制数	Wrong format: at most ⟦0⟧ two-digit hex numbers
+跳转到偏移	Go to offset
+十六进制（0x 开头）或十进制	Hex (starting with 0x) or decimal
+无效偏移	Invalid offset
+超出文件范围	Out of file range
+十六进制如 7F 45 4C 46，或直接输入文本	Hex such as 7F 45 4C 46, or just type text
+正在搜索…	Searching…
+没有找到	Not found
+保存 ⟦0⟧ 处修改	Save ⟦0⟧ changes
+直接覆盖写入 ⟦0⟧（同目录会留一份 .bak 备份）。	Overwrites ⟦0⟧ directly (a .bak backup is kept in the same folder).
+ · 只读	 · read-only
+执行 SQL	Run SQL
+无法打开数据库	Can't open the database
+没有表	No tables
+表	Tables
+ · ⟦0⟧ 行	 · ⟦0⟧ rows
+SELECT 显示结果；其他语句直接执行	SELECT shows results; other statements run directly
+正在执行…	Running…
+数据库以只读方式打开（没有写权限）	The database is opened read-only (no write permission)
+已执行	Done
+查询结果	Query result
+⟦0⟧ 行	⟦0⟧ rows
+（最多显示 500）	(showing at most 500)
+没有结果	No results
+第 ⟦0⟧ 页 · 每页 200 行	Page ⟦0⟧ · 200 rows per page
+ · 无 rowid，只读	 · no rowid, read-only
+上一页	Previous
+下一页	Next
+没有数据	No data
+BLOB 不能在这里编辑	BLOBs can't be edited here
+输入 NULL（大写）表示空值	Type NULL (upper case) for an empty value
+正在更新…	Updating…
+删除这一行？	Delete this row?
+ · ⟦0⟧ 项冲突	 · ⟦0⟧ conflicts
+规则	Rule
+查找	Find
+替换为	Replace with
+正则（$1 引用分组）	Regex ($1 refers to a group)
+前缀	Prefix
+后缀（扩展名前）	Suffix (before the extension)
+编号	Numbering
+模板：{name} 原名，{n} 序号	Template: {name} original name, {n} number
+起始	Start
+位数	Digits
+扩展名不变	Keep extension
+小写	Lower case
+大写	Upper case
+预览	Preview
+有冲突，无法执行	There are conflicts; can't run
+重命名 ⟦0⟧ 项	Rename ⟦0⟧ items
+没有变化	Nothing changes
+已重命名 ⟦0⟧ 项	Renamed ⟦0⟧ items
+部分失败	Partly failed
+文件比较	Compare files
+只看不同（含上下文）	Differences only (with context)
+正在比较…	Comparing…
+相同	Identical
+两个文件相同	The two files are identical
+没有可显示的差异	No differences to show
+大小：⟦0⟧（⟦1⟧）vs ⟦2⟧（⟦3⟧）\nSHA-256：	Size: ⟦0⟧ (⟦1⟧) vs ⟦2⟧ (⟦3⟧)\nSHA-256:
+相同 —— 两个文件完全一样	Identical — the two files are exactly the same
+不同；第一个不同的字节在偏移 0x%X	Different; the first differing byte is at offset 0x%X
+A：⟦0⟧ 行  B：⟦1⟧ 行  删除 ⟦2⟧ 行  新增 ⟦3⟧ 行	A: ⟦0⟧ lines  B: ⟦1⟧ lines  removed ⟦2⟧  added ⟦3⟧
+  —— 内容相同	  — same content
+所有者	Owner
+用户组	Group
+其他	Others
+读	Read
+写	Write
+八进制：%03o	Octal: %03o
+内部存储（/sdcard）由系统管理，通常不允许改权限；在应用私有目录或 Root 环境下有效。	Internal storage (/sdcard) is managed by the system and usually doesn't allow permission changes; this works in app-private folders or with Root.
+应用	Apply
+已设为 %03o	Set to %03o
+修改失败	Change failed
+⟦0⟧\n\n这个位置的文件系统不支持修改权限。	⟦0⟧\n\nThe file system here doesn't support changing permissions.
+链接名称	Link name
+已创建	Created
+创建失败	Create failed
+⟦0⟧\n\n内部存储（/sdcard）不支持符号链接，可在应用私有目录或 Root 环境下使用。	⟦0⟧\n\nInternal storage (/sdcard) doesn't support symlinks; use them in app-private folders or with Root.
+每份大小（MB）	Size of each part (MB)
+请输入正整数	Enter a positive whole number
+文件不大于每份大小，无需分割	The file isn't larger than one part; no need to split
+正在分割…	Splitting…
+分割完成	Split done
+共 ⟦0⟧ 份：⟦1⟧.001 … .%03d\n对 .001 用「合并分卷」即可还原。	⟦0⟧ parts: ⟦1⟧.001 … .%03d\nUse "Join parts" on .001 to restore it.
+⟦0⟧ 份 → ⟦1⟧	⟦0⟧ parts → ⟦1⟧
+正在扫描…	Scanning…
+重复文件	Duplicate files
+删除选中	Delete selected
+内容完全相同	Exactly the same content
+相似的照片和视频	Similar photos and videos
+相似模式不会自动勾选，请看缩略图自己决定删哪个。点缩略图可全屏比较。	Similar mode doesn't tick anything automatically; look at the thumbnails and decide which to delete. Tap a thumbnail to compare full screen.
+没有重复文件	No duplicate files
+没有相似的照片或视频	No similar photos or videos
+第 ⟦0⟧ 组 · ⟦1⟧ 个	Group ⟦0⟧ · ⟦1⟧ files
+ · 每个 ⟦0⟧	 · ⟦0⟧ each
+已扫描 ⟦0⟧ 个文件…	Scanned ⟦0⟧ files…
+比较内容 ⟦0⟧ / ⟦1⟧…	Comparing contents ⟦0⟧ / ⟦1⟧…
+扫描 ⟦0⟧ 个文件，⟦1⟧ 组重复，可释放 ⟦2⟧	Scanned ⟦0⟧ files, ⟦1⟧ duplicate groups, ⟦2⟧ can be freed
+找到 ⟦0⟧ 个照片 / 视频…	Found ⟦0⟧ photos / videos…
+分析 ⟦0⟧ / ⟦1⟧…	Analysing ⟦0⟧ / ⟦1⟧…
+分析 ⟦0⟧ 个照片 / 视频，找到 ⟦1⟧ 组相似	Analysed ⟦0⟧ photos / videos, found ⟦1⟧ similar groups
+没有选中	Nothing selected
+不能全删	Can't delete them all
+有一组的所有副本都被选中了，至少留一个。	Every copy in one group is selected; keep at least one.
+删除 ⟦0⟧ 个重复文件？	Delete ⟦0⟧ duplicate files?
+可释放 ⟦0⟧。删除后无法恢复。	⟦0⟧ can be freed. This can't be undone.
+已删除 ⟦0⟧ 个	Deleted ⟦0⟧
+查看源码	View source
+编辑	Edit
+⟦0⟧ 个文件	⟦0⟧ files
+一段文字	some text
+保存到云匣：选择文件夹（⟦0⟧）	Save to YunKit: choose a folder (⟦0⟧)
+分享的文字	shared_text
+打开	Open
+已保存到云匣	Saved to YunKit
+⟦0⟧ 个文件：	⟦0⟧ files: 
+ 等	 and more
+\n\n位置：⟦0⟧\n\n已在文件列表里定位并高亮。	\n\nLocation: ⟦0⟧\n\nIt's highlighted in the file list.
+要发送：⟦0⟧ 项 · 点一台设备	To send: ⟦0⟧ items · tap a device
+同一局域网内收发文件和文字	Send and receive files and text on the same LAN
+重新发现	Discover again
+已广播，稍等几秒	Announced; wait a few seconds
+附近的设备（⟦0⟧）	Nearby devices (⟦0⟧)
+扫描中…	Scanning…
+扫描局域网	Scan LAN
+还没发现设备。请在另一台设备上打开 LocalSend（localsend.org 免费下载），两台连同一个 Wi-Fi；找不到就点「扫描局域网」。	No devices found yet. Open LocalSend on the other device (free at localsend.org) and put both on the same Wi-Fi; if it still doesn't show up, tap "Scan LAN".
+收到的（⟦0⟧）	Received (⟦0⟧)
+来自 ⟦0⟧ · ⟦1⟧	From ⟦0⟧ · ⟦1⟧
+不是 LocalSend 官方出品，按公开协议兼容实现。文件在局域网内直接传输，不经过互联网和服务器。接收默认关闭，每次都会先问你。	Not an official LocalSend product; a compatible implementation of the public protocol. Files go directly over your LAN, never through the internet or a server. Receiving is off by default and always asks you first.
+本机名称	Device name
+其他设备上显示的名字	The name other devices see
+⟦0⟧ · 点按改名	⟦0⟧ · tap to rename
+未连接局域网	Not on a LAN
+接收已开启：对方发来时会先问你，文件存到 Download/LocalSend	Receiving on: you'll be asked first; files go to Download/LocalSend
+接收已关闭（打开右边的开关才能被别人发送）	Receiving off (turn on the switch on the right so others can send to you)
+设置 PIN	Set PIN
+接收 PIN	Receive PIN
+留空 = 不需要 PIN	Blank = no PIN
+打开接收文件夹	Open the receive folder
+加密	Encrypted
+发送到「⟦0⟧」	Send to "⟦0⟧"
+选择文件…	Choose files…
+发送文字…	Send text…
+选择要发送的文件	Choose files to send
+发送文字	Send text
+要发送的文字或链接	Text or link to send
+没有可发送的文件	No files to send
+正在发送到「⟦0⟧」…	Sending to "⟦0⟧"…
+等待对方接受…	Waiting for the other device to accept…
+共 ⟦0⟧ / ⟦1⟧	⟦0⟧ / ⟦1⟧ in total
+已发送 ⟦0⟧ 项到「⟦1⟧」	Sent ⟦0⟧ items to "⟦1⟧"
+「⟦0⟧」需要 PIN	"⟦0⟧" needs a PIN
+对方屏幕上设置的 PIN	The PIN set on the other device's screen
+没有发送	Not sent
+无法解码此图片	Can't decode this image
+返回	Back
+旋转	Rotate
+尺寸：⟦0⟧ × ⟦1⟧	Size: ⟦0⟧ × ⟦1⟧
+类型：⟦0⟧	Type: ⟦0⟧
+拍摄时间	Taken
+相机	Camera
+光圈	Aperture
+曝光	Exposure
+焦距	Focal length
+\n位置：%.5f, %.5f	\nLocation: %.5f, %.5f
+图片信息	Image info
+无法显示	Can't display
+自动播放下一个	Play next automatically
+列表循环	Loop the folder
+单个循环	Loop this video
+播完这个就停	Stop after this one
+随机播放	Shuffle
+无法播放：	Can't play:
+本机解码器解不了这个视频	This device's decoders can't play this video
+不支持这种封装格式（如 rmvb / wmv）或文件已损坏	Unsupported container (e.g. rmvb / wmv) or the file is corrupted
+自动	Auto
+硬件优先	Hardware first
+仅硬件（强制硬解）	Hardware only (force)
+软件优先	Software first
+解码方式（当前：⟦0⟧）	Decoding (current: ⟦0⟧)
+解码：⟦0⟧	Decoding: ⟦0⟧
+解码器检测（看是哪一项不支持）	Decoder check (see which part isn't supported)
+已切换为：⟦0⟧	Switched to: ⟦0⟧
+播放列表	Playlist
+解码	Decoding
+⟦0⟧ 秒后播放下一个	Next video in ⟦0⟧ s
+下一个	Next
+换解码方式	Change decoding
+其他应用	Other apps
+播完之后：⟦0⟧	When it ends: ⟦0⟧
+（看到 ⟦0⟧）	 (watched to ⟦0⟧)
+播放列表 · ⟦0⟧ / ⟦1⟧	Playlist · ⟦0⟧ / ⟦1⟧
+播完之后	When a video ends
+播放速度	Playback speed
+音乐播放	Music
+停止并关闭	Stop and close
+单曲	Repeat one
+列表	Repeat all
+顺序	In order
+上一首	Previous
+下一首	Next
+随机	Shuffle
+不随机	No shuffle
+播放列表 · ⟦0⟧ 首	Playlist · ⟦0⟧ tracks
+检测失败	Check failed
+正在分析…	Analysing…
+有不支持的项目	Some parts aren't supported
+看起来都支持	Everything looks supported
+时长 ⟦0⟧ · 大小 ⟦1⟧	Duration ⟦0⟧ · size ⟦1⟧
+本机可用的解码器	Decoders available on this device
+怎么办：\n• 档次 / 位深、分辨率、帧率、码率不支持：硬件确实解不了，可以在播放器右上角「解码」里试「仅硬件」，不行就要软件解码（以后的可选插件）或转成 1080p / 8-bit。\n• 只有「系统综合判断」是 ✗、其他都 ✓：很可能是厂商声明保守，试试「仅硬件」。\n• 音频不支持：有画面没声音，可用其他播放器或把音轨转成 AAC。	What to do:\n• Profile / bit depth, resolution, frame rate or bitrate not supported: the hardware really can't decode it. Try "Hardware only" under Decoding at the top right of the player; if that fails you need software decoding (a future optional plugin) or a 1080p / 8-bit conversion.\n• Only "System overall verdict" is ✗ and everything else ✓: the vendor's declaration is probably conservative; try "Hardware only".\n• Audio not supported: video without sound; use another player or convert the audio track to AAC.
+本机解码器	This device's decoders
+无法读取此文件夹（可点右上角输入路径跳转）	Can't read this folder (tap the top right to enter a path)
+输入路径	Enter path
+输入绝对路径，~ 表示内部存储	Enter an absolute path; ~ means internal storage
+选择此文件夹	Choose this folder
+上级目录	Parent folder
+可用	Available
+默认密钥或导入 JKS / PKCS12 / BKS，V1–V3	Default key or imported JKS / PKCS12 / BKS, V1–V3
+选择要签名的 APK	Choose an APK to sign
+APK 优化（Zipalign 对齐）	APK optimise (Zipalign)
+4 字节对齐，.so 按 4096 页对齐	4-byte alignment, .so aligned to 4096 pages
+选择要对齐的 APK / ZIP	Choose an APK / ZIP to align
+包名、版本、权限、签名证书	Package name, version, permissions, signing certificate
+选择 APK	Choose APK
+签名校验	Signature check
+用 apksig 校验 APK 签名	Verify APK signatures with apksig
+APK 快速编辑	APK quick edit
+应用名、包名、版本、SDK，不用反编译	App name, package name, version, SDK, no decompiling
+换包名生成分身，可与原应用并存	Change the package name to make a clone that coexists with the original
+翻译模式	Translation mode
+resources.arsc 字符串逐条翻译	Translate resources.arsc strings one by one
+.apks / .xapk / .apkm 合并为单个 APK	Merge .apks / .xapk / .apkm into a single APK
+选择拆分包	Choose a split package
+资源转 XML、代码转 smali，输出到文件夹	Resources to XML, code to smali, output to a folder
+选择反编译文件夹打包成 APK	Pack a decompiled folder into an APK
+选择反编译文件夹	Choose a decompiled folder
+启动时弹出一条提示（smali 注入）	Show a message at launch (smali injection)
+Smali 浏览、搜索、编辑、回编译	Browse, search, edit and rebuild Smali
+Smali 转 Java	Smali to Java
+在 Dex 编辑器中选类 →「查看 Java（jadx）」	In the Dex editor, pick a class → "View Java (jadx)"
+列出本机应用，查看信息、提取 APK	List installed apps, view info, extract APKs
+新建空白文档，输入内容后保存到任意文件夹	New blank document; type and save it to any folder
+打开文件编辑	Open file to edit
+选择已有的文本 / 代码文件	Pick an existing text / code file
+选择要编辑的文件	Choose a file to edit
+按大小 + 哈希找出内容相同的文件	Find files with the same content by size + hash
+选择要扫描的文件夹	Choose a folder to scan
+SQLite 数据库	SQLite database
+浏览表、改单元格、执行 SQL	Browse tables, edit cells, run SQL
+选择数据库	Choose database
+任意文件按字节查看、搜索、修改	View, search and edit any file byte by byte
+选择文件	Choose file
+在内部存储中按名称 / 正则 / 内容搜索	Search internal storage by name / regex / content
+常用目录与已收藏的文件夹	Common folders and bookmarked folders
+网络	Network
+SFTP / FTP / WebDAV 浏览、下载、上传	Browse, download and upload over SFTP / FTP / WebDAV
+电脑浏览器管理手机文件（同一 Wi-Fi）	Manage phone files from a computer browser (same Wi-Fi)
+手机作为 FTP 服务器	Use the phone as an FTP server
+系统	System
+应用权限的 sh，可执行命令	An sh with the app's permissions for running commands
+提权终端	Elevated terminal
+Shizuku / Root 下的 sh	sh under Shizuku / Root
+选一个视频，看本机哪一项解不了	Pick a video and see which part this device can't decode
+选择视频	Choose video
+本机解码器列表	Decoder list
+所有音视频解码器及最大分辨率	All audio/video decoders and their max resolution
+内存占用、结束进程（需 Shizuku / Root）	Memory use, kill processes (needs Shizuku / Root)
+Shizuku / Root 授权	Shizuku / Root authorisation
+提权查看 / 删除 / 重命名 / 写回受限目录	View / delete / rename / write back restricted folders with elevation
+逆向	Reverse engineering
+两个 APK / DEX 的新增、删除、修改的类	Classes added, removed and changed between two APK / DEX files
+选择旧版（A）	Choose the old version (A)
+选择新版（B）	Choose the new version (B)
+资源表编辑（ARSC）	Resource table editor (ARSC)
+浏览 / 修改所有资源值	Browse / edit every resource value
+重命名资源目录 / 文件，增加反编译难度	Rename resource folders / files to make decompiling harder
+MT 插件	MT plugins
+安装 MT 管理器的 .mtp 插件（v2 / v3）：翻译引擎、编辑器功能	Install MT Manager .mtp plugins (v2 / v3): translation engines, editor functions
+自己写的 shell 脚本，出现在文件菜单里	Your own shell scripts, shown in the file menu
+开发中	In development
+DEX 反混淆 / 字符串解密	DEX deobfuscation / string decryption
+选择 APK 或 DEX	Choose APK or DEX
+⟦0⟧ 个	⟦0⟧
+按名称或包名过滤	Filter by name or package name
+显示系统应用	Show system apps
+无法读取应用列表	Can't read the app list
+没有匹配的应用	No matching apps
+正在提取…	Extracting…
+已提取	Extracted
+\n\n注意：此应用还有 ⟦0⟧ 个拆分 APK（split），这里只提取了 base.apk。	\n\nNote: this app also has ⟦0⟧ split APKs; only base.apk was extracted here.
+提取 APK…（选择保存位置）	Extract APK… (choose where to save)
+提取 APK 到 YunKit/apks	Extract APK to YunKit/apks
+复制包名	Copy package name
+APK 功能…（组件、清单、克隆…）	APK functions… (components, manifest, clone…)
+管理（强制停止 / 停用 / 卸载，需 Shizuku 或 Root）	Manage (force stop / disable / uninstall, needs Shizuku or Root)
+打开应用	Open app
+系统应用详情页	System app info page
+这个应用没有启动入口	This app has no launcher entry
+选择提取到的文件夹	Choose the folder to extract to
+已复制包名	Package name copied
+关于云匣	About YunKit
+开源的文件管理器与 APK 逆向工具箱。界面与代码为云匣自写，核心能力来自下列开源项目。	An open-source file manager and APK reverse-engineering toolbox. The UI and code are written by YunKit; the core abilities come from the open-source projects below.
+为人民服务	Serve the people
+检查更新	Check for updates
+从 GitHub（ZW-SYS/YunKit）获取最新版本	Get the latest version from GitHub (ZW-SYS/YunKit)
+GitHub 仓库	GitHub repository
+更新记录	Changelog
+所有版本的发布说明	Release notes for every version
+支持云匣	Support YunKit
+喜欢就到 GitHub 点个 Star	Like it? Give it a Star on GitHub
+云匣完全免费、开源，一个 Star 就是最好的支持	YunKit is completely free and open source; a Star is the best support
+作者的其他软件	More apps by the author
+项目	Project
+维护者	Maintainer
+张云安（ZW-SYS）	Zhang Yun'an (ZW-SYS)
+联系邮箱	Contact email
+许可证	Licence
+参考与致谢	References & thanks
+GPL-3.0 · uamo11（1.1.0 起的 APK 功能菜单、1.4.0 的侧边栏 / 插件商店 / 打开方式 / LocalSend 参照其设计）	GPL-3.0 · uamo11 (the APK function menu since 1.1.0 and the side bar / plugin store / Open with / LocalSend in 1.4.0 follow its design)
+LocalSend 协议	LocalSend protocol
+Apache-2.0 / MIT · localsend.org（1.4.0 按公开协议重新实现，不是 LocalSend 官方出品）	Apache-2.0 / MIT · localsend.org (re-implemented from the public protocol in 1.4.0; not an official LocalSend product)
+MT 管理器插件接口	MT Manager plugin API
+GPL-3.0 · Hai Zhang（OpenManager 的基础）	GPL-3.0 · Hai Zhang (the basis of OpenManager)
+Apache-2.0 · REAndroid（清单 / 资源表编辑、AntiSplit、反编译 / 回编译引擎）	Apache-2.0 · REAndroid (manifest / resource table editing, AntiSplit, decompile / rebuild engine)
+开源库致谢	Open-source libraries
+BSD-3-Clause · Google（原作者 JesusFreke）	BSD-3-Clause · Google (original author JesusFreke)
+Apache-2.0 · compose-miuix-ui（界面组件）	Apache-2.0 · compose-miuix-ui (UI components)
+Kotlin 协程	Kotlin coroutines
+说明	Notice
+云匣只提供通用的文件与逆向工具，不包含任何针对特定应用的破解脚本。请只在你有权处理的文件上使用。提权（Shizuku / Root）只在你手动授权后用于查看本机目录。	YunKit only provides general file and reverse-engineering tools and contains no cracking scripts for any specific app. Only use it on files you have the right to handle. Elevation (Shizuku / Root) is only used to view this device's folders after you authorise it yourself.
+云梭 YunSuo	YunSuo
+安卓多线程下载器，免费 32 线程	Multi-threaded Android downloader, 32 threads for free
+开源的 GitHub 安卓客户端	Open-source GitHub client for Android
+Shizuku 管理器（融合 Shizuku-Next / Dhizuku / 冻结）	Shizuku manager (Shizuku-Next / Dhizuku / freezing combined)
+阅读 Max	Legado Max
+legado-with-MD3 二次开发的阅读	A reader built on legado-with-MD3
+适配 DeepSeek 安卓版的 LSPosed 模块	LSPosed module for the DeepSeek Android app
+离线语音合成，加了历史记录、深色模式	Offline text-to-speech with history and dark mode
+云安 OS（SereneCloud OS）	SereneCloud OS
+基于 Debian 的 Linux 桌面系统	A Debian-based Linux desktop
+在安卓 ZeroTermux 里跑 Qwen3-TTS（实验）	Running Qwen3-TTS in ZeroTermux on Android (experimental)
+外观	Appearance
+语言 / Language	Language / 语言
+深色模式	Dark mode
+界面	Interface
+左右双窗格并排	Two panes side by side
+默认开；关掉则单窗格铺满、另一个窗格露边滑动切换	On by default; when off, one pane fills the screen and the other peeks in from the side
+在文件列表里直接显示图片和视频的预览	Show image and video previews right in the file list
+单色文件图标	Monochrome file icons
+像 MT 一样只用灰色图标（APK 仍显示应用图标）	Grey icons only, like MT (APKs still show their app icon)
+文件	Files
+显示隐藏文件	Show hidden files
+以 . 开头的文件和文件夹	Files and folders starting with .
+智能排序	Smart sort
+内部存储根目录按名称，进到文件夹里按修改时间（新的在前）	Internal storage root by name; inside folders by modified time (newest first)
+智能排序（已开启）	Smart sort (on)
+时间	Time
+排序方式（所有文件夹）	Sort by (all folders)
+主页（底栏 ⌂）	Home (⌂ in the bottom bar)
+重置主页？	Reset home?
+在文件列表右上角菜单里用「设为主页」可设置。	Set it with "Set as home" in the file list's top-right menu.
+重置	Reset
+媒体	Media
+视频解码方式	Video decoding
+查看所有音视频解码器	View all audio/video decoders
+自动（推荐）	Auto (recommended)
+自定义加速地址…	Custom mirror address…
+GitHub 加速	GitHub mirror
+⟦0⟧ · 插件商店、检查更新、下载都走这里	⟦0⟧ · used by the plugin store, update checks and downloads
+自定义加速地址	Custom mirror address
+形如 https://xxx.com/ ，云匣会把 GitHub 链接拼在后面	Like https://xxx.com/ ; YunKit appends the GitHub link to it
+自动检查更新	Check for updates automatically
+每天打开云匣时看一次 GitHub 上有没有新版本	Check GitHub for a new version once a day when YunKit opens
+立即检查更新	Check for updates now
+当前 v	Current v
+全部开源项目	All open-source projects
+新建连接	New connection
+已保存的连接	Saved connections
+还没有连接。点右上角 + 添加 SFTP、FTP 或 WebDAV 服务器。	No connections yet. Tap + at the top right to add an SFTP, FTP or WebDAV server.
+连接	Connect
+删除连接？	Delete connection?
+本机作为服务器	This device as a server
+同一 Wi-Fi 下用电脑浏览器管理手机文件	Manage phone files from a computer browser on the same Wi-Fi
+让电脑 / 其他设备用 FTP 访问手机	Let computers / other devices access the phone over FTP
+正在连接 ⟦0⟧…	Connecting to ⟦0⟧…
+编辑连接	Edit connection
+协议	Protocol
+FTPS（显式 TLS）	FTPS (explicit TLS)
+服务器	Server
+名称（可选）	Name (optional)
+主机 / IP	Host / IP
+端口	Port
+用户名（空 = 匿名）	User name (blank = anonymous)
+用户名	User name
+密码	Password
+路径：/共享名/子目录	Path: /share/subfolder
+起始路径	Start path
+密码只保存在云匣的私有目录里（不备份、不上传）。SFTP 首次连接会信任服务器的主机密钥。	The password is only kept in YunKit's private folder (never backed up or uploaded). SFTP trusts the server's host key on first connect.
+下载到 ⟦0⟧	Download to ⟦0⟧
+删除 ⟦0⟧？	Delete ⟦0⟧?
+会删除整个文件夹。	The whole folder will be deleted.
+正在下载…	Downloading…
+下载完成	Downloaded
+选择要上传的文件	Choose a file to upload
+正在上传 ⟦0⟧…	Uploading ⟦0⟧…
+运行中	Running
+未启动	Not started
+在电脑浏览器打开	Open in a computer browser
+（未连接 Wi-Fi）	(not on Wi-Fi)
+访问码	Access code
+电脑和手机需在同一个 Wi-Fi（或手机开热点）。离开这个页面不会停止，回到这里点「停止」。	The computer and phone must be on the same Wi-Fi (or the phone's hotspot). Leaving this page doesn't stop it; come back and tap "Stop".
+共享的文件夹	Shared folder
+选择共享文件夹	Choose shared folder
+端口（1024–65535）	Port (1024–65535)
+允许上传和新建文件夹	Allow uploads and new folders
+停止	Stop
+启动	Start
+访问记录	Access log
+端口不对	Invalid port
+正在启动…	Starting…
+连接地址	Address
+匿名	Anonymous
+允许（只读）	Allowed (read-only)
+选择根目录	Choose root folder
+允许匿名登录（只读）	Allow anonymous login (read-only)
+端口不对（1024–65535）	Invalid port (1024–65535)
+图片（格式不支持预览）	Image (format can't be previewed)
+⟦0⟧ · ⟦1⟧ 字 · ⟦2⟧	⟦0⟧ · ⟦1⟧ characters · ⟦2⟧
+缩放	Zoom
+复制全部文字	Copy all text
+无法打开文档	Can't open the document
+正在解析文档…	Parsing the document…
+⟦0⟧ 张幻灯片 · ⟦1⟧	⟦0⟧ slides · ⟦1⟧
+放映	Present
+无法打开演示文稿	Can't open the presentation
+正在解析幻灯片…	Parsing slides…
+没有幻灯片	No slides
+备注：	Notes:
+退出放映	Exit presentation
+⟦0⟧ · ⟦1⟧ 行	⟦0⟧ · ⟦1⟧ rows
+（只显示前 ⟦0⟧ 行 / ⟦1⟧ 列）	(showing the first ⟦0⟧ rows / ⟦1⟧ columns only)
+无法打开表格	Can't open the spreadsheet
+正在读取表格…	Reading the spreadsheet…
+空工作表	Empty sheet
+小说阅读器	Novel reader
+压缩包查看	Archive viewer
+请在文件管理中打开	Open it in the file manager
+图片查看器	Image viewer
+音乐播放器	Music player
+视频播放器	Video player
+PDF 阅读	PDF reader
+Word 阅读	Word reader
+表格查看	Spreadsheet viewer
+网页 / HTML	Web page / HTML
+XML 解码	XML decode
+DEX 编辑	DEX editor
+ARSC 编辑	ARSC editor
+APK 功能	APK functions
+脚本执行	Run script
+MT 插件安装	Install MT plugin
+这个 PDF 设有密码，内置阅读器暂不支持加密 PDF	This PDF has a password; the built-in reader doesn't support encrypted PDFs yet
+跳到页码	Go to page
+PDF 没有页面	The PDF has no pages
+共 ⟦0⟧ 页 · ⟦1⟧	⟦0⟧ pages · ⟦1⟧
+跳页	Go to page
+无法打开 PDF	Can't open the PDF
+正在打开…	Opening…
+第 ⟦0⟧ 页	Page ⟦0⟧
+使用 Shizuku	Use Shizuku
+使用 Root（su）	Use Root (su)
+查看状态 / 说明	Status / help
+提权访问（仅用于查看本机受限目录）	Elevated access (only for viewing this device's restricted folders)
+未检测到 Shizuku	Shizuku not detected
+请先安装 Shizuku 并按其说明启动服务（无线调试或 root），然后回到这里授权。	Install Shizuku and start its service as it describes (wireless debugging or root), then come back here to authorise.
+Shizuku 未运行	Shizuku is not running
+请打开 Shizuku 应用启动服务后再试。	Open the Shizuku app, start the service and try again.
+Shizuku 已授权	Shizuku authorised
+Shizuku 拒绝了授权，或 Shizuku 版本过旧（需要 v11 及以上）。	Shizuku refused, or the Shizuku version is too old (v11 or later needed).
+没有在常见位置找到 su。仍要尝试请求 Root 吗？	su wasn't found in the usual places. Request Root anyway?
+尝试	Try
+正在请求 Root（请在 Root 管理器中允许）…	Requesting Root (allow it in your Root manager)…
+Root 已授权	Root authorised
+Root 未授权	Root not authorised
+su 不可用或被拒绝。	su is unavailable or was refused.
+授权	Authorise
+通过 Shizuku 以 shell / root 身份列目录、读取与复制	List, read and copy folders as shell / root via Shizuku
+点此才会执行 su，由 Root 管理器弹窗确认	su only runs when you tap here, confirmed by your Root manager's prompt
+撤销本应用的提权使用	Revoke this app's elevated access
+不再走提权通道（Shizuku 内的授权请在 Shizuku 中管理）	Stop using the elevated channel (manage Shizuku's own grant in Shizuku)
+打开受限目录（提权只读视图）	Open a restricted folder (elevated read-only view)
+提权只用于查看你自己设备上的目录：受限目录以只读视图列出，可打开只读副本、复制到另一窗格。	Elevation is only for viewing folders on your own device: restricted folders are listed read-only; you can open read-only copies and copy them to the other pane.
+写入 / 删除 / 重命名受限文件仍在开发中。云匣不会自动请求 Root，也不联网。	Writing / deleting / renaming restricted files is still in development. YunKit never requests Root by itself and doesn't go online for it.
+纸白	Paper
+羊皮	Parchment
+护眼	Eye care
+灰蓝	Grey blue
+夜间	Night
+正在排版…	Laying out…
+⟦0⟧ 章 · ⟦1⟧	⟦0⟧ chapters · ⟦1⟧
+编辑文本	Edit text
+上一章	Previous chapter
+下一章	Next chapter
+目录	Contents
+字体	Font
+日间	Day
+目录 · 共 ⟦0⟧ 章	Contents · ⟦0⟧ chapters
+⟦0⟧ 字	⟦0⟧ characters
+字号	Font size
+宋体	Serif
+黑体	Sans
+行距	Line spacing
+紧凑	Compact
+适中	Medium
+宽松	Loose
+背景	Background
+文	A
+表达式有误：⟦0⟧	Invalid expression: ⟦0⟧
+表达式有误	Invalid expression
+请输入要查找的文本	Enter the text to find
+请输入文件名	Enter a file name
+第 ⟦0⟧ 行：	Line ⟦0⟧:
+替换 ⟦0⟧ 个文件中的 ⟦1⟧ 处？	Replace ⟦1⟧ matches in ⟦0⟧ files?
+「⟦0⟧」→「⟦1⟧」\n\n会直接改写文件（保持原编码），无法撤销。	"⟦0⟧" → "⟦1⟧"\n\nFiles are rewritten directly (keeping their encoding) and this can't be undone.
+全部替换	Replace all
+正在替换…	Replacing…
+替换完成	Replace done
+已改写 ⟦0⟧ 个文件。	Rewrote ⟦0⟧ files.
+文件名（可留空，支持 * ? 通配）	File name (optional, * ? wildcards supported)
+文件名或扩展名，支持 * ? 通配，如 *.mtp	File name or extension, * ? wildcards supported, e.g. *.mtp
+要查找的文本	Text to find
+替换为（可选）	Replace with (optional)
+搜索子目录	Search subfolders
+区分大小写	Case-sensitive
+正则表达式	Regular expression
+文本内容	Text content
+高级	Advanced
+最小 KB	Min KB
+最大 KB	Max KB
+几天内修改	Modified within days
+只要文件	Files only
+只要文件夹	Folders only
+已扫描 ⟦0⟧ 项，找到 ⟦1⟧ 个…	Scanned ⟦0⟧ items, found ⟦1⟧…
+扫描 ⟦0⟧ 项，找到 ⟦1⟧ 个	Scanned ⟦0⟧ items, found ⟦1⟧
+⟦0⟧ 处 · ⟦1⟧	⟦0⟧ matches · ⟦1⟧
+sh（应用权限）	sh (app permissions)
+[进程已结束]	[process ended]
+云匣终端 · ⟦0⟧ · 输入命令后回车。exit 结束。	YunKit terminal · ⟦0⟧ · type a command and press Enter. exit to quit.
+无法启动：	Can't start:
+写入失败：⟦0⟧	Write failed: ⟦0⟧
+^C（已重启 shell）	^C (shell restarted)
+清屏	Clear
+需要先在「工具 → Shizuku / Root 授权」里授权。	Authorise first in Tools → Shizuku / Root authorisation.
+⟦0⟧ 个 · 共 ⟦1⟧ · 每 5 秒刷新	⟦0⟧ · ⟦1⟧ in total · refreshes every 5 seconds
+按进程名过滤	Filter by process name
+只看应用进程	App processes only
+结束进程（kill ⟦0⟧）	Kill process (kill ⟦0⟧)
+强制停止应用 ⟦0⟧	Force stop app ⟦0⟧
+失败：⟦0⟧	Failed: ⟦0⟧
+需要 Shizuku / Root	Shizuku / Root needed
+强制停止、停用、卸载预装应用等操作需要先授权。	Force stopping, disabling, uninstalling preinstalled apps and so on need authorisation first.
+强制停止	Force stop
+停用（可恢复）	Disable (reversible)
+清除数据	Clear data
+为当前用户卸载（保留可恢复）	Uninstall for current user (recoverable)
+恢复为当前用户卸载的应用	Restore an app uninstalled for the current user
+⟦0⟧ · 管理	⟦0⟧ · Manage
+失败	Failed
+已执行：⟦0⟧	Done: ⟦0⟧
+返回码 ⟦0⟧	Return code ⟦0⟧
+⟦0⟧（⟦1⟧）\n\n执行：⟦2⟧	⟦0⟧ (⟦1⟧)\n\nRun: ⟦2⟧
+\n\n系统应用卸载后可用「恢复」找回；卸错关键组件可能导致系统异常。	\n\nSystem apps can be brought back with "Restore" after uninstalling; removing a key component by mistake may break the system.
+插件「⟦0⟧」声明要提权运行。	Plugin "⟦0⟧" asks to run with elevation.
+运行插件「⟦0⟧」？	Run plugin "⟦0⟧"?
+⟦0⟧\n\n脚本：⟦1⟧\n对象：⟦2⟧	⟦0⟧\n\nScript: ⟦1⟧\nTarget: ⟦2⟧
+\n\n以 ⟦0⟧ 身份运行。只运行你信任的脚本。	\n\nRuns as ⟦0⟧. Only run scripts you trust.
+\n\n只运行你信任的脚本。	\n\nOnly run scripts you trust.
+运行	Run
+正在运行 ⟦0⟧…	Running ⟦0⟧…
+⟦0⟧：完成	⟦0⟧: done
+⟦0⟧：退出码 ⟦1⟧	⟦0⟧: exit code ⟦1⟧
+（没有输出）	(no output)
+还没有可用的插件	No plugins available yet
+可以在「插件与商店 → 商店」里下载 MT 插件（AI 编辑、翻译、编码转换…），也可以把 .sh 脚本放进 ⟦0⟧。	You can download MT plugins (AI editing, translation, encoding conversion…) in Plugins & Store → Store, or put .sh scripts into ⟦0⟧.
+（脚本 · 提权）	(script · elevated)
+（脚本）	(script)
+插件管理…	Manage plugins…
+对「⟦0⟧」使用插件	Use a plugin on "⟦0⟧"
+文件：$1	File: $1
+插件管理	Manage plugins
+新建示例插件	New sample plugin
+示例-文件信息.sh	sample-file-info.sh
+已创建 ⟦0⟧	Created ⟦0⟧
+打开插件文件夹	Open plugin folder
+插件就是放在上面文件夹里的 .sh 脚本。文件开头用注释声明：\n# name: 名称\n# desc: 说明\n# ext: apk,zip（* 表示所有文件，dir 表示文件夹）\n# root: true（需要 Shizuku / Root）\n在文件上长按 → 更多 → 插件 就能运行。	Plugins are .sh scripts in the folder above. Declare them with comments at the top:\n# name: name\n# desc: description\n# ext: apk,zip (* means all files, dir means folders)\n# root: true (needs Shizuku / Root)\nLong-press a file → More → Plugins to run one.
+还没有插件	No plugins yet
+点右上角 + 生成一个示例	Tap + at the top right to create a sample
+编辑脚本	Edit script
+删除插件？	Delete plugin?
+（提权）	(elevated)
+适用：	Applies to:
+文件过大（⟦0⟧ MB），文本编辑器最多打开 32 MB	File too large (⟦0⟧ MB); the text editor opens up to 32 MB
+未命名	Untitled
+新文档 · 未保存	New document · not saved
+有未保存的修改。	There are unsaved changes.
+保存新文件	Save new file
+文件名	File name
+保存到	Save to
+选择保存位置	Choose where to save
+更改	Change
+已存在「⟦0⟧」	"⟦0⟧" already exists
+覆盖原文件	Overwrite
+另存为「⟦0⟧」	Save as "⟦0⟧"
+换个名字	Use another name
+同名的是文件夹，不能覆盖	A folder has that name; can't overwrite it
+已保存到 ⟦0⟧	Saved to ⟦0⟧
+只读文件，插件的修改没有应用	Read-only file; the plugin's changes were not applied
+正则表达式有误：⟦0⟧	Invalid regular expression: ⟦0⟧
+未找到	Not found
+已替换 ⟦0⟧ 行	Replaced ⟦0⟧ lines
+已替换 ⟦0⟧ 处	Replaced ⟦0⟧ matches
+跳转到行	Go to line
+行号	Line number
+大文件模式 · 	Large file mode · 
+只读 · 	Read-only · 
+撤销	Undo
+重做	Redo
+关闭自动换行	Turn off word wrap
+自动换行	Word wrap
+复制全部文本	Copy all text
+字号：⟦0⟧（双指缩放可调）	Font size: ⟦0⟧ (pinch to change)
+预览网页	Preview web page
+13（默认）	13 (default)
+请先保存	Save first
+⟦0⟧   ⟦1⟧ 字符	⟦0⟧   ⟦1⟧ characters
+   已选 ⟦0⟧	   ⟦0⟧ selected
+上一个	Previous
+替换	Replace
+编辑第 ⟦0⟧ 行	Edit line ⟦0⟧
+跟随系统 / Auto	Follow system / Auto
+繁體中文	繁體中文
+内存不足，文件可能太大。	Out of memory; the file may be too large.
+处理过程栈溢出（代码结构过深）。	Stack overflow while processing (code nested too deeply).
+文件不存在或无权访问：⟦0⟧	File doesn't exist or can't be accessed: ⟦0⟧
+没有权限：⟦0⟧	No permission: ⟦0⟧
+云匣蓝	YunKit blue
+天青	Sky
+竹绿	Bamboo
+琥珀	Amber
+中国红	China red
+樱粉	Cherry
+紫罗兰	Violet
+墨灰	Ink grey
+加载中…	Loading…
+⟦0⟧：功能开发中	⟦0⟧: in development
+将在后续版本提供	Coming in a later version

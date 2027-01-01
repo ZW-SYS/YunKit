@@ -1,0 +1,140 @@
+Choose the old version (A)
+Choose the new version (B)
+Resource table editor (ARSC)
+Browse / edit every resource value
+Rename resource folders / files to make decompiling harder
+MT plugins
+Install MT Manager .mtp plugins (v2 / v3): translation engines, editor functions
+Your own shell scripts, shown in the file menu
+In development
+DEX deobfuscation / string decryption
+Choose APK or DEX
+⟦0⟧
+Filter by name or package name
+Show system apps
+Can't read the app list
+No matching apps
+Extracting…
+Extracted
+\n\nNote: this app also has ⟦0⟧ split APKs; only base.apk was extracted here.
+Extract APK… (choose where to save)
+Extract APK to YunKit/apks
+Copy package name
+APK functions… (components, manifest, clone…)
+Manage (force stop / disable / uninstall, needs Shizuku or Root)
+Open app
+System app info page
+This app has no launcher entry
+Choose the folder to extract to
+Package name copied
+About YunKit
+An open-source file manager and APK reverse-engineering toolbox. The UI and code are written by YunKit; the core abilities come from the open-source projects below.
+Serve the people
+Check for updates
+Get the latest version from GitHub (ZW-SYS/YunKit)
+GitHub repository
+Changelog
+Release notes for every version
+More apps by the author
+Project
+Maintainer
+Zhang Yun'an (ZW-SYS)
+Contact email
+Licence
+References & thanks
+GPL-3.0 · uamo11 (the APK function menu since 1.1.0 and the side bar / plugin store / Open with / LocalSend in 1.4.0 follow its design)
+LocalSend protocol
+Apache-2.0 / MIT · localsend.org (re-implemented from the public protocol in 1.4.0; not an official LocalSend product)
+MT Manager plugin API
+GPL-3.0 · Hai Zhang (the basis of OpenManager)
+Apache-2.0 · REAndroid (manifest / resource table editing, AntiSplit, decompile / rebuild engine)
+Open-source libraries
+BSD-3-Clause · Google (original author JesusFreke)
+Apache-2.0 · compose-miuix-ui (UI components)
+Kotlin coroutines
+Notice
+YunKit only provides general file and reverse-engineering tools and contains no cracking scripts for any specific app. Only use it on files you have the right to handle. Elevation (Shizuku / Root) is only used to view this device's folders after you authorise it yourself.
+YunSuo
+Multi-threaded Android downloader, 32 threads for free
+Open-source GitHub client for Android
+Shizuku manager (Shizuku-Next / Dhizuku / freezing combined)
+Legado Max
+A reader built on legado-with-MD3
+LSPosed module for the DeepSeek Android app
+Offline text-to-speech with history and dark mode
+SereneCloud OS
+A Debian-based Linux desktop
+Running Qwen3-TTS in ZeroTermux on Android (experimental)
+Appearance
+Dark mode
+Interface
+Two panes side by side
+On by default; when off, one pane fills the screen and the other peeks in from the side
+Show image and video previews right in the file list
+Monochrome file icons
+Grey icons only, like MT (APKs still show their app icon)
+Files
+Show hidden files
+Files and folders starting with .
+Smart sort
+Internal storage root by name; inside folders by modified time (newest first)
+Smart sort (on)
+Time
+Sort by (all folders)
+Home (⌂ in the bottom bar)
+Reset home?
+Set it with "Set as home" in the file list's top-right menu.
+Reset
+Media
+Video decoding
+View all audio/video decoders
+Auto (recommended)
+Custom mirror address…
+GitHub mirror
+⟦0⟧ · used by the plugin store, update checks and downloads
+Custom mirror address
+Like https://xxx.com/ ; YunKit appends the GitHub link to it
+Check for updates automatically
+Check GitHub for a new version once a day when YunKit opens
+Check for updates now
+Current v
+All open-source projects
+New connection
+Saved connections
+No connections yet. Tap + at the top right to add an SFTP, FTP or WebDAV server.
+Connect
+Delete connection?
+This device as a server
+Manage phone files from a computer browser on the same Wi-Fi
+Let computers / other devices access the phone over FTP
+Connecting to ⟦0⟧…
+Edit connection
+Protocol
+FTPS (explicit TLS)
+Server
+Name (optional)
+Host / IP
+Port
+User name (blank = anonymous)
+User name
+Password
+Path: /share/subfolder
+Start path
+The password is only kept in YunKit's private folder (never backed up or uploaded). SFTP trusts the server's host key on first connect.
+Download to ⟦0⟧
+Delete ⟦0⟧?
+The whole folder will be deleted.
+Downloading…
+Downloaded
+Choose a file to upload
+Uploading ⟦0⟧…
+Running
+Not started
+Open in a computer browser
+(not on Wi-Fi)
+Access code
+The computer and phone must be on the same Wi-Fi (or the phone's hotspot). Leaving this page doesn't stop it; come back and tap "Stop".
+Shared folder
+Choose shared folder
+Port (1024–65535)
+Allow uploads and new folders

@@ -1,0 +1,140 @@
+View contents
+Extracted
+⟦0⟧ files → ⟦1⟧
+⟦0⟧ (⟦1⟧ files)
+Wrong password, try again
+"⟦0⟧" needs a password
+Archive password
+⟦0⟧ has no built-in preview yet
+this document format
+Old .ppt files show each slide's text only, no images or layout
+this presentation format
+old .xls / .et / .ods spreadsheets
+⟦0⟧ e-book
+Binary XML (read-only decode)
+Discard ⟦0⟧ changes?
+Not saved yet.
+⟦0⟧ · ⟦1⟧ bytes changed
+Go to
+Empty file
+Offset 0x%X (%d)
+int64 ⟦0⟧ · float ⟦1⟧ · binary ⟦2⟧ (little-endian)
+Edit 0x%08X (%d bytes, overwrite mode)
+Hex, space-separated
+Wrong format: at most ⟦0⟧ two-digit hex numbers
+Go to offset
+Hex (starting with 0x) or decimal
+Invalid offset
+Out of file range
+Hex such as 7F 45 4C 46, or just type text
+Searching…
+Not found
+Save ⟦0⟧ changes
+Overwrites ⟦0⟧ directly (a .bak backup is kept in the same folder).
+ · read-only
+Run SQL
+Can't open the database
+No tables
+Tables
+ · ⟦0⟧ rows
+SELECT shows results; other statements run directly
+Running…
+The database is opened read-only (no write permission)
+Done
+Query result
+⟦0⟧ rows
+(showing at most 500)
+No results
+Page ⟦0⟧ · 200 rows per page
+ · no rowid, read-only
+Previous
+Next
+No data
+BLOBs can't be edited here
+Type NULL (upper case) for an empty value
+Updating…
+Delete this row?
+ · ⟦0⟧ conflicts
+Rule
+Find
+Replace with
+Regex ($1 refers to a group)
+Prefix
+Suffix (before the extension)
+Numbering
+Template: {name} original name, {n} number
+Start
+Digits
+Keep extension
+Lower case
+Upper case
+Preview
+There are conflicts; can't run
+Rename ⟦0⟧ items
+Nothing changes
+Renamed ⟦0⟧ items
+Partly failed
+Compare files
+Differences only (with context)
+Comparing…
+Identical
+The two files are identical
+No differences to show
+Size: ⟦0⟧ (⟦1⟧) vs ⟦2⟧ (⟦3⟧)\nSHA-256:
+Identical — the two files are exactly the same
+Different; the first differing byte is at offset 0x%X
+A: ⟦0⟧ lines  B: ⟦1⟧ lines  removed ⟦2⟧  added ⟦3⟧
+  — same content
+Owner
+Group
+Others
+Read
+Write
+Octal: %03o
+Internal storage (/sdcard) is managed by the system and usually doesn't allow permission changes; this works in app-private folders or with Root.
+Apply
+Set to %03o
+Change failed
+⟦0⟧\n\nThe file system here doesn't support changing permissions.
+Link name
+Created
+Create failed
+⟦0⟧\n\nInternal storage (/sdcard) doesn't support symlinks; use them in app-private folders or with Root.
+Size of each part (MB)
+Enter a positive whole number
+The file isn't larger than one part; no need to split
+Splitting…
+Split done
+⟦0⟧ parts: ⟦1⟧.001 … .%03d\nUse "Join parts" on .001 to restore it.
+⟦0⟧ parts → ⟦1⟧
+Scanning…
+Duplicate files
+Delete selected
+Exactly the same content
+Similar photos and videos
+Similar mode doesn't tick anything automatically; look at the thumbnails and decide which to delete. Tap a thumbnail to compare full screen.
+No duplicate files
+No similar photos or videos
+Group ⟦0⟧ · ⟦1⟧ files
+ · ⟦0⟧ each
+Scanned ⟦0⟧ files…
+Comparing contents ⟦0⟧ / ⟦1⟧…
+Scanned ⟦0⟧ files, ⟦1⟧ duplicate groups, ⟦2⟧ can be freed
+Found ⟦0⟧ photos / videos…
+Analysing ⟦0⟧ / ⟦1⟧…
+Analysed ⟦0⟧ photos / videos, found ⟦1⟧ similar groups
+Nothing selected
+Can't delete them all
+Every copy in one group is selected; keep at least one.
+Delete ⟦0⟧ duplicate files?
+⟦0⟧ can be freed. This can't be undone.
+Deleted ⟦0⟧
+View source
+Edit
+⟦0⟧ files
+some text
+Save to YunKit: choose a folder (⟦0⟧)
+shared_text
+Saved ⟦0⟧ to ⟦1⟧
+To send: ⟦0⟧ items · tap a device
+Send and receive files and text on the same LAN

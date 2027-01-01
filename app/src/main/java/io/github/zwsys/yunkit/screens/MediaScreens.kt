@@ -40,13 +40,14 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
+import io.github.zwsys.yunkit.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -95,7 +96,12 @@ import java.io.File
 internal fun siblings(f: File, kind: Kind): List<File> {
     val dir = f.parentFile ?: return listOf(f)
     val list = dir.listFiles()?.filter { it.isFile && FileTypes.kind(it.name) == kind && (Prefs.showHidden || !it.name.startsWith(".")) }
-        ?.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) ?: return listOf(f)
+        ?.sortedWith(when (Prefs.sortFor(dir.path)) {   // same order as the file list the user tapped in
+            1 -> compareByDescending<File> { it.lastModified() }
+            2 -> compareByDescending<File> { it.length() }
+            3 -> compareBy<File> { FileTypes.ext(it.name) }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+            else -> compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        }) ?: return listOf(f)
     return if (list.any { it.path == f.path }) list else listOf(f)
 }
 
@@ -274,18 +280,62 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
     private var full by mutableStateOf(false)
     private var speed by mutableFloatStateOf(1f)
 
+    private var index by mutableIntStateOf(files.indexOfFirst { it.path == f.path }.coerceAtLeast(0))
+    private var skipIn by mutableIntStateOf(0)
+
+    /** 播完之后：0 自动播放下一个，1 列表循环，2 单个循环，3 播完停止，4 随机. */
+    private val afterModes = listOf("自动播放下一个", "列表循环", "单个循环", "播完这个就停", "随机播放")
+    private var after by mutableIntStateOf(Prefs.getInt("video.after", 0))
+
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun applyAfter(p: ExoPlayer) {
+        p.repeatMode = when (after) { 1, 4 -> Player.REPEAT_MODE_ALL; 2 -> Player.REPEAT_MODE_ONE; else -> Player.REPEAT_MODE_OFF }
+        p.shuffleModeEnabled = after == 4
+        p.setPauseAtEndOfMediaItems(after == 3)
+    }
+
+    private fun items() = files.map { MediaItem.Builder().setUri(android.net.Uri.fromFile(it)).setMediaId(it.path).build() }
+
     private fun ensurePlayer(): ExoPlayer = player ?: buildPlayer().also { p ->
         player = p
-        val start = files.indexOfFirst { it.path == f.path }.coerceAtLeast(0)
-        p.setMediaItems(files.map { MediaItem.Builder().setUri(android.net.Uri.fromFile(it)).setMediaId(it.path).build() }, start,
-            Prefs.getInt("vpos:" + f.path, 0).toLong())
+        p.setMediaItems(items(), index, Prefs.getInt("vpos:" + files[index].path, 0).toLong())
         p.addListener(listener)
+        applyAfter(p)
         p.prepare(); p.playWhenReady = true
     }
 
+    private fun savePosOf(id: String?, pos: Long, dur: Long) {
+        id ?: return
+        Prefs.putInt("vpos:$id", if (dur > 0 && pos > dur - 5000) 0 else pos.coerceIn(0, Int.MAX_VALUE.toLong()).toInt())
+    }
+
     private val listener = object : Player.Listener {
-        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { title = mediaItem?.mediaId?.let { File(it).name } ?: name; err = null }
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            title = mediaItem?.mediaId?.let { File(it).name } ?: name; err = null; skipIn = 0
+            val p = player ?: return
+            index = p.currentMediaItemIndex
+            // Jumping to another video (next / previous / playlist) resumes where that one was left off.
+            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK || reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO) {
+                val saved = mediaItem?.mediaId?.let { Prefs.getInt("vpos:$it", 0) } ?: 0
+                if (saved > 3000) p.seekTo(saved.toLong())
+            }
+        }
+        override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
+            if (oldPosition.mediaItemIndex != newPosition.mediaItemIndex) {
+                val id = oldPosition.mediaItem?.mediaId
+                if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) savePosOf(id, 0, 0) else savePosOf(id, oldPosition.positionMs, player?.let { if (it.duration > 0) it.duration else 0 } ?: 0)
+            }
+        }
         override fun onPlayerError(error: PlaybackException) {
+            // In auto-play mode a video the phone can't decode shouldn't stop the whole folder: skip it after a few seconds.
+            val p = player
+            if (p != null && after != 2 && after != 3 && (p.hasNextMediaItem())) {
+                skipIn = 4
+                Ui.scope.launch {
+                    while (skipIn > 0) { kotlinx.coroutines.delay(1000); if (skipIn > 0) skipIn-- ; if (skipIn == 0) break }
+                    if (err != null && player === p) { p.seekToNextMediaItem(); p.prepare(); p.play() }
+                }
+            }
             err = "无法播放：" + when (error.errorCode) {
                 PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
                 PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES, PlaybackException.ERROR_CODE_DECODING_FAILED -> "本机解码器解不了这个视频"
@@ -326,8 +376,8 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
             val idx = p.currentMediaItemIndex; val pos = p.currentPosition
             savePos(); p.release(); player = null; err = null
             val np = buildPlayer(); player = np
-            np.setMediaItems(files.map { MediaItem.Builder().setUri(android.net.Uri.fromFile(it)).setMediaId(it.path).build() }, idx, pos)
-            np.addListener(listener); np.prepare(); np.playWhenReady = true
+            np.setMediaItems(items(), idx, pos)
+            np.addListener(listener); applyAfter(np); np.prepare(); np.playWhenReady = true
             view?.player = np
             Ui.toast("已切换为：${modes[i]}")
         }
@@ -366,7 +416,12 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
         Column(Modifier.fillMaxSize().background(Color.Black)) {
             if (!full) Row(Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Ic.Back, "返回", { Nav.pop() }, tint = Color.White)
-                Text(title, color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, raw = true)
+                    if (files.size > 1) Text("${index + 1} / ${files.size} · ${afterModes[after]}", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1,
+                        modifier = Modifier.clickable { playlist() })
+                }
+                if (files.size > 1) IconBtn(Ic.List, "播放列表", { playlist() }, tint = Color.White)
                 Text("${speed}x", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { pickSpeed() }.padding(10.dp))
                 Text("解码", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { decoderMenu() }.padding(10.dp))
                 IconBtn(Ic.Info, "解码器检测", { player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) } }, tint = Color.White)
@@ -385,8 +440,10 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
                 err?.let { e ->
                     Column(Modifier.background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(12.dp)).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(e, color = Color.White, fontSize = 14.sp)
+                        if (skipIn > 0) Text("$skipIn 秒后播放下一个", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp).clickable { skipIn = 0 })
                         Spacer(Modifier.height(10.dp))
                         Row {
+                            if (index < files.size - 1) Text("下一个", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { go(index + 1) }.padding(6.dp))
                             Text("解码器检测", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) } }.padding(6.dp))
                             Text("换解码方式", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { decoderMenu() }.padding(6.dp))
                             Text("其他应用", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { player?.currentMediaItem?.mediaId?.let { MainActivity.openExternal(File(it)) } }.padding(6.dp))
@@ -394,6 +451,25 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
                     }
                 }
             }
+        }
+    }
+
+    private fun go(i: Int) {
+        val p = player ?: return
+        if (i !in files.indices) return
+        savePos(); err = null; skipIn = 0
+        p.seekTo(i, Prefs.getInt("vpos:" + files[i].path, 0).toLong()); p.prepare(); p.play()
+    }
+
+    /** 播放列表：同一文件夹里的视频（按文件列表的排序），点一个直接播；顶上是「播完之后」怎么办。 */
+    private fun playlist() {
+        val opts = listOf("播完之后：${afterModes[after]}") + files.mapIndexed { i, x ->
+            (if (i == index) "▶ " else "${i + 1}. ") + x.name + Prefs.getInt("vpos:" + x.path, 0).let { if (it > 3000) "（看到 ${fmtTime(it.toLong())}）" else "" }
+        }
+        Ui.choose("播放列表 · ${index + 1} / ${files.size}", opts) { i ->
+            if (i == 0) Ui.choose("播完之后", afterModes.mapIndexed { k, m -> (if (k == after) "✓ " else "") + m }) { k ->
+                after = k; Prefs.putInt("video.after", k); player?.let { applyAfter(it) }; Ui.toast(afterModes[k])
+            } else go(i - 1)
         }
     }
 

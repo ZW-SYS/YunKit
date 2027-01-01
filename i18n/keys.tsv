@@ -1,0 +1,1660 @@
+需要安装权限	MainActivity.kt
+请允许云匣安装应用，然后再试一次。	MainActivity.kt
+去设置	MainActivity.kt
+只能分享文件（文件夹请先压缩）	MainActivity.kt
+分享	MainActivity.kt
+没有可打开链接的应用	MainActivity.kt
+无法拨号	MainActivity.kt
+打开方式	MainActivity.kt
+输出文件不能与输入相同	Apk.kt
+APK 中没有 AndroidManifest.xml	ApkEdit.kt
+包名格式不对：⟦0⟧（至少两段，如 com.example.app）	ApkEdit.kt
+XML 无法编码：	ApkEdit.kt
+清单里缺少 package 属性	ApkEdit.kt
+此 APK 没有 resources.arsc	ApkEdit.kt
+没有要保存的修改	ApkEdit.kt
+合并失败：没有生成输出文件	ApkEdit.kt
+回编译失败：没有生成输出文件	ApkEdit.kt
+开始混淆资源…	ApkEdit.kt
+完成	ApkEdit.kt
+(默认)	ApkEdit.kt
+（复合值，如样式 / 数组）	ApkEdit.kt
+没有 resources.arsc	ApkEdit.kt
+找不到这个资源	ApkEdit.kt
+没找到这个配置，或它是不能直接改的复合值	ApkEdit.kt
+不是二进制 XML	Axml.kt
+YunKit 默认密钥	Keys.kt
+密钥库中没有私钥	Keys.kt
+别名「⟦0⟧」不是私钥条目	Keys.kt
+别名「⟦0⟧」没有证书	Keys.kt
+找不到别名：⟦0⟧	Keys.kt
+暂不支持 JCEKS 格式，请先用 keytool 转换为 PKCS12	Keys.kt
+密钥库密码错误	Keys.kt
+无法识别的密钥库格式（支持 JKS / PKCS12 / BKS）	Keys.kt
+主体：⟦0⟧	Keys.kt
+颁发者：⟦0⟧	Keys.kt
+序列号：⟦0⟧	Keys.kt
+有效期：⟦0⟧ 至 ⟦1⟧	Keys.kt
+签名算法：⟦0⟧	Keys.kt
+公钥：⟦0⟧⟦1⟧	Keys.kt
+公钥 SHA-256：⟦0⟧	Keys.kt
+ ⟦0⟧ 位	Keys.kt
+不是 JKS 文件	Keys.kt
+不支持的 JKS 版本 ⟦0⟧	Keys.kt
+JKS 条目类型无法识别	Keys.kt
+JKS 私钥数据损坏	Keys.kt
+密钥密码错误	Keys.kt
+DER 结构错误	Keys.kt
+// 类不存在：⟦0⟧	Decompiler.kt
+// jadx 未能加载此类	Decompiler.kt
+Smali 编译失败	DexEngine.kt
+不支持的 dex 版本：⟦0⟧	DexEngine.kt
+词法错误 ⟦0⟧ 处（检查字符串引号 / 非法字符）	DexEngine.kt
+类不存在：⟦0⟧	DexEngine.kt
+编译 ⟦0⟧	DexEngine.kt
+写回 ⟦0⟧	DexEngine.kt
+此文件中没有 classes.dex	DexEngine.kt
+无法确定父类	ToastInject.kt
+dex 里找不到启动 Activity：⟦0⟧\n（可能是加固 / 动态加载的应用）	ToastInject.kt
+反汇编 ⟦0⟧	ToastInject.kt
+此 APK 没有云匣注入的 Toast	ToastInject.kt
+第[0-9０-９零〇一二两三四五六七八九十百千万壹贰叁肆伍陆柒捌玖拾佰仟]{1,9}[章节回卷集部篇幕话][^\\n]{0,40}	Books.kt
+|(?:序章|序言|序|楔子|引子|前言|番外|尾声|后记|终章|完本感言|内容简介|简介|作品相关)(?:[ \\t\\u3000：:·、—\\-]+[^\\n]{0,30})?	Books.kt
+开篇	Books.kt
+第 ⟦0⟧ 节	Books.kt
+不是有效的 EPUB（缺少 container.xml）	Books.kt
+EPUB 缺少 OPF	Books.kt
+EPUB 中没有可显示的正文	Books.kt
+不是有效的 Word 文档（缺少 word/document.xml）	Docx.kt
+Word 文档	Docx.kt
+标题 1	Docx.kt
+(heading|标题)\\s*(\\d)	Docx.kt
+标题	Docx.kt
+文档中没有 WordDocument 流（不是 Word 97-2003 格式）	Legacy.kt
+不支持的 Word 版本（只支持 Word 97 及以后）	Legacy.kt
+文档已加密，无法打开	Legacy.kt
+缺少表格流	Legacy.kt
+Word 97-2003 文档	Legacy.kt
+旧版 .doc 只显示文字和表格内容，不显示图片和排版	Legacy.kt
+无法定位正文	Legacy.kt
+不是 PowerPoint 97-2003 演示文稿	Legacy.kt
+不是 RTF 文档	Legacy.kt
+RTF 文档	Legacy.kt
+RTF 只显示文字内容	Legacy.kt
+不是 OpenDocument 文档	Legacy.kt
+OpenDocument 文档	Legacy.kt
+不是 OLE2 复合文档（可能是新格式或已损坏）	Ole.kt
+不是有效的 PowerPoint 演示文稿	Pptx.kt
+不是有效的 Excel 工作簿	Sheets.kt
+表格	Sheets.kt
+拦截了越界路径（zip-slip）：⟦0⟧	Archives.kt
+不支持的压缩格式	Archives.kt
+名称无效	Files.kt
+不能把文件夹复制到它自身里面	Files.kt
+无法创建 ⟦0⟧	Files.kt
+不能把文件夹移动到它自身里面	Files.kt
+无法删除 ⟦0⟧	Files.kt
+重命名失败	Files.kt
+已存在同名文件：⟦0⟧	Files.kt
+无法读取此文件夹（可能需要授予「所有文件访问权限」）	Vfs.kt
+拒绝解压到目标目录之外：⟦0⟧	Vfs.kt
+已存在同名条目	Vfs.kt
+写回压缩包失败	Vfs.kt
+本地文件头损坏：⟦0⟧	Zip.kt
+不支持的压缩方式 ⟦0⟧：⟦1⟧	Zip.kt
+压缩包中没有 ⟦0⟧	Zip.kt
+不是有效的 ZIP 文件（找不到目录结尾）	Zip.kt
+暂不支持 ZIP64 压缩包	Zip.kt
+条目过多（ZIP64 暂不支持）	Zip.kt
+文件过大（ZIP64 暂不支持）	Zip.kt
+无法覆盖 ⟦0⟧	Zip.kt
+压缩包被截断	Zip.kt
+杜比视界	CodecCheck.kt
+杜比 AC-3	CodecCheck.kt
+杜比 E-AC-3	CodecCheck.kt
+杜比全景声（E-AC-3 JOC）	CodecCheck.kt
+杜比 TrueHD	CodecCheck.kt
+ · 最大 ⟦0⟧×⟦1⟧	CodecCheck.kt
+读不出这个文件的音视频轨道（封装格式不支持或文件损坏）	CodecCheck.kt
+视频编码	CodecCheck.kt
+本机没有任何 ⟦0⟧ 解码器	CodecCheck.kt
+硬件 ⟦0⟧ 个、软件 ⟦1⟧ 个	CodecCheck.kt
+本机没有 ⟦0⟧ 解码器	CodecCheck.kt
+硬件解码器	CodecCheck.kt
+（只有软件解码器）	CodecCheck.kt
+档次 / 位深	CodecCheck.kt
+⟦0⟧ 支持	CodecCheck.kt
+⟦0⟧ 不支持这个档次	CodecCheck.kt
+⟦0⟧ 不支持 ⟦1⟧	CodecCheck.kt
+级别（Level）	CodecCheck.kt
+最高支持 ⟦0⟧	CodecCheck.kt
+最高只到 ⟦0⟧，可能解不动	CodecCheck.kt
+级别超出（需要 ⟦0⟧，最高 ⟦1⟧）	CodecCheck.kt
+屏幕：⟦0⟧；不支持 HDR 的屏幕会按 SDR 显示，颜色可能偏灰	CodecCheck.kt
+分辨率	CodecCheck.kt
+（旋转 ⟦0⟧°）	CodecCheck.kt
+支持（最大 ⟦0⟧×⟦1⟧）	CodecCheck.kt
+横过来支持；竖拍视频一般也能解	CodecCheck.kt
+超出，最大 ⟦0⟧×⟦1⟧	CodecCheck.kt
+分辨率 ⟦0⟧×⟦1⟧ 超出（最大 ⟦2⟧×⟦3⟧）	CodecCheck.kt
+帧率	CodecCheck.kt
+未标注（按 30）	CodecCheck.kt
+这个分辨率下能跑到	CodecCheck.kt
+这个分辨率下跑不到这么高的帧率（会卡顿或失败）	CodecCheck.kt
+（厂商性能表）	CodecCheck.kt
+⟦0⟧×⟦1⟧ 下解不到 %.0f fps	CodecCheck.kt
+码率	CodecCheck.kt
+（按文件估算）	CodecCheck.kt
+解码器上限 %.0f Mbps	CodecCheck.kt
+解码器未声明上限	CodecCheck.kt
+码率 %.0f Mbps 超过上限 %.0f Mbps	CodecCheck.kt
+系统软件解码器	CodecCheck.kt
+最大 ⟦0⟧	CodecCheck.kt
+能解这个视频，但靠 CPU：在播放器「解码」里选「软件优先」试试，4K 可能掉帧、发热	CodecCheck.kt
+也不支持（需要更强的 FFmpeg 软解）	CodecCheck.kt
+系统综合判断	CodecCheck.kt
+⟦0⟧ 声明能完整解这个格式	CodecCheck.kt
+⟦0⟧ 声明不能完整解（可用「强制硬解」试试）	CodecCheck.kt
+音频编码	CodecCheck.kt
+ · ⟦0⟧ 声道	CodecCheck.kt
+本机没有这种音频解码器 —— 会有画面没声音	CodecCheck.kt
+音频 ⟦0⟧ 不支持（有画面没声音）	CodecCheck.kt
+视频	CodecCheck.kt
+没有视频轨道	CodecCheck.kt
+这是纯音频文件	CodecCheck.kt
+各项都在本机解码器的能力范围内。如果还是放不了，多半是解码器驱动的问题，可以试试「强制硬解」或换一个解码器。	CodecCheck.kt
+硬件解码器不支持的地方：\n• 	CodecCheck.kt
+\n\n→ 系统自带的软件解码器能解，播放器「解码」里选「软件优先」试试。	CodecCheck.kt
+不支持 HDR	CodecCheck.kt
+支持 	CodecCheck.kt
+类型⟦0⟧	CodecCheck.kt
+未知	CodecCheck.kt
+档次 ⟦0⟧	CodecCheck.kt
+v2 插件里没有 src/*.java 源码	MtCompiler.kt
+编译 ⟦0⟧ 个 Java 文件	MtCompiler.kt
+编译失败：\n	MtCompiler.kt
+转换为 dex	MtCompiler.kt
+dex 转换失败：\n	MtCompiler.kt
+没有可以打开链接的应用	MtContext.kt
+ 日志	MtContext.kt
+确定	MtPlugins.kt
+取消	MtPlugins.kt
+关闭	MtPlugins.kt
+提示	MtPlugins.kt
+警告	MtPlugins.kt
+错误	MtPlugins.kt
+正在加载…	MtPlugins.kt
+正在准备…	MtPlugins.kt
+正在重新加载…	MtPlugins.kt
+正在处理…	MtPlugins.kt
+正在取消…	MtPlugins.kt
+再按一次取消操作	MtPlugins.kt
+运行内存不足	MtPlugins.kt
+总进度	MtPlugins.kt
+翻译引擎	MtPlugins.kt
+快捷功能	MtPlugins.kt
+工具菜单	MtPlugins.kt
+浮动菜单	MtPlugins.kt
+不是 MT 插件：缺少 manifest.json	MtPlugins.kt
+manifest.json 里没有 pluginID	MtPlugins.kt
+解压	MtPlugins.kt
+插件要求 MT 插件系统 v⟦0⟧，云匣目前支持 v2 和 v3。	MtPlugins.kt
+v3 插件里没有 classes.dex	MtPlugins.kt
+已安装更高版本（⟦0⟧），不能降级安装。	MtPlugins.kt
+插件 ⟦0⟧ 没有可运行的代码	MtPlugins.kt
+不支持的接口类型：⟦0⟧	MtPlugins.kt
+加载 ⟦0⟧ 失败	MtPlugins.kt
+加载失败	MtPlugins.kt
+自动检测	MtPlugins.kt
+中文	MtPlugins.kt
+简体中文	MtPlugins.kt
+繁体中文	MtPlugins.kt
+繁体中文（香港）	MtPlugins.kt
+英语	MtPlugins.kt
+日语	MtPlugins.kt
+韩语	MtPlugins.kt
+俄语	MtPlugins.kt
+法语	MtPlugins.kt
+德语	MtPlugins.kt
+西班牙语	MtPlugins.kt
+葡萄牙语	MtPlugins.kt
+葡萄牙语（巴西）	MtPlugins.kt
+意大利语	MtPlugins.kt
+阿拉伯语	MtPlugins.kt
+越南语	MtPlugins.kt
+泰语	MtPlugins.kt
+印尼语	MtPlugins.kt
+马来语	MtPlugins.kt
+土耳其语	MtPlugins.kt
+乌克兰语	MtPlugins.kt
+波兰语	MtPlugins.kt
+荷兰语	MtPlugins.kt
+瑞典语	MtPlugins.kt
+芬兰语	MtPlugins.kt
+丹麦语	MtPlugins.kt
+挪威语	MtPlugins.kt
+捷克语	MtPlugins.kt
+希腊语	MtPlugins.kt
+希伯来语	MtPlugins.kt
+印地语	MtPlugins.kt
+孟加拉语	MtPlugins.kt
+波斯语	MtPlugins.kt
+匈牙利语	MtPlugins.kt
+罗马尼亚语	MtPlugins.kt
+保加利亚语	MtPlugins.kt
+斯洛伐克语	MtPlugins.kt
+老挝语	MtPlugins.kt
+高棉语	MtPlugins.kt
+缅甸语	MtPlugins.kt
+蒙古语	MtPlugins.kt
+藏语	MtPlugins.kt
+维吾尔语	MtPlugins.kt
+粤语	MtPlugins.kt
+文言文	MtPlugins.kt
+全部	MtScreens.kt
+正在读取插件…	MtScreens.kt
+（没有说明）	MtScreens.kt
+版本：⟦0⟧（⟦1⟧）	MtScreens.kt
+，已安装 ⟦0⟧	MtScreens.kt
+插件系统：v⟦0⟧	MtScreens.kt
+（需要在手机上编译 Java 源码，第一次可能要十几秒）	MtScreens.kt
+插件的代码会在云匣里运行，能联网、读写云匣能访问的文件。只安装你信任的插件。	MtScreens.kt
+更新插件：	MtScreens.kt
+安装插件：	MtScreens.kt
+更新	MtScreens.kt
+安装	MtScreens.kt
+正在安装 ⟦0⟧…	MtScreens.kt
+已安装	MtScreens.kt
+查看插件	MtScreens.kt
+加载失败：⟦0⟧	MtScreens.kt
+没有可用的功能（可能是不支持的接口，详情看插件日志）。	MtScreens.kt
+\n\n翻译引擎：APK「翻译模式」里使用。\n快捷功能：文本编辑器底部的 ⚡ 按钮。\n工具菜单：文本编辑器顶栏的拼图按钮，或文件长按 → 更多 → 插件…\n浮动菜单：在编辑器里选中文字后出现。	MtScreens.kt
+插件与商店	MtScreens.kt
+兼容 MT 管理器插件 v2 / v3	MtScreens.kt
+刷新商店	MtScreens.kt
+导入 .mtp	MtScreens.kt
+选择 MT 插件（.mtp）	MtScreens.kt
+已安装 · ↑⟦0⟧	MtScreens.kt
+已安装（⟦0⟧）	MtScreens.kt
+商店	MtScreens.kt
+仓库	MtScreens.kt
+还没有安装插件	MtScreens.kt
+去「商店」一键下载，或点右上角 + 导入 .mtp 文件。\n支持翻译引擎、文本编辑器快捷功能 / 工具菜单 / 浮动菜单、插件设置。	MtScreens.kt
+打开商店	MtScreens.kt
+设置	MtScreens.kt
+已停用	MtScreens.kt
+更新到 ⟦0⟧	MtScreens.kt
+搜索插件…	MtScreens.kt
+正在读取插件仓库…	MtScreens.kt
+商店暂时是空的	MtScreens.kt
+检查网络后点右上角刷新	MtScreens.kt
+插件 v⟦0⟧ · 	MtScreens.kt
+来自 ⟦0⟧	MtScreens.kt
+重新安装	MtScreens.kt
+已安装 ✓	MtScreens.kt
+商店里的插件都由各自作者在 GitHub 公开发布，云匣只帮你从作者的发布页下载，不转存、不修改。插件会在云匣里运行，请只装你信任的。	MtScreens.kt
+添加 GitHub 仓库	MtScreens.kt
+作者/仓库名，或仓库链接（里面的 Release 或文件里有 .mtp）	MtScreens.kt
+格式不对，例如 guobao2333/MT-Plugin	MtScreens.kt
+已添加 ⟦0⟧，正在刷新商店	MtScreens.kt
+云匣插件仓库	MtScreens.kt
+收录作者公开发布的 MT 插件（⟦0⟧ 个）	MtScreens.kt
+⟦0⟧ 个插件	MtScreens.kt
+想把自己的插件放进云匣仓库？在 github.com/ZW-SYS/YunKit 提 Issue 或改 plugins/sources.json。	MtScreens.kt
+移除	MtScreens.kt
+移除仓库 ⟦0⟧？	MtScreens.kt
+已安装的插件不受影响。	MtScreens.kt
+功能与用法	MtScreens.kt
+停用	MtScreens.kt
+启用	MtScreens.kt
+查看日志	MtScreens.kt
+卸载	MtScreens.kt
+卸载 ⟦0⟧？	MtScreens.kt
+插件的设置也会一起删除。	MtScreens.kt
+翻译|Translat|DeepL	MtScreens.kt
+翻译	MtScreens.kt
+AI|DeepSeek|GPT|Claude|Gemini|智能	MtScreens.kt
+编辑|Editor|转换|编码|字符|格式	MtScreens.kt
+编辑器	MtScreens.kt
+工具	MtScreens.kt
+云匣插件仓库读取失败：⟦0⟧	MtScreens.kt
+⟦0⟧ 读取失败：⟦1⟧	MtScreens.kt
+正在下载 ⟦0⟧…	MtScreens.kt
+正在下载 ⟦0⟧（⟦1⟧）…	MtScreens.kt
+这个插件没有设置界面	MtScreens.kt
+设置界面 ⟦0⟧ 失败	MtScreens.kt
+设置界面打不开	MtScreens.kt
+没有需要翻译的字符串	MtScreens.kt
+插件翻译需要带「翻译引擎」的 MT 插件，比如 DeepLX 翻译。可以在商店里直接下载。	MtScreens.kt
+去商店	MtScreens.kt
+已装的插件里没有翻译引擎	MtScreens.kt
+你装了 ⟦0⟧ 个插件（	MtScreens.kt
+），但它们都不提供翻译引擎（可能是编辑器插件或已停用）。要用插件翻译，请再装一个翻译插件，比如商店里的 DeepLX 翻译。	MtScreens.kt
+选择翻译引擎（⟦0⟧ 条）	MtScreens.kt
+源语言	MtScreens.kt
+目标语言	MtScreens.kt
+正在用 ⟦0⟧ 翻译…	MtScreens.kt
+翻译中断	MtScreens.kt
+已翻译 ⟦0⟧ / ⟦1⟧ 条，其余没有改动。\n\n	MtScreens.kt
+已翻译 ⟦0⟧ 条，检查无误后点保存写入 APK	MtScreens.kt
+没有编辑器插件	MtScreens.kt
+安装带「文本编辑器快捷功能 / 工具菜单 / 浮动菜单」的 MT v3 插件后会出现在这里。可以在「插件与商店 → 商店」里直接下载。	MtScreens.kt
+当前没有可用的插件功能（有的需要先选中文本）	MtScreens.kt
+插件	MtScreens.kt
+执行	MtScreens.kt
+界面不在前台	MtUi.kt
+出错了	MtUi.kt
+没有设置 id	MtUi.kt
+界面属性 ⟦0⟧ 失败	MtUi.kt
+不是云匣创建的视图	MtUi.kt
+没有 id	MtUi.kt
+找不到 id：⟦0⟧	MtUi.kt
+无法连接	Http.kt
+直连 GitHub	Http.kt
+经 	Http.kt
+连不上 GitHub，几个加速线路也都没通。\n可以换个网络（比如流量 / 开代理）再试，或者到 设置 → GitHub 加速 里换线路、填自己的加速地址。\n\n原始错误：⟦0⟧	Http.kt
+下载失败：HTTP ⟦0⟧	Http.kt
+下载的文件是空的	Http.kt
+云匣 · 	LocalSend.kt
+云匣	LocalSend.kt
+无法监听局域网广播：⟦0⟧	LocalSend.kt
+没有连接局域网（Wi-Fi / 热点）	LocalSend.kt
+正在扫描 ⟦0⟧.*…	LocalSend.kt
+扫描完成，找到 ⟦0⟧ 台设备	LocalSend.kt
+文字_⟦0⟧.txt	LocalSend.kt
+对方设置了 PIN	LocalSend.kt
+对方拒绝了	LocalSend.kt
+对方正在接收别的文件	LocalSend.kt
+请求太频繁，稍后再试	LocalSend.kt
+对方返回 HTTP ⟦0⟧	LocalSend.kt
+上传 ⟦0⟧ 失败：HTTP ⟦1⟧	LocalSend.kt
+正在接收：其他设备现在能看到「⟦0⟧」	LocalSend.kt
+无法开启接收	LocalSend.kt
+端口 ⟦0⟧ 被占用或没有网络：⟦1⟧	LocalSend.kt
+接收已关闭	LocalSend.kt
+拒绝	LocalSend.kt
+「⟦0⟧」发来一段文字	LocalSend.kt
+复制	LocalSend.kt
+已复制	LocalSend.kt
+文字	LocalSend.kt
+接收「⟦0⟧」的 ⟦1⟧ 个文件？	LocalSend.kt
+共 ⟦0⟧，保存到 Download/LocalSend\n\n⟦1⟧	LocalSend.kt
+接收	LocalSend.kt
+正在接收「⟦0⟧」的 ⟦1⟧ 个文件…	LocalSend.kt
+连接中断	LocalSend.kt
+已收到「⟦0⟧」的文件 → Download/LocalSend	LocalSend.kt
+LocalSend：接收完成	LocalSend.kt
+对方取消了发送	LocalSend.kt
+SMB（Windows 共享）	Remote.kt
+未知协议 ⟦0⟧	Remote.kt
+FTP 服务器拒绝连接：⟦0⟧	Remote.kt
+登录失败：⟦0⟧	Remote.kt
+⟦0⟧ 失败：⟦1⟧	Remote.kt
+下载失败：⟦0⟧	Remote.kt
+上传	Remote.kt
+删除文件夹	Remote.kt
+删除	Remote.kt
+新建文件夹	Remote.kt
+重命名	Remote.kt
+WebDAV 请求失败：⟦0⟧	Remote.kt
+请把共享名写进路径，如 /共享名 或 /共享名/子目录	Remote.kt
+SMB 读取失败	Remote.kt
+云匣 · 访问码	Servers.kt
+禁止访问	Servers.kt
+没有这个文件	Servers.kt
+上传 ⟦0⟧	Servers.kt
+>⬆ 上一级</a></td><td></td></tr>	Servers.kt
+>下载</a></td></tr>	Servers.kt
+新文件夹名称	Servers.kt
+正在检查更新…	Updater.kt
+已是最新版本	Updater.kt
+当前 v⟦0⟧，GitHub 上最新 v⟦1⟧。	Updater.kt
+当前 v⟦0⟧ → 新版 v⟦1⟧⟦2⟧\n\n⟦3⟧\n\n	Updater.kt
+提示：GitHub 上的安装包用云匣的固定签名。如果你装的是自己签名的版本，系统会提示签名不一致，需要先卸载再装（数据会清空）。	Updater.kt
+下载并安装	Updater.kt
+打开发布页	Updater.kt
+跳过这个版本	Updater.kt
+不再提醒 v⟦0⟧	Updater.kt
+发现新版本 v⟦0⟧	Updater.kt
+正在下载 v⟦0⟧…	Updater.kt
+正在下载（⟦0⟧）…	Updater.kt
+未授权	Elevated.kt
+未授权 Shizuku / Root	Elevated.kt
+提权命令超时	Elevated.kt
+提权命令未正常结束：	Elevated.kt
+Shizuku 当前以 adb 身份运行（uid ⟦0⟧），安卓系统本身不允许这个身份读取 ⟦1⟧。\n	Elevated.kt
+要看这里需要 Root，或让 Shizuku 以 root 方式启动。\n	Elevated.kt
+adb 身份能打开的：Android/data、Android/obb、/data/local/tmp、/system、/vendor 等。	Elevated.kt
+提权列目录失败：	Elevated.kt
+退出码 ⟦0⟧	Elevated.kt
+读取失败：	Elevated.kt
+复制失败：⟦0⟧\n	Elevated.kt
+⟦0⟧ 失败：	Elevated.kt
+\n（这个分区是只读挂载的，如 /system，需要 Root 并重新挂载为可写）	Elevated.kt
+删除 ⟦0⟧	Elevated.kt
+新建文件	Elevated.kt
+复制 ⟦0⟧	Elevated.kt
+当前：⟦0⟧	Elevated.kt
+未安装	Elevated.kt
+已安装，未运行（请先在 Shizuku 应用中启动服务）	Elevated.kt
+运行中，已授权（uid ⟦0⟧⟦1⟧	Elevated.kt
+运行中，未授权	Elevated.kt
+检测到 su（点「使用 Root」时才会请求）	Elevated.kt
+未检测到 su	Elevated.kt
+快速编辑	ApkActions.kt
+克隆 APK	ApkActions.kt
+查看组件	ApkActions.kt
+翻译模式（resources.arsc）	ApkActions.kt
+Dex 编辑	ApkActions.kt
+反编译为 Java	ApkActions.kt
+Apktool 反编译	ApkActions.kt
+注入 Toast	ApkActions.kt
+签名	ApkActions.kt
+校验签名	ApkActions.kt
+Zipalign 对齐	ApkActions.kt
+资源表 ARSC	ApkActions.kt
+RES 混淆	ApkActions.kt
+正在读取…	ApkActions.kt
+版本 ⟦0⟧（⟦1⟧）· SDK ⟦2⟧–⟦3⟧	ApkActions.kt
+ · ⟦0⟧ 个 dex	ApkActions.kt
+ · 拆分包	ApkActions.kt
+清单	ApkActions.kt
+更多功能 ▾	ApkActions.kt
+信息	ApkActions.kt
+查看	ApkActions.kt
+APK 信息	ApkActions.kt
+浏览内容	ApkActions.kt
+选中一个类后点「查看 Java」	ApkActions.kt
+RES 资源混淆	ApkActions.kt
+重命名资源目录 / 文件、混淆资源表，增加反编译难度。只对你自己的 APK 用，别拿去改别人的包。	ApkActions.kt
+保留 AndroidManifest（更稳，推荐）	ApkActions.kt
+混淆 ZIP 结构（更强，可能有兼容问题）	ApkActions.kt
+开始混淆	ApkActions.kt
+正在混淆…	ApkActions.kt
+混淆完成	ApkActions.kt
+签名后即可安装。注意：混淆过的包仍可被静态分析，只是更麻烦。	ApkActions.kt
+AntiSplit：合并为单个 APK	ApkActions.kt
+输出：⟦0⟧\n大小：⟦1⟧	ApkActions.kt
+\n\n输出未签名，安装前需要签名。	ApkActions.kt
+用默认密钥签名	ApkActions.kt
+定位	ApkActions.kt
+正在签名…	ApkActions.kt
+签名完成	ApkActions.kt
+签名后校验未通过	ApkActions.kt
+输出：⟦0⟧\n校验：	ApkActions.kt
+通过（⟦0⟧	ApkActions.kt
+\n\n用的是云匣默认测试密钥；它和原应用的签名不同，需要先卸载原应用才能覆盖安装（克隆的包名不同则可并存）。	ApkActions.kt
+ · 资源名已解析	ApkActions.kt
+<!-- 资源表解析失败，退回基础解码：⟦0⟧ -->\n	ApkActions.kt
+清单已写入新 APK	ApkActions.kt
+原 APK 未改动。再次保存会覆盖这个输出文件。	ApkActions.kt
+把资源解码为 XML、代码反汇编为 smali，输出到：\n⟦0⟧\n\n改完后对该文件夹用「更多 → Apktool 回编译」打包。大应用可能需要几分钟。	ApkActions.kt
+开始	ApkActions.kt
+正在反编译…	ApkActions.kt
+反编译完成	ApkActions.kt
+输出：⟦0⟧\n\n· AndroidManifest.xml、resources/（资源 XML）\n· smali/（代码）\n· root/（其他文件）\n\n改完后对该文件夹用「更多 → Apktool 回编译」。	ApkActions.kt
+不是反编译目录	ApkActions.kt
+该文件夹里没有云匣 / APKEditor 反编译生成的 AndroidManifest.xml 与 resources / smali 目录。	ApkActions.kt
+正在回编译…	ApkActions.kt
+回编译完成	ApkActions.kt
+AntiSplit 合并	ApkActions.kt
+把 ⟦0⟧ 里的 base 与各个拆分 APK（语言、屏幕密度、架构）合并成一个可直接安装的 APK：\n⟦1⟧	ApkActions.kt
+合并	ApkActions.kt
+正在合并…	ApkActions.kt
+合并完成	ApkActions.kt
+正在读取清单…	ApkActions.kt
+这个 APK 没有启动 Activity（没有桌面图标的应用无法注入）	ApkActions.kt
+注入 Toast · ⟦0⟧	ApkActions.kt
+注入：启动时显示一条提示	ApkActions.kt
+移除云匣注入的提示	ApkActions.kt
+提示内容	ApkActions.kt
+由云匣修改	ApkActions.kt
+启动 ⟦0⟧ 时弹出	ApkActions.kt
+内容为空	ApkActions.kt
+正在移除…	ApkActions.kt
+正在注入…	ApkActions.kt
+已移除	ApkActions.kt
+已注入	ApkActions.kt
+启动 Activity：⟦0⟧	ApkActions.kt
+ 分身	ApkActions.kt
+无法读取	ApkActions.kt
+正在解析清单…	ApkActions.kt
+这是拆分 APK（split: ⟦0⟧），修改它通常没有意义。请先对整个 .apks 做 AntiSplit。	ApkActions.kt
+新的身份	ApkActions.kt
+基本	ApkActions.kt
+应用名	ApkActions.kt
+（资源字符串，所有语言一起改）	ApkActions.kt
+包名	ApkActions.kt
+改包名会同时改 provider authorities、应用自定义权限和 taskAffinity，相对类名先补全。用了签名校验 / 硬编码包名的应用可能无法运行。	ApkActions.kt
+版本与 SDK	ApkActions.kt
+版本号	ApkActions.kt
+版本名	ApkActions.kt
+最低 SDK	ApkActions.kt
+目标 SDK	ApkActions.kt
+开关	ApkActions.kt
+可调试（android:debuggable）	ApkActions.kt
+安装时解压原生库（extractNativeLibs）	ApkActions.kt
+输出	ApkActions.kt
+完成后用云匣默认密钥签名	ApkActions.kt
+原 APK 不会被修改；输出写在同一文件夹（只读位置则写到 YunKit/out）。	ApkActions.kt
+生成克隆	ApkActions.kt
+保存修改	ApkActions.kt
+包名不对	ApkActions.kt
+克隆需要换一个包名	ApkActions.kt
+没有修改	ApkActions.kt
+正在生成克隆…	ApkActions.kt
+正在写入…	ApkActions.kt
+克隆完成	ApkActions.kt
+修改完成	ApkActions.kt
+输出（已用默认密钥签名）：\n⟦0⟧	ApkActions.kt
+\n\n新包名 ⟦0⟧，可以和原应用同时安装。	ApkActions.kt
+\n\n签名与原应用不同，覆盖安装前需先卸载原应用。	ApkActions.kt
+服务	ApkActions.kt
+广播接收器	ApkActions.kt
+内容提供器	ApkActions.kt
+别名	ApkActions.kt
+权限	ApkActions.kt
+按类名 / action 过滤	ApkActions.kt
+没有权限	ApkActions.kt
+没有此类组件	ApkActions.kt
+已导出	ApkActions.kt
+未导出	ApkActions.kt
+隐式导出	ApkActions.kt
+已禁用	ApkActions.kt
+启动入口	ApkActions.kt
+… 共 ⟦0⟧ 个 action	ApkActions.kt
+复制类名	ApkActions.kt
+在 Dex 编辑器中查找	ApkActions.kt
+类名已复制，可在 Dex 编辑器里过滤	ApkActions.kt
+繁体中文（台湾）	ApkActions.kt
+正在读取资源表…	ApkActions.kt
+已有	ApkActions.kt
+⟦0⟧  ⟦1⟧（新增）	ApkActions.kt
+其他语言代码…	ApkActions.kt
+翻译成哪种语言	ApkActions.kt
+语言限定符	ApkActions.kt
+如 zh-rCN、ja、pt-rBR	ApkActions.kt
+放弃 ⟦0⟧ 条修改？	ApkActions.kt
+还没有写入 APK。	ApkActions.kt
+放弃	ApkActions.kt
+翻译模式 · ⟦0⟧	ApkActions.kt
+⟦0⟧ 条字符串 · 已改 ⟦1⟧	ApkActions.kt
+写入 APK	ApkActions.kt
+搜索名称 / 原文 / 译文	ApkActions.kt
+只看未翻译	ApkActions.kt
+用原文填充未翻译	ApkActions.kt
+插件翻译	ApkActions.kt
+正在读取字符串…	ApkActions.kt
+没有匹配的字符串	ApkActions.kt
+未翻译	ApkActions.kt
+原文：	ApkActions.kt
+没有未翻译的字符串	ApkActions.kt
+已填充 ⟦0⟧ 条	ApkActions.kt
+正在写入 ⟦0⟧ 条译文…	ApkActions.kt
+译文已写入	ApkActions.kt
+语言：⟦0⟧，共 ⟦1⟧ 条。继续修改会在这个输出的基础上另存新文件。	ApkActions.kt
+资源表（ARSC）	ApkActions.kt
+打不开资源表	ApkActions.kt
+这个 APK 没有 resources.arsc	ApkActions.kt
+⟦0⟧ · ⟦1⟧ 条	ApkActions.kt
+过滤资源名	ApkActions.kt
+复合值	ApkActions.kt
+@⟦0⟧/⟦1⟧ 是样式 / 数组 / 插件等复合值，暂不支持在这里直接改。可用「翻译模式」或 Apktool。	ApkActions.kt
+新的值	ApkActions.kt
+正在保存…	ApkActions.kt
+已写入新 APK	ApkActions.kt
+输出：⟦0⟧\n未签名，安装前需签名。	ApkActions.kt
+正在检查对齐…	ApkScreens.kt
+已对齐	ApkScreens.kt
+⟦0⟧ 中所有未压缩条目都已 4 字节对齐（.so 按 4096 对齐），无需处理。	ApkScreens.kt
+有 ⟦0⟧ 个条目未对齐。\n输出：⟦1⟧	ApkScreens.kt
+\n\n注意：对齐会使 V2/V3 签名失效，对齐后请重新签名（推荐直接用「签名」，它会自动对齐）。	ApkScreens.kt
+对齐	ApkScreens.kt
+正在对齐…	ApkScreens.kt
+对齐完成	ApkScreens.kt
+全部对齐 ✓	ApkScreens.kt
+仍有 ⟦0⟧ 项未对齐	ApkScreens.kt
+正在校验签名…	ApkScreens.kt
+签名有效	ApkScreens.kt
+签名无效	ApkScreens.kt
+方案：⟦0⟧	ApkScreens.kt
+— 证书 ⟦0⟧ —	ApkScreens.kt
+错误：	ApkScreens.kt
+警告：	ApkScreens.kt
+正在解析 APK…	ApkScreens.kt
+无法校验签名	ApkScreens.kt
+（系统无法解析此 APK 的清单）	ApkScreens.kt
+基本信息	ApkScreens.kt
+文件大小	ApkScreens.kt
+Dex 数量	ApkScreens.kt
+原生库	ApkScreens.kt
+无	ApkScreens.kt
+路径	ApkScreens.kt
+状态	ApkScreens.kt
+有效（⟦0⟧	ApkScreens.kt
+未签名	ApkScreens.kt
+无效 / 已被修改	ApkScreens.kt
+权限（⟦0⟧）	ApkScreens.kt
+操作	ApkScreens.kt
+APK 功能…	ApkScreens.kt
+快速编辑、克隆、组件、翻译、反编译、注入 Toast	ApkScreens.kt
+解析资源名，可编辑后写入新 APK	ApkScreens.kt
+Activity / 服务 / 广播 / 提供器	ApkScreens.kt
+⟦0⟧ 个 dex	ApkScreens.kt
+在文件管理中定位	ApkScreens.kt
+APK 签名	ApkScreens.kt
+密钥	ApkScreens.kt
+云匣默认密钥（测试用）	ApkScreens.kt
+我的密钥库（JKS / PKCS12 / BKS）	ApkScreens.kt
+默认密钥在首次使用时于本机生成（RSA 2048，自签名，30 年），只保存在本应用私有目录。卸载云匣后会丢失，正式发布请用自己的密钥库。	ApkScreens.kt
+查看默认证书	ApkScreens.kt
+默认证书	ApkScreens.kt
+未选择密钥库文件	ApkScreens.kt
+选择	ApkScreens.kt
+选择密钥库	ApkScreens.kt
+密钥库密码	ApkScreens.kt
+别名（留空用第一个）	ApkScreens.kt
+读取	ApkScreens.kt
+密钥密码（留空与密钥库相同）	ApkScreens.kt
+密码只在本次签名时使用，不会被保存。	ApkScreens.kt
+签名方案	ApkScreens.kt
+V1（JAR 签名，Android 7.0 以下需要）	ApkScreens.kt
+V2（APK 签名方案 v2）	ApkScreens.kt
+V3（支持密钥轮替，Android 9+）	ApkScreens.kt
+输出文件名（与原 APK 同目录）	ApkScreens.kt
+签名时会同时完成 zipalign（4 字节对齐，.so 4096 对齐）。	ApkScreens.kt
+开始签名	ApkScreens.kt
+请先选择密钥库	ApkScreens.kt
+正在读取别名…	ApkScreens.kt
+没有私钥	ApkScreens.kt
+此密钥库中没有可用于签名的私钥条目。	ApkScreens.kt
+选择别名	ApkScreens.kt
+输出文件不能覆盖原 APK	ApkScreens.kt
+请选择密钥库文件	ApkScreens.kt
+使用密钥：⟦0⟧	ApkScreens.kt
+输出：⟦0⟧\n大小：⟦1⟧\n校验：	ApkScreens.kt
+\n证书 SHA-256：\n	ApkScreens.kt
+覆盖文件？	ApkScreens.kt
+⟦0⟧ 已存在。	ApkScreens.kt
+覆盖	ApkScreens.kt
+没有 Dex	DexScreens.kt
+⟦0⟧ 中没有 classes.dex。	DexScreens.kt
+全部（⟦0⟧ 个）	DexScreens.kt
+选择 Dex	DexScreens.kt
+放弃修改？	DexScreens.kt
+有已编译但尚未写回文件的修改。	DexScreens.kt
+Dex 编辑器	DexScreens.kt
+全文搜索	DexScreens.kt
+编译并保存	DexScreens.kt
+按类名过滤（全部包）	DexScreens.kt
+无法打开 Dex	DexScreens.kt
+正在解析 Dex…	DexScreens.kt
+找到 ⟦0⟧ 个类	DexScreens.kt
+（只显示前 1000 个）	DexScreens.kt
+根包	DexScreens.kt
+ · 共 ⟦0⟧ 个类	DexScreens.kt
+⟦0⟧ 个类	DexScreens.kt
+已修改	DexScreens.kt
+编辑 Smali	DexScreens.kt
+查看 Java（jadx）	DexScreens.kt
+删除此类	DexScreens.kt
+删除类？	DexScreens.kt
+类不存在	DexScreens.kt
+Smali 编译失败：\n	DexScreens.kt
+jadx 反编译 · 只读	DexScreens.kt
+将重新生成修改过的 dex 并写回 ⟦0⟧（原文件备份为 .bak）。\n\n写回后 APK 的签名会失效，需要重新签名才能安装。	DexScreens.kt
+将重新生成 ⟦0⟧（原文件备份为 .bak）。	DexScreens.kt
+保存	DexScreens.kt
+正在编译 Dex…	DexScreens.kt
+已保存	DexScreens.kt
+已写回 ⟦0⟧。现在签名？	DexScreens.kt
+去签名	DexScreens.kt
+搜索中…	DexScreens.kt
+搜索中… ⟦0⟧ / ⟦1⟧	DexScreens.kt
+找到 ⟦0⟧ 处	DexScreens.kt
+（只显示前 500 处）	DexScreens.kt
+Dex 全文搜索	DexScreens.kt
+在 Smali 中查找字符串、方法、字段	DexScreens.kt
+如 const-string、方法名、Lcom/…;	DexScreens.kt
+搜索	DexScreens.kt
+正则	DexScreens.kt
+忽略大小写	DexScreens.kt
+比较 ⟦0⟧ / ⟦1⟧	DexScreens.kt
+Dex 对比	DexScreens.kt
+对比失败	DexScreens.kt
+正在逐个类比较…	DexScreens.kt
+新增 ⟦0⟧	DexScreens.kt
+修改 ⟦0⟧	DexScreens.kt
+相同的类：⟦0⟧	DexScreens.kt
+正在反汇编…	DexScreens.kt
+（A 中没有这个类）	DexScreens.kt
+（B 中没有这个类）	DexScreens.kt
+磁盘分析	DiskUsage.kt
+这个文件夹：⟦0⟧	DiskUsage.kt
+所在分区已用 ⟦0⟧ / ⟦1⟧，剩余 ⟦2⟧	DiskUsage.kt
+正在统计… ⟦0⟧	DiskUsage.kt
+ · ⟦0⟧ 个文件	DiskUsage.kt
+注册日期：([0-9-]+)	Egg.kt
+家寻宝贝	Egg.kt
+宝贝寻家	Egg.kt
+（未留姓名）	Egg.kt
+寻亲	Egg.kt
+宝贝回家寻子网 · 最新登记	Egg.kt
+宝贝回家寻子网（开放数据镜像）	Egg.kt
+暂时连不上寻亲网站（⟦0⟧）。可以直接打开宝贝回家网站查看。	Egg.kt
+寻找回家的孩子	Egg.kt
+愿每一个孩子都能回家	Egg.kt
+正在读取最新寻亲登记…	Egg.kt
+他们在等一个回家的机会	Egg.kt
+每一张照片背后，都有一个等了很多年的家。\n\n	Egg.kt
+这些孩子，有的走失在放学的路上，有的还在襁褓里就离开了爸爸妈妈。岁月改变了他们的模样，却没能让家人停下寻找的脚步——很多父母找了十年、二十年，走遍了大半个中国。\n\n	Egg.kt
+如果你觉得哪一张脸似曾相识，哪怕只有一点点，请点开看看他的详细信息，把线索告诉警方或宝贝回家志愿者。多看一眼、多转发一次，也许就是一个家庭团圆的开始。\n\n	Egg.kt
+云匣的宗旨是「为人民服务」。愿天下无拐，愿每一个孩子都能回家。	Egg.kt
+信息来源：⟦0⟧（公益、免费）。点开照片即原文登记页，云匣不保存、不修改任何寻亲信息。	Egg.kt
+发现线索，请第一时间报警	Egg.kt
+拨打 110	Egg.kt
+宝贝回家热线	Egg.kt
+宝贝回家网站	Egg.kt
+全国救助寻亲网	Egg.kt
+公安部儿童失踪信息紧急发布平台	Egg.kt
+宝贝回家的所有寻亲帮助都是免费的，任何收费的都可能是骗局。	Egg.kt
+已用 / 总容量	FileManager.kt
+退出多选	FileManager.kt
+已选 ⟦0⟧ 项	FileManager.kt
+全选	FileManager.kt
+菜单	FileManager.kt
+读取中…	FileManager.kt
+文件夹:⟦0⟧ 文件:⟦1⟧	FileManager.kt
+ 储存:	FileManager.kt
+更多	FileManager.kt
+正则过滤（不区分大小写）	FileManager.kt
+按名称过滤	FileManager.kt
+关闭过滤	FileManager.kt
+已安装应用	FileManager.kt
+提取 / 备份 / 信息	FileManager.kt
+运行中的进程	FileManager.kt
+看看空间都被谁占了	FileManager.kt
+搜索文件	FileManager.kt
+在文件中搜索文本	FileManager.kt
+支持替换	FileManager.kt
+查找重复文件	FileManager.kt
+含相似图片 / 视频	FileManager.kt
+文本编辑器	FileManager.kt
+新建一个临时文本	FileManager.kt
+终端	FileManager.kt
+远程连接	FileManager.kt
+LocalSend 互传	FileManager.kt
+局域网收发文件和文字	FileManager.kt
+浏览器访问	FileManager.kt
+电脑浏览器管理手机文件	FileManager.kt
+FTP 服务	FileManager.kt
+解码器检测	FileManager.kt
+MT 插件 · 插件商店	FileManager.kt
+脚本插件	FileManager.kt
+更多工具	FileManager.kt
+APK / Dex / 签名 / 压缩 / 哈希 / 数据库…	FileManager.kt
+新建文本_	FileManager.kt
+请先进入普通文件夹	FileManager.kt
+本地	FileManager.kt
+根目录	FileManager.kt
+内部存储	FileManager.kt
+下载	FileManager.kt
+应用数据（Android/data）	FileManager.kt
+主页	FileManager.kt
+移除存储入口？	FileManager.kt
+添加存储	FileManager.kt
+书签（⟦0⟧）	FileManager.kt
+在文件夹里点右上角菜单 → 书签 → 添加	FileManager.kt
+删除书签？	FileManager.kt
+长按某个工具可以把它从列表里隐藏	FileManager.kt
+恢复全部工具？	FileManager.kt
+已隐藏 ⟦0⟧ 个工具。	FileManager.kt
+恢复	FileManager.kt
+已隐藏 ⟦0⟧ 个 · 长按「工具」恢复	FileManager.kt
+关于	FileManager.kt
+退出	FileManager.kt
+浅色	FileManager.kt
+深色	FileManager.kt
+跟随系统	FileManager.kt
+外观：⟦0⟧（点按切换）	FileManager.kt
+外观：	FileManager.kt
+主题色	FileManager.kt
+整个云匣的强调色，深色和浅色都适用	FileManager.kt
+好	FileManager.kt
+不存在：⟦0⟧	FileManager.kt
+选择要加入「本地」的文件夹	FileManager.kt
+已添加：⟦0⟧	FileManager.kt
+外置存储（⟦0⟧）	FileManager.kt
+隐藏「⟦0⟧」？	FileManager.kt
+长按侧边栏的「工具」标题可以全部恢复。	FileManager.kt
+隐藏	FileManager.kt
+⟦0⟧ · 系统分区（只读）	FileManager.kt
+⟦0⟧ 已用，⟦1⟧ 可用（⟦2⟧%）	FileManager.kt
+跳转到目录	FileManager.kt
+输入绝对路径，如 /storage/emulated/0/Download	FileManager.kt
+需要「所有文件访问权限」才能管理存储中的文件。	FileManager.kt
+去授权	FileManager.kt
+无法打开	FileManager.kt
+返回上级	FileManager.kt
+Shizuku 当前以 adb	FileManager.kt
+提权	FileManager.kt
+用 ⟦0⟧ 查看	FileManager.kt
+提权查看（Shizuku / Root）	FileManager.kt
+没有匹配的文件	FileManager.kt
+空文件夹	FileManager.kt
+上一级	FileManager.kt
+⟦0⟧ 项	FileManager.kt
+文件夹	FileManager.kt
+后退	FileManager.kt
+前进	FileManager.kt
+新建	FileManager.kt
+切换窗格	FileManager.kt
+反选	FileManager.kt
+移动	FileManager.kt
+(无扩展名)	FileManager.kt
+选择类型	FileManager.kt
+提权视图为只读：只能复制出来	FileManager.kt
+请让另一窗格停在普通文件夹	FileManager.kt
+复制 ⟦0⟧ 项（⟦1⟧）	FileManager.kt
+从受限目录复制到另一窗格：\n⟦0⟧	FileManager.kt
+正在复制…	FileManager.kt
+⟦0⟧ 项 → ⟦1⟧	FileManager.kt
+复制 ⟦0⟧ 项到受限目录（⟦1⟧）	FileManager.kt
+⟦0⟧ ⟦1⟧ 项	FileManager.kt
+到另一窗格：\n⟦0⟧	FileManager.kt
+正在⟦0⟧…	FileManager.kt
+已⟦0⟧ ⟦1⟧ 项	FileManager.kt
+（⟦0⟧ 个文件，⟦1⟧）	FileManager.kt
+共 ⟦0⟧ / ⟦1⟧ 个文件 · ⟦2⟧ / ⟦3⟧	FileManager.kt
+用 ⟦0⟧ 删除 ⟦1⟧ 项？	FileManager.kt
+\n\n受限目录里的文件删了可能影响系统或应用，无法恢复。	FileManager.kt
+正在删除…	FileManager.kt
+删除 ⟦0⟧ 项？	FileManager.kt
+\n\n删除后无法恢复。	FileManager.kt
+复制到另一窗格	FileManager.kt
+编辑并写回	FileManager.kt
+打开副本	FileManager.kt
+更多操作（⟦0⟧）	FileManager.kt
+打开方式…	FileManager.kt
+用 LocalSend 发送	FileManager.kt
+（保存时用 ⟦0⟧ 写回）	FileManager.kt
+属性	FileManager.kt
+压缩为 ZIP	FileManager.kt
+压缩为 tar.gz	FileManager.kt
+解压到另一窗格	FileManager.kt
+用文本编辑器打开	FileManager.kt
+添加到书签	FileManager.kt
+Apktool 回编译	FileManager.kt
+AntiSplit：合并文件夹里的拆分 APK	FileManager.kt
+批量重命名	FileManager.kt
+比较文件	FileManager.kt
+插件…	FileManager.kt
+十六进制编辑	FileManager.kt
+权限（chmod）	FileManager.kt
+在另一窗格创建符号链接	FileManager.kt
+分割文件	FileManager.kt
+合并分卷	FileManager.kt
+更多操作	FileManager.kt
+压缩为	FileManager.kt
+正在压缩…	FileManager.kt
+已添加书签	FileManager.kt
+另一窗格请停在普通文件夹	FileManager.kt
+重命名（⟦0⟧）	FileManager.kt
+正在重命名…	FileManager.kt
+正在统计…	FileManager.kt
+已选：⟦0⟧ 项（⟦1⟧ 个文件夹，⟦2⟧ 个文件）	FileManager.kt
+包含文件：⟦0⟧ 个	FileManager.kt
+总大小：⟦0⟧（⟦1⟧ 字节）	FileManager.kt
+位置：⟦0⟧	FileManager.kt
+（⟦0⟧ 个文件）	FileManager.kt
+正在读取属性…	FileManager.kt
+名称：⟦0⟧	FileManager.kt
+路径：⟦0⟧	FileManager.kt
+大小：⟦0⟧	FileManager.kt
+（⟦0⟧ 字节）	FileManager.kt
+修改时间：⟦0⟧	FileManager.kt
+权限：	FileManager.kt
+位置：⟦0⟧!/⟦1⟧	FileManager.kt
+原始大小：⟦0⟧	FileManager.kt
+压缩后：⟦0⟧（⟦1⟧	FileManager.kt
+新建（⟦0⟧）	FileManager.kt
+新建空文件	FileManager.kt
+新建文件.txt	FileManager.kt
+正在创建…	FileManager.kt
+新建文本文件	FileManager.kt
+已存在：⟦0⟧	FileManager.kt
+创建失败（没有写入权限？）	FileManager.kt
+根目录 /	FileManager.kt
+移除当前目录书签	FileManager.kt
+将当前目录加入书签	FileManager.kt
+书签	FileManager.kt
+已移除书签	FileManager.kt
+刷新	FileManager.kt
+搜索文件…	FileManager.kt
+在文件中搜索文本（替换）…	FileManager.kt
+查找重复文件…	FileManager.kt
+筛选	FileManager.kt
+排序与视图…	FileManager.kt
+当前目录为空	FileManager.kt
+按类型选择…	FileManager.kt
+隐藏的文件和文件夹	FileManager.kt
+交换窗口	FileManager.kt
+另一窗格打开同一目录	FileManager.kt
+移除书签	FileManager.kt
+添加书签	FileManager.kt
+压缩包内不能加书签	FileManager.kt
+书签…	FileManager.kt
+设为主页	FileManager.kt
+已设为主页，底栏 ⌂ 直达	FileManager.kt
+导出文件列表	FileManager.kt
+在此打开终端	FileManager.kt
+压缩包内无需提权	FileManager.kt
+名称	FileManager.kt
+修改时间	FileManager.kt
+大小	FileManager.kt
+类型	FileManager.kt
+排序与视图	FileManager.kt
+排序方式	FileManager.kt
+应用到	FileManager.kt
+仅此文件夹	FileManager.kt
+此文件夹和子文件夹	FileManager.kt
+所有文件夹	FileManager.kt
+现在是智能排序：根目录按名称、文件夹里按时间。选「所有文件夹」会关掉它。	FileManager.kt
+视图	FileManager.kt
+图片 / 视频缩略图	FileManager.kt
+正在导出…	FileManager.kt
+文件列表_	FileManager.kt
+# ⟦0⟧  （⟦1⟧ 项，导出于 ⟦2⟧）	FileManager.kt
+名称\t类型\t大小\t字节\t修改时间	FileManager.kt
+正在解压…	FileManager.kt
+正在读取（⟦0⟧）…	FileManager.kt
+（只读副本）	FileManager.kt
+安装 MT 插件	FileManager.kt
+作为压缩包查看	FileManager.kt
+请在文件管理中打开压缩包	FileManager.kt
+用其他应用打开	FileManager.kt
+作为文本打开	FileManager.kt
+密钥库	FileManager.kt
+可在「工具 → APK 签名」中选择此文件作为签名密钥库。	FileManager.kt
+解压到 ⟦0⟧/	FileManager.kt
+解压到当前文件夹	FileManager.kt
+查看内容	FileManager.kt
+解压完成	FileManager.kt
+⟦0⟧ 个文件 → ⟦1⟧	FileManager.kt
+⟦0⟧（⟦1⟧ 个文件）	FileManager.kt
+密码不对，再试一次	FileManager.kt
+「⟦0⟧」需要密码	FileManager.kt
+压缩包密码	FileManager.kt
+⟦0⟧ 暂不支持内置预览	FileManager.kt
+这种文档格式	FileManager.kt
+旧版 .ppt 只显示每页文字，不显示图片和版式	FileManager.kt
+这种演示文稿格式	FileManager.kt
+旧版 .xls / .et / .ods 表格	FileManager.kt
+⟦0⟧ 电子书	FileManager.kt
+二进制 XML（只读解码）	FileManager.kt
+放弃 ⟦0⟧ 处修改？	FileTools.kt
+还没有保存。	FileTools.kt
+⟦0⟧ · 已改 ⟦1⟧ 字节	FileTools.kt
+跳转	FileTools.kt
+空文件	FileTools.kt
+偏移 0x%X（%d）	FileTools.kt
+int64 ⟦0⟧ · float ⟦1⟧ · 二进制 ⟦2⟧（小端）	FileTools.kt
+编辑 0x%08X（%d 字节，覆盖模式）	FileTools.kt
+十六进制，空格分隔	FileTools.kt
+格式不对：最多 ⟦0⟧ 个两位十六进制数	FileTools.kt
+跳转到偏移	FileTools.kt
+十六进制（0x 开头）或十进制	FileTools.kt
+无效偏移	FileTools.kt
+超出文件范围	FileTools.kt
+十六进制如 7F 45 4C 46，或直接输入文本	FileTools.kt
+正在搜索…	FileTools.kt
+没有找到	FileTools.kt
+保存 ⟦0⟧ 处修改	FileTools.kt
+直接覆盖写入 ⟦0⟧（同目录会留一份 .bak 备份）。	FileTools.kt
+ · 只读	FileTools.kt
+执行 SQL	FileTools.kt
+无法打开数据库	FileTools.kt
+没有表	FileTools.kt
+表	FileTools.kt
+ · ⟦0⟧ 行	FileTools.kt
+SELECT 显示结果；其他语句直接执行	FileTools.kt
+正在执行…	FileTools.kt
+数据库以只读方式打开（没有写权限）	FileTools.kt
+已执行	FileTools.kt
+查询结果	FileTools.kt
+⟦0⟧ 行	FileTools.kt
+（最多显示 500）	FileTools.kt
+没有结果	FileTools.kt
+第 ⟦0⟧ 页 · 每页 200 行	FileTools.kt
+ · 无 rowid，只读	FileTools.kt
+上一页	FileTools.kt
+下一页	FileTools.kt
+没有数据	FileTools.kt
+BLOB 不能在这里编辑	FileTools.kt
+输入 NULL（大写）表示空值	FileTools.kt
+正在更新…	FileTools.kt
+删除这一行？	FileTools.kt
+ · ⟦0⟧ 项冲突	FileTools.kt
+规则	FileTools.kt
+查找	FileTools.kt
+替换为	FileTools.kt
+正则（$1 引用分组）	FileTools.kt
+前缀	FileTools.kt
+后缀（扩展名前）	FileTools.kt
+编号	FileTools.kt
+模板：{name} 原名，{n} 序号	FileTools.kt
+起始	FileTools.kt
+位数	FileTools.kt
+扩展名不变	FileTools.kt
+小写	FileTools.kt
+大写	FileTools.kt
+预览	FileTools.kt
+有冲突，无法执行	FileTools.kt
+重命名 ⟦0⟧ 项	FileTools.kt
+没有变化	FileTools.kt
+已重命名 ⟦0⟧ 项	FileTools.kt
+部分失败	FileTools.kt
+文件比较	FileTools.kt
+只看不同（含上下文）	FileTools.kt
+正在比较…	FileTools.kt
+相同	FileTools.kt
+两个文件相同	FileTools.kt
+没有可显示的差异	FileTools.kt
+大小：⟦0⟧（⟦1⟧）vs ⟦2⟧（⟦3⟧）\nSHA-256：	FileTools.kt
+相同 —— 两个文件完全一样	FileTools.kt
+不同；第一个不同的字节在偏移 0x%X	FileTools.kt
+A：⟦0⟧ 行  B：⟦1⟧ 行  删除 ⟦2⟧ 行  新增 ⟦3⟧ 行	FileTools.kt
+  —— 内容相同	FileTools.kt
+所有者	FileTools.kt
+用户组	FileTools.kt
+其他	FileTools.kt
+读	FileTools.kt
+写	FileTools.kt
+八进制：%03o	FileTools.kt
+内部存储（/sdcard）由系统管理，通常不允许改权限；在应用私有目录或 Root 环境下有效。	FileTools.kt
+应用	FileTools.kt
+已设为 %03o	FileTools.kt
+修改失败	FileTools.kt
+⟦0⟧\n\n这个位置的文件系统不支持修改权限。	FileTools.kt
+链接名称	FileTools.kt
+已创建	FileTools.kt
+创建失败	FileTools.kt
+⟦0⟧\n\n内部存储（/sdcard）不支持符号链接，可在应用私有目录或 Root 环境下使用。	FileTools.kt
+每份大小（MB）	FileTools.kt
+请输入正整数	FileTools.kt
+文件不大于每份大小，无需分割	FileTools.kt
+正在分割…	FileTools.kt
+分割完成	FileTools.kt
+共 ⟦0⟧ 份：⟦1⟧.001 … .%03d\n对 .001 用「合并分卷」即可还原。	FileTools.kt
+⟦0⟧ 份 → ⟦1⟧	FileTools.kt
+正在扫描…	FileTools.kt
+重复文件	FileTools.kt
+删除选中	FileTools.kt
+内容完全相同	FileTools.kt
+相似的照片和视频	FileTools.kt
+相似模式不会自动勾选，请看缩略图自己决定删哪个。点缩略图可全屏比较。	FileTools.kt
+没有重复文件	FileTools.kt
+没有相似的照片或视频	FileTools.kt
+第 ⟦0⟧ 组 · ⟦1⟧ 个	FileTools.kt
+ · 每个 ⟦0⟧	FileTools.kt
+已扫描 ⟦0⟧ 个文件…	FileTools.kt
+比较内容 ⟦0⟧ / ⟦1⟧…	FileTools.kt
+扫描 ⟦0⟧ 个文件，⟦1⟧ 组重复，可释放 ⟦2⟧	FileTools.kt
+找到 ⟦0⟧ 个照片 / 视频…	FileTools.kt
+分析 ⟦0⟧ / ⟦1⟧…	FileTools.kt
+分析 ⟦0⟧ 个照片 / 视频，找到 ⟦1⟧ 组相似	FileTools.kt
+没有选中	FileTools.kt
+不能全删	FileTools.kt
+有一组的所有副本都被选中了，至少留一个。	FileTools.kt
+删除 ⟦0⟧ 个重复文件？	FileTools.kt
+可释放 ⟦0⟧。删除后无法恢复。	FileTools.kt
+已删除 ⟦0⟧ 个	FileTools.kt
+查看源码	HtmlScreen.kt
+编辑	HtmlScreen.kt
+⟦0⟧ 个文件	Incoming.kt
+一段文字	Incoming.kt
+保存到云匣：选择文件夹（⟦0⟧）	Incoming.kt
+分享的文字	Incoming.kt
+打开	Incoming.kt
+已保存到云匣	Incoming.kt
+⟦0⟧ 个文件：	Incoming.kt
+ 等	Incoming.kt
+\n\n位置：⟦0⟧\n\n已在文件列表里定位并高亮。	Incoming.kt
+要发送：⟦0⟧ 项 · 点一台设备	LocalSendScreen.kt
+同一局域网内收发文件和文字	LocalSendScreen.kt
+重新发现	LocalSendScreen.kt
+已广播，稍等几秒	LocalSendScreen.kt
+附近的设备（⟦0⟧）	LocalSendScreen.kt
+扫描中…	LocalSendScreen.kt
+扫描局域网	LocalSendScreen.kt
+还没发现设备。请在另一台设备上打开 LocalSend（localsend.org 免费下载），两台连同一个 Wi-Fi；找不到就点「扫描局域网」。	LocalSendScreen.kt
+收到的（⟦0⟧）	LocalSendScreen.kt
+来自 ⟦0⟧ · ⟦1⟧	LocalSendScreen.kt
+不是 LocalSend 官方出品，按公开协议兼容实现。文件在局域网内直接传输，不经过互联网和服务器。接收默认关闭，每次都会先问你。	LocalSendScreen.kt
+本机名称	LocalSendScreen.kt
+其他设备上显示的名字	LocalSendScreen.kt
+⟦0⟧ · 点按改名	LocalSendScreen.kt
+未连接局域网	LocalSendScreen.kt
+接收已开启：对方发来时会先问你，文件存到 Download/LocalSend	LocalSendScreen.kt
+接收已关闭（打开右边的开关才能被别人发送）	LocalSendScreen.kt
+设置 PIN	LocalSendScreen.kt
+接收 PIN	LocalSendScreen.kt
+留空 = 不需要 PIN	LocalSendScreen.kt
+打开接收文件夹	LocalSendScreen.kt
+加密	LocalSendScreen.kt
+发送到「⟦0⟧」	LocalSendScreen.kt
+选择文件…	LocalSendScreen.kt
+发送文字…	LocalSendScreen.kt
+选择要发送的文件	LocalSendScreen.kt
+发送文字	LocalSendScreen.kt
+要发送的文字或链接	LocalSendScreen.kt
+没有可发送的文件	LocalSendScreen.kt
+正在发送到「⟦0⟧」…	LocalSendScreen.kt
+等待对方接受…	LocalSendScreen.kt
+共 ⟦0⟧ / ⟦1⟧	LocalSendScreen.kt
+已发送 ⟦0⟧ 项到「⟦1⟧」	LocalSendScreen.kt
+「⟦0⟧」需要 PIN	LocalSendScreen.kt
+对方屏幕上设置的 PIN	LocalSendScreen.kt
+没有发送	LocalSendScreen.kt
+无法解码此图片	MediaScreens.kt
+返回	MediaScreens.kt
+旋转	MediaScreens.kt
+尺寸：⟦0⟧ × ⟦1⟧	MediaScreens.kt
+类型：⟦0⟧	MediaScreens.kt
+拍摄时间	MediaScreens.kt
+相机	MediaScreens.kt
+光圈	MediaScreens.kt
+曝光	MediaScreens.kt
+焦距	MediaScreens.kt
+\n位置：%.5f, %.5f	MediaScreens.kt
+图片信息	MediaScreens.kt
+无法显示	MediaScreens.kt
+自动播放下一个	MediaScreens.kt
+列表循环	MediaScreens.kt
+单个循环	MediaScreens.kt
+播完这个就停	MediaScreens.kt
+随机播放	MediaScreens.kt
+无法播放：	MediaScreens.kt
+本机解码器解不了这个视频	MediaScreens.kt
+不支持这种封装格式（如 rmvb / wmv）或文件已损坏	MediaScreens.kt
+自动	MediaScreens.kt
+硬件优先	MediaScreens.kt
+仅硬件（强制硬解）	MediaScreens.kt
+软件优先	MediaScreens.kt
+解码方式（当前：⟦0⟧）	MediaScreens.kt
+解码：⟦0⟧	MediaScreens.kt
+解码器检测（看是哪一项不支持）	MediaScreens.kt
+已切换为：⟦0⟧	MediaScreens.kt
+播放列表	MediaScreens.kt
+解码	MediaScreens.kt
+⟦0⟧ 秒后播放下一个	MediaScreens.kt
+下一个	MediaScreens.kt
+换解码方式	MediaScreens.kt
+其他应用	MediaScreens.kt
+播完之后：⟦0⟧	MediaScreens.kt
+（看到 ⟦0⟧）	MediaScreens.kt
+播放列表 · ⟦0⟧ / ⟦1⟧	MediaScreens.kt
+播完之后	MediaScreens.kt
+播放速度	MediaScreens.kt
+音乐播放	MediaScreens.kt
+停止并关闭	MediaScreens.kt
+单曲	MediaScreens.kt
+列表	MediaScreens.kt
+顺序	MediaScreens.kt
+上一首	MediaScreens.kt
+下一首	MediaScreens.kt
+随机	MediaScreens.kt
+不随机	MediaScreens.kt
+播放列表 · ⟦0⟧ 首	MediaScreens.kt
+检测失败	MediaScreens.kt
+正在分析…	MediaScreens.kt
+有不支持的项目	MediaScreens.kt
+看起来都支持	MediaScreens.kt
+时长 ⟦0⟧ · 大小 ⟦1⟧	MediaScreens.kt
+本机可用的解码器	MediaScreens.kt
+怎么办：\n• 档次 / 位深、分辨率、帧率、码率不支持：硬件确实解不了，可以在播放器右上角「解码」里试「仅硬件」，不行就要软件解码（以后的可选插件）或转成 1080p / 8-bit。\n• 只有「系统综合判断」是 ✗、其他都 ✓：很可能是厂商声明保守，试试「仅硬件」。\n• 音频不支持：有画面没声音，可用其他播放器或把音轨转成 AAC。	MediaScreens.kt
+本机解码器	MediaScreens.kt
+无法读取此文件夹（可点右上角输入路径跳转）	MiscScreens.kt
+输入路径	MiscScreens.kt
+输入绝对路径，~ 表示内部存储	MiscScreens.kt
+选择此文件夹	MiscScreens.kt
+上级目录	MiscScreens.kt
+可用	MiscScreens.kt
+默认密钥或导入 JKS / PKCS12 / BKS，V1–V3	MiscScreens.kt
+选择要签名的 APK	MiscScreens.kt
+APK 优化（Zipalign 对齐）	MiscScreens.kt
+4 字节对齐，.so 按 4096 页对齐	MiscScreens.kt
+选择要对齐的 APK / ZIP	MiscScreens.kt
+包名、版本、权限、签名证书	MiscScreens.kt
+选择 APK	MiscScreens.kt
+签名校验	MiscScreens.kt
+用 apksig 校验 APK 签名	MiscScreens.kt
+APK 快速编辑	MiscScreens.kt
+应用名、包名、版本、SDK，不用反编译	MiscScreens.kt
+换包名生成分身，可与原应用并存	MiscScreens.kt
+翻译模式	MiscScreens.kt
+resources.arsc 字符串逐条翻译	MiscScreens.kt
+.apks / .xapk / .apkm 合并为单个 APK	MiscScreens.kt
+选择拆分包	MiscScreens.kt
+资源转 XML、代码转 smali，输出到文件夹	MiscScreens.kt
+选择反编译文件夹打包成 APK	MiscScreens.kt
+选择反编译文件夹	MiscScreens.kt
+启动时弹出一条提示（smali 注入）	MiscScreens.kt
+Smali 浏览、搜索、编辑、回编译	MiscScreens.kt
+Smali 转 Java	MiscScreens.kt
+在 Dex 编辑器中选类 →「查看 Java（jadx）」	MiscScreens.kt
+列出本机应用，查看信息、提取 APK	MiscScreens.kt
+新建空白文档，输入内容后保存到任意文件夹	MiscScreens.kt
+打开文件编辑	MiscScreens.kt
+选择已有的文本 / 代码文件	MiscScreens.kt
+选择要编辑的文件	MiscScreens.kt
+按大小 + 哈希找出内容相同的文件	MiscScreens.kt
+选择要扫描的文件夹	MiscScreens.kt
+SQLite 数据库	MiscScreens.kt
+浏览表、改单元格、执行 SQL	MiscScreens.kt
+选择数据库	MiscScreens.kt
+任意文件按字节查看、搜索、修改	MiscScreens.kt
+选择文件	MiscScreens.kt
+在内部存储中按名称 / 正则 / 内容搜索	MiscScreens.kt
+常用目录与已收藏的文件夹	MiscScreens.kt
+网络	MiscScreens.kt
+SFTP / FTP / WebDAV 浏览、下载、上传	MiscScreens.kt
+电脑浏览器管理手机文件（同一 Wi-Fi）	MiscScreens.kt
+手机作为 FTP 服务器	MiscScreens.kt
+系统	MiscScreens.kt
+应用权限的 sh，可执行命令	MiscScreens.kt
+提权终端	MiscScreens.kt
+Shizuku / Root 下的 sh	MiscScreens.kt
+选一个视频，看本机哪一项解不了	MiscScreens.kt
+选择视频	MiscScreens.kt
+本机解码器列表	MiscScreens.kt
+所有音视频解码器及最大分辨率	MiscScreens.kt
+内存占用、结束进程（需 Shizuku / Root）	MiscScreens.kt
+Shizuku / Root 授权	MiscScreens.kt
+提权查看 / 删除 / 重命名 / 写回受限目录	MiscScreens.kt
+逆向	MiscScreens.kt
+两个 APK / DEX 的新增、删除、修改的类	MiscScreens.kt
+选择旧版（A）	MiscScreens.kt
+选择新版（B）	MiscScreens.kt
+资源表编辑（ARSC）	MiscScreens.kt
+浏览 / 修改所有资源值	MiscScreens.kt
+重命名资源目录 / 文件，增加反编译难度	MiscScreens.kt
+MT 插件	MiscScreens.kt
+安装 MT 管理器的 .mtp 插件（v2 / v3）：翻译引擎、编辑器功能	MiscScreens.kt
+自己写的 shell 脚本，出现在文件菜单里	MiscScreens.kt
+开发中	MiscScreens.kt
+DEX 反混淆 / 字符串解密	MiscScreens.kt
+选择 APK 或 DEX	MiscScreens.kt
+⟦0⟧ 个	MiscScreens.kt
+按名称或包名过滤	MiscScreens.kt
+显示系统应用	MiscScreens.kt
+无法读取应用列表	MiscScreens.kt
+没有匹配的应用	MiscScreens.kt
+正在提取…	MiscScreens.kt
+已提取	MiscScreens.kt
+\n\n注意：此应用还有 ⟦0⟧ 个拆分 APK（split），这里只提取了 base.apk。	MiscScreens.kt
+提取 APK…（选择保存位置）	MiscScreens.kt
+提取 APK 到 YunKit/apks	MiscScreens.kt
+复制包名	MiscScreens.kt
+APK 功能…（组件、清单、克隆…）	MiscScreens.kt
+管理（强制停止 / 停用 / 卸载，需 Shizuku 或 Root）	MiscScreens.kt
+打开应用	MiscScreens.kt
+系统应用详情页	MiscScreens.kt
+这个应用没有启动入口	MiscScreens.kt
+选择提取到的文件夹	MiscScreens.kt
+已复制包名	MiscScreens.kt
+关于云匣	MiscScreens.kt
+开源的文件管理器与 APK 逆向工具箱。界面与代码为云匣自写，核心能力来自下列开源项目。	MiscScreens.kt
+为人民服务	MiscScreens.kt
+检查更新	MiscScreens.kt
+从 GitHub（ZW-SYS/YunKit）获取最新版本	MiscScreens.kt
+GitHub 仓库	MiscScreens.kt
+更新记录	MiscScreens.kt
+所有版本的发布说明	MiscScreens.kt
+支持云匣	MiscScreens.kt
+喜欢就到 GitHub 点个 Star	MiscScreens.kt
+云匣完全免费、开源，一个 Star 就是最好的支持	MiscScreens.kt
+作者的其他软件	MiscScreens.kt
+项目	MiscScreens.kt
+维护者	MiscScreens.kt
+张云安（ZW-SYS）	MiscScreens.kt
+联系邮箱	MiscScreens.kt
+许可证	MiscScreens.kt
+参考与致谢	MiscScreens.kt
+GPL-3.0 · uamo11（1.1.0 起的 APK 功能菜单、1.4.0 的侧边栏 / 插件商店 / 打开方式 / LocalSend 参照其设计）	MiscScreens.kt
+LocalSend 协议	MiscScreens.kt
+Apache-2.0 / MIT · localsend.org（1.4.0 按公开协议重新实现，不是 LocalSend 官方出品）	MiscScreens.kt
+MT 管理器插件接口	MiscScreens.kt
+GPL-3.0 · Hai Zhang（OpenManager 的基础）	MiscScreens.kt
+Apache-2.0 · REAndroid（清单 / 资源表编辑、AntiSplit、反编译 / 回编译引擎）	MiscScreens.kt
+开源库致谢	MiscScreens.kt
+BSD-3-Clause · Google（原作者 JesusFreke）	MiscScreens.kt
+Apache-2.0 · compose-miuix-ui（界面组件）	MiscScreens.kt
+Kotlin 协程	MiscScreens.kt
+说明	MiscScreens.kt
+云匣只提供通用的文件与逆向工具，不包含任何针对特定应用的破解脚本。请只在你有权处理的文件上使用。提权（Shizuku / Root）只在你手动授权后用于查看本机目录。	MiscScreens.kt
+云梭 YunSuo	MiscScreens.kt
+安卓多线程下载器，免费 32 线程	MiscScreens.kt
+开源的 GitHub 安卓客户端	MiscScreens.kt
+Shizuku 管理器（融合 Shizuku-Next / Dhizuku / 冻结）	MiscScreens.kt
+阅读 Max	MiscScreens.kt
+legado-with-MD3 二次开发的阅读	MiscScreens.kt
+适配 DeepSeek 安卓版的 LSPosed 模块	MiscScreens.kt
+离线语音合成，加了历史记录、深色模式	MiscScreens.kt
+云安 OS（SereneCloud OS）	MiscScreens.kt
+基于 Debian 的 Linux 桌面系统	MiscScreens.kt
+在安卓 ZeroTermux 里跑 Qwen3-TTS（实验）	MiscScreens.kt
+外观	MiscScreens.kt
+语言 / Language	MiscScreens.kt
+深色模式	MiscScreens.kt
+界面	MiscScreens.kt
+左右双窗格并排	MiscScreens.kt
+默认开；关掉则单窗格铺满、另一个窗格露边滑动切换	MiscScreens.kt
+在文件列表里直接显示图片和视频的预览	MiscScreens.kt
+单色文件图标	MiscScreens.kt
+像 MT 一样只用灰色图标（APK 仍显示应用图标）	MiscScreens.kt
+文件	MiscScreens.kt
+显示隐藏文件	MiscScreens.kt
+以 . 开头的文件和文件夹	MiscScreens.kt
+智能排序	MiscScreens.kt
+内部存储根目录按名称，进到文件夹里按修改时间（新的在前）	MiscScreens.kt
+智能排序（已开启）	MiscScreens.kt
+时间	MiscScreens.kt
+排序方式（所有文件夹）	MiscScreens.kt
+主页（底栏 ⌂）	MiscScreens.kt
+重置主页？	MiscScreens.kt
+在文件列表右上角菜单里用「设为主页」可设置。	MiscScreens.kt
+重置	MiscScreens.kt
+媒体	MiscScreens.kt
+视频解码方式	MiscScreens.kt
+查看所有音视频解码器	MiscScreens.kt
+自动（推荐）	MiscScreens.kt
+自定义加速地址…	MiscScreens.kt
+GitHub 加速	MiscScreens.kt
+⟦0⟧ · 插件商店、检查更新、下载都走这里	MiscScreens.kt
+自定义加速地址	MiscScreens.kt
+形如 https://xxx.com/ ，云匣会把 GitHub 链接拼在后面	MiscScreens.kt
+自动检查更新	MiscScreens.kt
+每天打开云匣时看一次 GitHub 上有没有新版本	MiscScreens.kt
+立即检查更新	MiscScreens.kt
+当前 v	MiscScreens.kt
+全部开源项目	MiscScreens.kt
+新建连接	NetScreens.kt
+已保存的连接	NetScreens.kt
+还没有连接。点右上角 + 添加 SFTP、FTP 或 WebDAV 服务器。	NetScreens.kt
+连接	NetScreens.kt
+删除连接？	NetScreens.kt
+本机作为服务器	NetScreens.kt
+同一 Wi-Fi 下用电脑浏览器管理手机文件	NetScreens.kt
+让电脑 / 其他设备用 FTP 访问手机	NetScreens.kt
+正在连接 ⟦0⟧…	NetScreens.kt
+编辑连接	NetScreens.kt
+协议	NetScreens.kt
+FTPS（显式 TLS）	NetScreens.kt
+服务器	NetScreens.kt
+名称（可选）	NetScreens.kt
+主机 / IP	NetScreens.kt
+端口	NetScreens.kt
+用户名（空 = 匿名）	NetScreens.kt
+用户名	NetScreens.kt
+密码	NetScreens.kt
+路径：/共享名/子目录	NetScreens.kt
+起始路径	NetScreens.kt
+密码只保存在云匣的私有目录里（不备份、不上传）。SFTP 首次连接会信任服务器的主机密钥。	NetScreens.kt
+下载到 ⟦0⟧	NetScreens.kt
+删除 ⟦0⟧？	NetScreens.kt
+会删除整个文件夹。	NetScreens.kt
+正在下载…	NetScreens.kt
+下载完成	NetScreens.kt
+选择要上传的文件	NetScreens.kt
+正在上传 ⟦0⟧…	NetScreens.kt
+运行中	NetScreens.kt
+未启动	NetScreens.kt
+在电脑浏览器打开	NetScreens.kt
+（未连接 Wi-Fi）	NetScreens.kt
+访问码	NetScreens.kt
+电脑和手机需在同一个 Wi-Fi（或手机开热点）。离开这个页面不会停止，回到这里点「停止」。	NetScreens.kt
+共享的文件夹	NetScreens.kt
+选择共享文件夹	NetScreens.kt
+端口（1024–65535）	NetScreens.kt
+允许上传和新建文件夹	NetScreens.kt
+停止	NetScreens.kt
+启动	NetScreens.kt
+访问记录	NetScreens.kt
+端口不对	NetScreens.kt
+正在启动…	NetScreens.kt
+连接地址	NetScreens.kt
+匿名	NetScreens.kt
+允许（只读）	NetScreens.kt
+选择根目录	NetScreens.kt
+允许匿名登录（只读）	NetScreens.kt
+端口不对（1024–65535）	NetScreens.kt
+图片（格式不支持预览）	OfficeScreens.kt
+⟦0⟧ · ⟦1⟧ 字 · ⟦2⟧	OfficeScreens.kt
+缩放	OfficeScreens.kt
+复制全部文字	OfficeScreens.kt
+无法打开文档	OfficeScreens.kt
+正在解析文档…	OfficeScreens.kt
+⟦0⟧ 张幻灯片 · ⟦1⟧	OfficeScreens.kt
+放映	OfficeScreens.kt
+无法打开演示文稿	OfficeScreens.kt
+正在解析幻灯片…	OfficeScreens.kt
+没有幻灯片	OfficeScreens.kt
+备注：	OfficeScreens.kt
+退出放映	OfficeScreens.kt
+⟦0⟧ · ⟦1⟧ 行	OfficeScreens.kt
+（只显示前 ⟦0⟧ 行 / ⟦1⟧ 列）	OfficeScreens.kt
+无法打开表格	OfficeScreens.kt
+正在读取表格…	OfficeScreens.kt
+空工作表	OfficeScreens.kt
+小说阅读器	OpenWith.kt
+压缩包查看	OpenWith.kt
+请在文件管理中打开	OpenWith.kt
+图片查看器	OpenWith.kt
+音乐播放器	OpenWith.kt
+视频播放器	OpenWith.kt
+PDF 阅读	OpenWith.kt
+Word 阅读	OpenWith.kt
+表格查看	OpenWith.kt
+网页 / HTML	OpenWith.kt
+XML 解码	OpenWith.kt
+DEX 编辑	OpenWith.kt
+ARSC 编辑	OpenWith.kt
+APK 功能	OpenWith.kt
+脚本执行	OpenWith.kt
+MT 插件安装	OpenWith.kt
+这个 PDF 设有密码，内置阅读器暂不支持加密 PDF	PdfScreen.kt
+跳到页码	PdfScreen.kt
+PDF 没有页面	PdfScreen.kt
+共 ⟦0⟧ 页 · ⟦1⟧	PdfScreen.kt
+跳页	PdfScreen.kt
+无法打开 PDF	PdfScreen.kt
+正在打开…	PdfScreen.kt
+第 ⟦0⟧ 页	PdfScreen.kt
+使用 Shizuku	PrivScreen.kt
+使用 Root（su）	PrivScreen.kt
+查看状态 / 说明	PrivScreen.kt
+提权访问（仅用于查看本机受限目录）	PrivScreen.kt
+未检测到 Shizuku	PrivScreen.kt
+请先安装 Shizuku 并按其说明启动服务（无线调试或 root），然后回到这里授权。	PrivScreen.kt
+Shizuku 未运行	PrivScreen.kt
+请打开 Shizuku 应用启动服务后再试。	PrivScreen.kt
+Shizuku 已授权	PrivScreen.kt
+Shizuku 拒绝了授权，或 Shizuku 版本过旧（需要 v11 及以上）。	PrivScreen.kt
+没有在常见位置找到 su。仍要尝试请求 Root 吗？	PrivScreen.kt
+尝试	PrivScreen.kt
+正在请求 Root（请在 Root 管理器中允许）…	PrivScreen.kt
+Root 已授权	PrivScreen.kt
+Root 未授权	PrivScreen.kt
+su 不可用或被拒绝。	PrivScreen.kt
+授权	PrivScreen.kt
+通过 Shizuku 以 shell / root 身份列目录、读取与复制	PrivScreen.kt
+点此才会执行 su，由 Root 管理器弹窗确认	PrivScreen.kt
+撤销本应用的提权使用	PrivScreen.kt
+不再走提权通道（Shizuku 内的授权请在 Shizuku 中管理）	PrivScreen.kt
+打开受限目录（提权只读视图）	PrivScreen.kt
+提权只用于查看你自己设备上的目录：受限目录以只读视图列出，可打开只读副本、复制到另一窗格。	PrivScreen.kt
+写入 / 删除 / 重命名受限文件仍在开发中。云匣不会自动请求 Root，也不联网。	PrivScreen.kt
+纸白	ReaderScreen.kt
+羊皮	ReaderScreen.kt
+护眼	ReaderScreen.kt
+灰蓝	ReaderScreen.kt
+夜间	ReaderScreen.kt
+正在排版…	ReaderScreen.kt
+⟦0⟧ 章 · ⟦1⟧	ReaderScreen.kt
+编辑文本	ReaderScreen.kt
+上一章	ReaderScreen.kt
+下一章	ReaderScreen.kt
+目录	ReaderScreen.kt
+字体	ReaderScreen.kt
+日间	ReaderScreen.kt
+目录 · 共 ⟦0⟧ 章	ReaderScreen.kt
+⟦0⟧ 字	ReaderScreen.kt
+字号	ReaderScreen.kt
+宋体	ReaderScreen.kt
+黑体	ReaderScreen.kt
+行距	ReaderScreen.kt
+紧凑	ReaderScreen.kt
+适中	ReaderScreen.kt
+宽松	ReaderScreen.kt
+背景	ReaderScreen.kt
+文	ReaderScreen.kt
+表达式有误：⟦0⟧	Search.kt
+表达式有误	Search.kt
+请输入要查找的文本	Search.kt
+请输入文件名	Search.kt
+第 ⟦0⟧ 行：	Search.kt
+替换 ⟦0⟧ 个文件中的 ⟦1⟧ 处？	Search.kt
+「⟦0⟧」→「⟦1⟧」\n\n会直接改写文件（保持原编码），无法撤销。	Search.kt
+全部替换	Search.kt
+正在替换…	Search.kt
+替换完成	Search.kt
+已改写 ⟦0⟧ 个文件。	Search.kt
+文件名（可留空，支持 * ? 通配）	Search.kt
+文件名或扩展名，支持 * ? 通配，如 *.mtp	Search.kt
+要查找的文本	Search.kt
+替换为（可选）	Search.kt
+搜索子目录	Search.kt
+区分大小写	Search.kt
+正则表达式	Search.kt
+文本内容	Search.kt
+高级	Search.kt
+最小 KB	Search.kt
+最大 KB	Search.kt
+几天内修改	Search.kt
+只要文件	Search.kt
+只要文件夹	Search.kt
+已扫描 ⟦0⟧ 项，找到 ⟦1⟧ 个…	Search.kt
+扫描 ⟦0⟧ 项，找到 ⟦1⟧ 个	Search.kt
+⟦0⟧ 处 · ⟦1⟧	Search.kt
+sh（应用权限）	SystemScreens.kt
+[进程已结束]	SystemScreens.kt
+云匣终端 · ⟦0⟧ · 输入命令后回车。exit 结束。	SystemScreens.kt
+无法启动：	SystemScreens.kt
+写入失败：⟦0⟧	SystemScreens.kt
+^C（已重启 shell）	SystemScreens.kt
+清屏	SystemScreens.kt
+需要先在「工具 → Shizuku / Root 授权」里授权。	SystemScreens.kt
+⟦0⟧ 个 · 共 ⟦1⟧ · 每 5 秒刷新	SystemScreens.kt
+按进程名过滤	SystemScreens.kt
+只看应用进程	SystemScreens.kt
+结束进程（kill ⟦0⟧）	SystemScreens.kt
+强制停止应用 ⟦0⟧	SystemScreens.kt
+失败：⟦0⟧	SystemScreens.kt
+需要 Shizuku / Root	SystemScreens.kt
+强制停止、停用、卸载预装应用等操作需要先授权。	SystemScreens.kt
+强制停止	SystemScreens.kt
+停用（可恢复）	SystemScreens.kt
+清除数据	SystemScreens.kt
+为当前用户卸载（保留可恢复）	SystemScreens.kt
+恢复为当前用户卸载的应用	SystemScreens.kt
+⟦0⟧ · 管理	SystemScreens.kt
+失败	SystemScreens.kt
+已执行：⟦0⟧	SystemScreens.kt
+返回码 ⟦0⟧	SystemScreens.kt
+⟦0⟧（⟦1⟧）\n\n执行：⟦2⟧	SystemScreens.kt
+\n\n系统应用卸载后可用「恢复」找回；卸错关键组件可能导致系统异常。	SystemScreens.kt
+插件「⟦0⟧」声明要提权运行。	SystemScreens.kt
+运行插件「⟦0⟧」？	SystemScreens.kt
+⟦0⟧\n\n脚本：⟦1⟧\n对象：⟦2⟧	SystemScreens.kt
+\n\n以 ⟦0⟧ 身份运行。只运行你信任的脚本。	SystemScreens.kt
+\n\n只运行你信任的脚本。	SystemScreens.kt
+运行	SystemScreens.kt
+正在运行 ⟦0⟧…	SystemScreens.kt
+⟦0⟧：完成	SystemScreens.kt
+⟦0⟧：退出码 ⟦1⟧	SystemScreens.kt
+（没有输出）	SystemScreens.kt
+还没有可用的插件	SystemScreens.kt
+可以在「插件与商店 → 商店」里下载 MT 插件（AI 编辑、翻译、编码转换…），也可以把 .sh 脚本放进 ⟦0⟧。	SystemScreens.kt
+（脚本 · 提权）	SystemScreens.kt
+（脚本）	SystemScreens.kt
+插件管理…	SystemScreens.kt
+对「⟦0⟧」使用插件	SystemScreens.kt
+文件：$1	SystemScreens.kt
+插件管理	SystemScreens.kt
+新建示例插件	SystemScreens.kt
+示例-文件信息.sh	SystemScreens.kt
+已创建 ⟦0⟧	SystemScreens.kt
+打开插件文件夹	SystemScreens.kt
+插件就是放在上面文件夹里的 .sh 脚本。文件开头用注释声明：\n# name: 名称\n# desc: 说明\n# ext: apk,zip（* 表示所有文件，dir 表示文件夹）\n# root: true（需要 Shizuku / Root）\n在文件上长按 → 更多 → 插件 就能运行。	SystemScreens.kt
+还没有插件	SystemScreens.kt
+点右上角 + 生成一个示例	SystemScreens.kt
+编辑脚本	SystemScreens.kt
+删除插件？	SystemScreens.kt
+（提权）	SystemScreens.kt
+适用：	SystemScreens.kt
+文件过大（⟦0⟧ MB），文本编辑器最多打开 32 MB	TextEditor.kt
+未命名	TextEditor.kt
+新文档 · 未保存	TextEditor.kt
+有未保存的修改。	TextEditor.kt
+保存新文件	TextEditor.kt
+文件名	TextEditor.kt
+保存到	TextEditor.kt
+选择保存位置	TextEditor.kt
+更改	TextEditor.kt
+已存在「⟦0⟧」	TextEditor.kt
+覆盖原文件	TextEditor.kt
+另存为「⟦0⟧」	TextEditor.kt
+换个名字	TextEditor.kt
+同名的是文件夹，不能覆盖	TextEditor.kt
+已保存到 ⟦0⟧	TextEditor.kt
+只读文件，插件的修改没有应用	TextEditor.kt
+正则表达式有误：⟦0⟧	TextEditor.kt
+未找到	TextEditor.kt
+已替换 ⟦0⟧ 行	TextEditor.kt
+已替换 ⟦0⟧ 处	TextEditor.kt
+跳转到行	TextEditor.kt
+行号	TextEditor.kt
+大文件模式 · 	TextEditor.kt
+只读 · 	TextEditor.kt
+撤销	TextEditor.kt
+重做	TextEditor.kt
+关闭自动换行	TextEditor.kt
+自动换行	TextEditor.kt
+复制全部文本	TextEditor.kt
+字号：⟦0⟧（双指缩放可调）	TextEditor.kt
+预览网页	TextEditor.kt
+13（默认）	TextEditor.kt
+请先保存	TextEditor.kt
+⟦0⟧   ⟦1⟧ 字符	TextEditor.kt
+   已选 ⟦0⟧	TextEditor.kt
+上一个	TextEditor.kt
+替换	TextEditor.kt
+编辑第 ⟦0⟧ 行	TextEditor.kt
+跟随系统 / Auto	I18n.kt
+繁體中文	I18n.kt
+内存不足，文件可能太大。	Nav.kt
+处理过程栈溢出（代码结构过深）。	Nav.kt
+文件不存在或无权访问：⟦0⟧	Nav.kt
+没有权限：⟦0⟧	Nav.kt
+云匣蓝	Theme.kt
+天青	Theme.kt
+竹绿	Theme.kt
+琥珀	Theme.kt
+中国红	Theme.kt
+樱粉	Theme.kt
+紫罗兰	Theme.kt
+墨灰	Theme.kt
+加载中…	Widgets.kt
+⟦0⟧：功能开发中	Widgets.kt
+将在后续版本提供	Widgets.kt

@@ -32,7 +32,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import io.github.zwsys.yunkit.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -683,7 +683,7 @@ class FileManagerScreen : Screen() {
             else FileIcon(n.kind, if (thumbable) n.file else null, iconSize, stamp = n.mtime xor n.size)
             Spacer(Modifier.width(if (split) 9.dp else 12.dp))
             Column(Modifier.weight(1f)) {
-                Text(n.name, fontSize = if (split) 14.5.sp else 15.sp, lineHeight = if (split) 18.sp else 19.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                Text(n.name, fontSize = if (split) 14.5.sp else 15.sp, lineHeight = if (split) 18.sp else 19.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, raw = true)
                 Text(sub, fontSize = 11.sp, lineHeight = 14.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -1221,8 +1221,11 @@ class FileManagerScreen : Screen() {
     fun reveal(dir: File, name: String?) {
         while (Nav.stack.size > 1 && Nav.top !== this) Nav.pop()
         val p = cur
-        p.go(Loc.Local(dir))
+        val same = (p.loc as? Loc.Local)?.dir?.path == dir.path
+        if (!same) p.go(Loc.Local(dir))
         p.highlight = name
+        p.filter = ""
+        p.refresh()   // re-list after setting highlight so the new file shows up and gets scrolled to
     }
 
     companion object {

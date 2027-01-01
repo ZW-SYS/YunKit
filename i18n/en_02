@@ -1,0 +1,140 @@
+No plugins installed yet
+Download from the Store in one tap, or tap + at the top right to import a .mtp file.\nSupports translation engines, text editor quick actions / tool menu / floating menu, and plugin settings.
+Open Store
+Settings
+Disabled
+Update to ⟦0⟧
+Search plugins…
+Reading the plugin repository…
+The Store is empty for now
+Check your network, then tap refresh at the top right
+Plugin v⟦0⟧ · 
+From ⟦0⟧
+Reinstall
+Installed ✓
+Every plugin in the Store is published on GitHub by its own author. YunKit only downloads it from the author's release page, without re-hosting or changing it. Plugins run inside YunKit, so only install ones you trust.
+Add GitHub repo
+owner/repo, or a repo link (with .mtp in its Releases or files)
+Wrong format, e.g. guobao2333/MT-Plugin
+Added ⟦0⟧, refreshing the Store
+YunKit plugin repository
+MT plugins published by their authors (⟦0⟧)
+⟦0⟧ plugins
+Want your plugin in the YunKit repository? Open an issue at github.com/ZW-SYS/YunKit or edit plugins/sources.json.
+Remove
+Remove repo ⟦0⟧?
+Installed plugins are not affected.
+Features & usage
+Disable
+Enable
+View log
+Uninstall
+Uninstall ⟦0⟧?
+The plugin's settings will be deleted too.
+=
+Translate
+=
+=
+Editor
+Tools
+Couldn't read the YunKit plugin repository: ⟦0⟧
+Couldn't read ⟦0⟧: ⟦1⟧
+Downloading ⟦0⟧…
+Downloading ⟦0⟧ (⟦1⟧)…
+This plugin has no settings screen
+Settings screen ⟦0⟧ failed
+Can't open the settings screen
+No strings to translate
+Plugin translation needs an MT plugin with a "translation engine", such as DeepLX Translate. You can download one in the Store.
+Go to Store
+None of your plugins provides a translation engine
+You have ⟦0⟧ plugins installed (
+), but none of them provides a translation engine (they may be editor plugins or disabled). To translate with a plugin, install a translation plugin such as DeepLX Translate from the Store.
+Choose a translation engine (⟦0⟧ strings)
+Source language
+Target language
+Translating with ⟦0⟧…
+Translation interrupted
+Translated ⟦0⟧ / ⟦1⟧ strings; the rest are unchanged.\n\n
+Translated ⟦0⟧ strings. Check them, then tap Save to write them into the APK
+No editor plugins
+MT v3 plugins with "text editor quick action / tool menu / floating menu" appear here after installing. You can download them in Plugins & Store → Store.
+No plugin functions available right now (some need text selected first)
+Plugins
+Run
+The screen is not in the foreground
+Something went wrong
+No id set
+Setting view attribute ⟦0⟧ failed
+Not a view created by YunKit
+No id
+id not found: ⟦0⟧
+Can't connect
+Direct to GitHub
+via 
+Can't reach GitHub, and none of the mirror routes worked either.\nTry another network (e.g. mobile data / a proxy), or change the route or enter your own mirror in Settings → GitHub mirror.\n\nOriginal error: ⟦0⟧
+Download failed: HTTP ⟦0⟧
+The downloaded file is empty
+YunKit · 
+YunKit
+Can't listen for LAN broadcasts: ⟦0⟧
+Not connected to a local network (Wi-Fi / hotspot)
+Scanning ⟦0⟧.*…
+Scan finished, found ⟦0⟧ devices
+text_⟦0⟧.txt
+The other device requires a PIN
+The other device declined
+The other device is receiving other files
+Too many requests, try again later
+The other device returned HTTP ⟦0⟧
+Upload of ⟦0⟧ failed: HTTP ⟦1⟧
+Receiving: other devices can now see "⟦0⟧"
+Can't start receiving
+Port ⟦0⟧ is busy or there's no network: ⟦1⟧
+Receiving turned off
+Decline
+"⟦0⟧" sent you some text
+Copy
+Copied
+Text
+Receive ⟦1⟧ files from "⟦0⟧"?
+⟦0⟧ in total, saved to Download/LocalSend\n\n⟦1⟧
+Receive
+Receiving ⟦1⟧ files from "⟦0⟧"…
+Connection lost
+Received files from "⟦0⟧" → Download/LocalSend
+LocalSend: received
+The sender cancelled
+SMB (Windows share)
+Unknown protocol ⟦0⟧
+The FTP server refused the connection: ⟦0⟧
+Login failed: ⟦0⟧
+⟦0⟧ failed: ⟦1⟧
+Download failed: ⟦0⟧
+Upload
+Delete folder
+Delete
+New folder
+Rename
+WebDAV request failed: ⟦0⟧
+Put the share name in the path, e.g. /share or /share/subfolder
+SMB read failed
+YunKit · Access code
+Forbidden
+No such file
+Upload ⟦0⟧
+>⬆ Up</a></td><td></td></tr>
+>Download</a></td></tr>
+New folder name
+Checking for updates…
+You're up to date
+Current v⟦0⟧, latest on GitHub v⟦1⟧.
+Current v⟦0⟧ → new v⟦1⟧⟦2⟧\n\n⟦3⟧\n\n
+Note: the packages on GitHub use YunKit's fixed signature. If you installed a build you signed yourself, Android will report a signature mismatch and you'll need to uninstall first (data will be cleared).
+Download & install
+Open release page
+Skip this version
+Won't remind about v⟦0⟧ again
+New version v⟦0⟧ available
+Downloading v⟦0⟧…
+Downloading (⟦0⟧)…

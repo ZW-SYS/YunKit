@@ -19,7 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Text
+import io.github.zwsys.yunkit.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -319,13 +319,12 @@ object MtStore {
                 val out = io {
                     val r = ArrayList<Item>()
                     try {
-                        val j = org.json.JSONObject(io.github.zwsys.yunkit.net.Http.getAny(
-                            "https://raw.githubusercontent.com/$INDEX_REPO/main/plugins/index.json",
-                            "https://cdn.jsdelivr.net/gh/$INDEX_REPO@main/plugins/index.json"))
+                        val j = org.json.JSONObject(io.github.zwsys.yunkit.net.Http.getGh(
+                            "https://raw.githubusercontent.com/$INDEX_REPO/main/plugins/index.json"))
                         val a = j.getJSONArray("plugins")
                         for (i in 0 until a.length()) {
                             val o = a.getJSONObject(i)
-                            r += Item(o.optString("id").ifEmpty { null }, o.optString("name"), o.optString("description"), o.optString("versionName"), o.optInt("versionCode"),
+                            r += Item(o.optString("id").ifEmpty { null }, o.optString("name"), unesc(o.optString("description")), o.optString("versionName"), o.optInt("versionCode"),
                                 o.optInt("sdk"), o.optLong("size"), o.optString("author"), o.optString("repo"), o.optString("url"), o.optString("home"), true)
                         }
                     } catch (t: Throwable) { status.value = "云匣插件仓库读取失败：${Ui.errText(t)}" }
@@ -370,9 +369,12 @@ object MtStore {
         return out
     }
 
+    /** Plugin descriptions straight from .mtl files may still carry \\n / \\t escapes. */
+    fun unesc(s: String) = s.replace("\\r", "").replace("\\n", "\n").replace("\\t", "  ").replace(Regex("\n{3,}"), "\n\n").trim()
+
     fun install(it: Item, after: () -> Unit) = Ui.task("正在下载 ${it.name}…") {
         val f = File(io.github.zwsys.yunkit.fs.FileOps.cacheDir("mtp-dl"), (it.id ?: it.name).replace(Regex("[^A-Za-z0-9_.\\u4e00-\\u9fa5-]"), "_") + ".mtp")
-        io { io.github.zwsys.yunkit.net.Http.download(it.url, f) { d, t -> Ui.progress(if (t > 0) "${io.github.zwsys.yunkit.fs.FileOps.size(d)} / ${io.github.zwsys.yunkit.fs.FileOps.size(t)}" else io.github.zwsys.yunkit.fs.FileOps.size(d)) } }
+        io { io.github.zwsys.yunkit.net.Http.downloadGh(it.url, f, { r -> Ui.progress("正在下载 ${it.name}（$r）…") }) { d, t -> Ui.progress(if (t > 0) "${io.github.zwsys.yunkit.fs.FileOps.size(d)} / ${io.github.zwsys.yunkit.fs.FileOps.size(t)}" else io.github.zwsys.yunkit.fs.FileOps.size(d)) } }
         MtPluginsScreen.installFile(f, after)
     }
 }

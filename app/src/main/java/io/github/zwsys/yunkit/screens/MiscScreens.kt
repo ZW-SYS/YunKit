@@ -20,7 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
+import io.github.zwsys.yunkit.ui.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -331,6 +331,9 @@ class AboutScreen : Screen() {
                     io.github.zwsys.yunkit.ui.ArrowRow("GitHub 仓库", "github.com/ZW-SYS/YunKit", Ic.Globe) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit") }
                     io.github.zwsys.yunkit.ui.ArrowRow("更新记录", "所有版本的发布说明", Ic.List) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit/releases") }
                 }
+                CardGroup("支持云匣") {
+                    io.github.zwsys.yunkit.ui.ArrowRow("喜欢就到 GitHub 点个 Star", "云匣完全免费、开源，一个 Star 就是最好的支持", Ic.Star) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit") }
+                }
                 CardGroup("作者的其他软件") {
                     AuthorApps.list.forEach { a -> io.github.zwsys.yunkit.ui.ArrowRow(a.name, a.desc, Ic.Star) { io.github.zwsys.yunkit.MainActivity.openUrl(a.url) } }
                 }
@@ -398,6 +401,16 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
         Page("设置") { mod ->
             Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
                 SetHeader("外观")
+                run {
+                    val LL = io.github.zwsys.yunkit.ui.L
+                    val cur = LL.choices.firstOrNull { it.first == LL.setting }?.second ?: LL.setting
+                    SetItem("语言 / Language", cur) {
+                        Ui.choose("语言 / Language", LL.choices.map { it.second }) { i ->
+                            LL.set(LL.choices[i].first)
+                            io.github.zwsys.yunkit.MainActivity.activity()?.recreate()
+                        }
+                    }
+                }
                 val L = io.github.zwsys.yunkit.ui.Look
                 val modes0 = listOf("跟随系统", "浅色", "深色")
                 SetItem("深色模式", modes0[L.mode]) { Ui.choose("深色模式", modes0) { i -> L.chooseMode(i) } }
@@ -420,6 +433,21 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
                 SetItem("本机解码器", "查看所有音视频解码器") { Nav.push(DecodersScreen()) }
                 SetHeader("权限")
                 SetItem("Shizuku / Root 授权", io.github.zwsys.yunkit.priv.Elevated.mode.label) { Nav.push(PrivScreen(fm)) }
+                SetHeader("网络")
+                run {
+                    val H = io.github.zwsys.yunkit.net.Http
+                    val opts = listOf("自动（推荐）" to "auto", "直连 GitHub" to "direct") + H.PROXIES.map { java.net.URI(it).host to it } + listOf("自定义加速地址…" to "custom")
+                    var cur by androidx.compose.runtime.remember { mutableStateOf(P.getString("ghMirror") ?: "auto") }
+                    val label = opts.firstOrNull { it.second == cur }?.first ?: P.getString("ghMirrorCustom") ?: cur
+                    SetItem("GitHub 加速", "$label · 插件商店、检查更新、下载都走这里") {
+                        Ui.choose("GitHub 加速", opts.map { it.first }) { i ->
+                            val v = opts[i].second
+                            if (v == "custom") Ui.input("自定义加速地址", P.getString("ghMirrorCustom") ?: "https://", "形如 https://xxx.com/ ，云匣会把 GitHub 链接拼在后面") { t ->
+                                val u = t.trim(); if (u.startsWith("http")) { P.putString("ghMirrorCustom", u); val pre = if (u.endsWith("/")) u else "$u/"; P.putString("ghMirror", pre); cur = pre }
+                            } else { P.putString("ghMirror", v); P.putString("ghMirrorGood", null); cur = v }
+                        }
+                    }
+                }
                 SetHeader("更新")
                 var auto by androidx.compose.runtime.remember { mutableStateOf(P.autoUpdateCheck) }
                 SetSwitch("自动检查更新", "每天打开云匣时看一次 GitHub 上有没有新版本", auto) { auto = it; P.autoUpdateCheck = it }
@@ -434,21 +462,21 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
         }
     }
 
-    @Composable private fun SetHeader(t: String) = androidx.compose.material3.Text(t, fontSize = 13.sp, color = io.github.zwsys.yunkit.ui.C.Blue,
+    @Composable private fun SetHeader(t: String) = io.github.zwsys.yunkit.ui.Text(t, fontSize = 13.sp, color = io.github.zwsys.yunkit.ui.C.Blue,
         modifier = Modifier.padding(start = 18.dp, top = 18.dp, bottom = 4.dp))
 
     @Composable private fun SetItem(title: String, sub: String?, onClick: () -> Unit) {
         Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp)) {
-            androidx.compose.material3.Text(title, fontSize = 16.sp, color = io.github.zwsys.yunkit.ui.C.Text)
-            if (sub != null) androidx.compose.material3.Text(sub, fontSize = 12.sp, color = io.github.zwsys.yunkit.ui.C.Text3)
+            io.github.zwsys.yunkit.ui.Text(title, fontSize = 16.sp, color = io.github.zwsys.yunkit.ui.C.Text)
+            if (sub != null) io.github.zwsys.yunkit.ui.Text(sub, fontSize = 12.sp, color = io.github.zwsys.yunkit.ui.C.Text3)
         }
     }
 
     @Composable private fun SetSwitch(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
         Row(Modifier.fillMaxWidth().clickable { set(!on) }.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                androidx.compose.material3.Text(title, fontSize = 16.sp, color = io.github.zwsys.yunkit.ui.C.Text)
-                androidx.compose.material3.Text(sub, fontSize = 12.sp, color = io.github.zwsys.yunkit.ui.C.Text3)
+                io.github.zwsys.yunkit.ui.Text(title, fontSize = 16.sp, color = io.github.zwsys.yunkit.ui.C.Text)
+                io.github.zwsys.yunkit.ui.Text(sub, fontSize = 12.sp, color = io.github.zwsys.yunkit.ui.C.Text3)
             }
             top.yukonga.miuix.kmp.basic.Switch(on, set)
         }

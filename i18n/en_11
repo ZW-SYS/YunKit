@@ -1,0 +1,99 @@
+Kill process (kill ⟦0⟧)
+Force stop app ⟦0⟧
+Failed: ⟦0⟧
+Shizuku / Root needed
+Force stopping, disabling, uninstalling preinstalled apps and so on need authorisation first.
+Force stop
+Disable (reversible)
+Clear data
+Uninstall for current user (recoverable)
+Restore an app uninstalled for the current user
+⟦0⟧ · Manage
+Failed
+Done: ⟦0⟧
+Return code ⟦0⟧
+⟦0⟧ (⟦1⟧)\n\nRun: ⟦2⟧
+\n\nSystem apps can be brought back with "Restore" after uninstalling; removing a key component by mistake may break the system.
+Plugin "⟦0⟧" asks to run with elevation.
+Run plugin "⟦0⟧"?
+⟦0⟧\n\nScript: ⟦1⟧\nTarget: ⟦2⟧
+\n\nRuns as ⟦0⟧. Only run scripts you trust.
+\n\nOnly run scripts you trust.
+Run
+Running ⟦0⟧…
+⟦0⟧: done
+⟦0⟧: exit code ⟦1⟧
+(no output)
+No plugins available yet
+You can download MT plugins (AI editing, translation, encoding conversion…) in Plugins & Store → Store, or put .sh scripts into ⟦0⟧.
+(script · elevated)
+(script)
+Manage plugins…
+Use a plugin on "⟦0⟧"
+File: $1
+Manage plugins
+New sample plugin
+sample-file-info.sh
+Created ⟦0⟧
+Open plugin folder
+Plugins are .sh scripts in the folder above. Declare them with comments at the top:\n# name: name\n# desc: description\n# ext: apk,zip (* means all files, dir means folders)\n# root: true (needs Shizuku / Root)\nLong-press a file → More → Plugins to run one.
+No plugins yet
+Tap + at the top right to create a sample
+Edit script
+Delete plugin?
+(elevated)
+Applies to:
+File too large (⟦0⟧ MB); the text editor opens up to 32 MB
+Untitled
+New document · not saved
+There are unsaved changes.
+Save new file
+File name
+Save to
+Choose where to save
+Change
+"⟦0⟧" already exists
+Overwrite
+Save as "⟦0⟧"
+Use another name
+A folder has that name; can't overwrite it
+Saved to ⟦0⟧
+Read-only file; the plugin's changes were not applied
+Invalid regular expression: ⟦0⟧
+Not found
+Replaced ⟦0⟧ lines
+Replaced ⟦0⟧ matches
+Go to line
+Line number
+Large file mode · 
+Read-only · 
+Undo
+Redo
+Turn off word wrap
+Word wrap
+Copy all text
+Font size: ⟦0⟧ (pinch to change)
+Preview web page
+13 (default)
+Save first
+⟦0⟧   ⟦1⟧ characters
+   ⟦0⟧ selected
+Previous
+Next
+Replace
+Edit line ⟦0⟧
+Out of memory; the file may be too large.
+Stack overflow while processing (code nested too deeply).
+File doesn't exist or can't be accessed: ⟦0⟧
+No permission: ⟦0⟧
+YunKit blue
+Sky
+Bamboo
+Amber
+China red
+Cherry
+Violet
+Ink grey
+Loading…
+⟦0⟧: in development
+Coming in a later version

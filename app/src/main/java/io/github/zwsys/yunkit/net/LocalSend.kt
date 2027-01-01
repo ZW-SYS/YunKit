@@ -316,7 +316,7 @@ object LocalSend {
         val latch = CountDownLatch(1); var yes = false
         Ui.scope.launch {
             Ui.dialog.value = { io.github.zwsys.yunkit.ui.MxDialog(title) {
-                androidx.compose.material3.Text(text, color = io.github.zwsys.yunkit.ui.C.Text2)
+                io.github.zwsys.yunkit.ui.Text(text, color = io.github.zwsys.yunkit.ui.C.Text2)
                 io.github.zwsys.yunkit.ui.DialogButtons(ok, cancel = "拒绝", onCancel = { Ui.dismiss(); latch.countDown() }) { yes = true; Ui.dismiss(); latch.countDown() }
             } }
         }
