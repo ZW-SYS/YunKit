@@ -13,3 +13,4 @@ local.properties
 
 # build outputs (APK + checksum are release artifacts, not source)
 out/*.apk
+out/*.idsig

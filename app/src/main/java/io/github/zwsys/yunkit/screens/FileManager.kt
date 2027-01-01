@@ -210,14 +210,19 @@ class FileManagerScreen : Screen() {
     /** 0 = left pane in view, 1 = right pane in view (single-pane layout). */
     private val peek = androidx.compose.animation.core.Animatable(0f)
 
+    /** Composition scope: animations need its frame clock (Ui.scope has none → crash on ⇄ in 1.3.0). */
+    private var animScope: kotlinx.coroutines.CoroutineScope? = null
+
     private fun focus(i: Int) {
         active = i
-        if (!split) Ui.scope.launch { peek.animateTo(i.toFloat(), io.github.zwsys.yunkit.ui.Motion.soft()) }
+        if (!split) animScope?.launch { peek.animateTo(i.toFloat(), io.github.zwsys.yunkit.ui.Motion.soft()) }
+            ?: Ui.scope.launch { peek.snapTo(i.toFloat()) }
     }
 
     @Composable
     override fun Content() {
         LaunchedEffect(Unit) { if (!started) { started = true; panes.forEach { it.refresh() } } }
+        animScope = androidx.compose.runtime.rememberCoroutineScope()
         LaunchedEffect(Unit) { peek.snapTo(active.toFloat()) }
         Box(Modifier.fillMaxSize()) {
             Column(Modifier.fillMaxSize().background(C.Bg)) {
@@ -362,7 +367,8 @@ class FileManagerScreen : Screen() {
                 DrawerItem(Ic.List, "运行中的进程") { drawer = false; Nav.push(ProcessesScreen()) }
                 DrawerItem(Ic.Video, "解码器检测") { drawer = false; Nav.push(DecodersScreen()) }
                 DrawerItem(Ic.Search, "搜索") { drawer = false; searchHere() }
-                DrawerItem(Ic.Plus, "插件管理") { drawer = false; Nav.push(PluginsScreen()) }
+                DrawerItem(Ic.Plus, "MT 插件") { drawer = false; Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen()) }
+                DrawerItem(Ic.Code, "脚本插件") { drawer = false; Nav.push(PluginsScreen()) }
                 DrawerItem(Ic.More, "更多工具", "APK / Dex / 签名 / 压缩 / 哈希 / 数据库…") { drawer = false; Nav.push(ToolsScreen(this@FileManagerScreen)) }
                 DrawerItem(Ic.Settings, "设置") { drawer = false; Nav.push(SettingsScreen(this@FileManagerScreen)) }
                 Spacer(Modifier.height(24.dp))
@@ -484,14 +490,16 @@ class FileManagerScreen : Screen() {
                     },
                     onLongClick = { active = index; if (sel) p.selected.remove(n.name) else p.selected.add(n.name) },
                 )
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = if (split) 9.dp else 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (Prefs.monoIcons && n.kind != Kind.Apk) FileIcon(n.kind, null, 30.dp, tint = C.Text2)
-            else FileIcon(n.kind, if (n.kind == Kind.Apk) n.file else null, 30.dp, stamp = n.mtime xor n.size)
-            Spacer(Modifier.width(12.dp))
+            // Side-by-side: a little bigger than 1.2 (13 → 14.5 sp); single pane: full MT size.
+            val iconSize = if (split) 27.dp else 30.dp
+            if (Prefs.monoIcons && n.kind != Kind.Apk) FileIcon(n.kind, null, iconSize, tint = C.Text2)
+            else FileIcon(n.kind, if (n.kind == Kind.Apk) n.file else null, iconSize, stamp = n.mtime xor n.size)
+            Spacer(Modifier.width(if (split) 9.dp else 12.dp))
             Column(Modifier.weight(1f)) {
-                Text(n.name, fontSize = 15.sp, lineHeight = 19.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                Text(n.name, fontSize = if (split) 14.5.sp else 15.sp, lineHeight = if (split) 18.sp else 19.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 Text(sub, fontSize = 11.sp, lineHeight = 14.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -922,6 +930,10 @@ class FileManagerScreen : Screen() {
 /** Decides what to do with a file by type. Shared by the file manager and search results. */
 object Opener {
     fun open(f: File, name: String = f.name, putBack: (suspend (File) -> Unit)? = null, browse: ((File) -> Unit)? = null) {
+        if (FileTypes.ext(name) == "mtp") {
+            Ui.choose(name, listOf("安装 MT 插件", "作为压缩包查看")) { i -> if (i == 0) io.github.zwsys.yunkit.mtp.MtPluginsScreen.installFile(f) else if (browse != null) browse(f) else other(f, name, putBack) }
+            return
+        }
         if (FileTypes.ext(name) in Sqlite.EXTS || (FileTypes.kind(name) == Kind.Other && Sqlite.isSqlite(f))) {
             if (Sqlite.isSqlite(f)) { Nav.push(SqliteScreen(f, name, putBack)); return }
         }

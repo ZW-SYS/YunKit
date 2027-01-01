@@ -123,6 +123,7 @@ object CodecCheck {
         val checks = ArrayList<Check>()
         val decoderNames = ArrayList<String>()
         val problems = ArrayList<String>()
+        var softOk = false
 
         tracks.filter { it.isVideo }.forEach { t ->
             val ds = decoders(t.mime)
@@ -186,6 +187,18 @@ object CodecCheck {
                 if (!ok) problems += "码率 %.0f Mbps 超过上限 %.0f Mbps".format(br / 1e6, maxBr / 1e6)
             }
 
+            // What the phone's own software decoders (c2.android.* / OMX.google.*) could do instead.
+            val sw = ds.filter { !it.hardware }
+            if (hw.isNotEmpty() && sw.isNotEmpty() && t.width > 0) {
+                val swSize = sw.any { d -> d.caps.videoCapabilities?.let { v -> v.isSizeSupported(t.width, t.height) || v.isSizeSupported(t.height, t.width) } == true }
+                val swProf = t.profile < 0 || sw.any { d -> d.caps.profileLevels.any { it.profile == t.profile } }
+                val swMax = sw.mapNotNull { it.caps.videoCapabilities?.let { v -> "${v.supportedWidths.upper}×${v.supportedHeights.upper}" } }.firstOrNull() ?: "?"
+                checks += Check("系统软件解码器", "最大 $swMax", swSize && swProf,
+                    if (swSize && swProf) "能解这个视频，但靠 CPU：在播放器「解码」里选「软件优先」试试，4K 可能掉帧、发热"
+                    else "也不支持（需要更强的 FFmpeg 软解）")
+                softOk = softOk || (swSize && swProf)
+            }
+
             // The framework's own all-in-one verdict on the exact format.
             val fmt = MediaFormat(t.format).apply { if (containsKey(MediaFormat.KEY_FRAME_RATE) && Build.VERSION.SDK_INT == 21) setString(MediaFormat.KEY_FRAME_RATE, null) }
             val okAll = pool.any { d -> try { d.caps.isFormatSupported(fmt) } catch (_: Exception) { false } }
@@ -201,7 +214,8 @@ object CodecCheck {
         if (tracks.none { it.isVideo }) checks.add(0, Check("视频", "没有视频轨道", null, "这是纯音频文件"))
 
         val verdict = if (problems.isEmpty()) "各项都在本机解码器的能力范围内。如果还是放不了，多半是解码器驱动的问题，可以试试「强制硬解」或换一个解码器。"
-            else "不支持的地方：\n• " + problems.joinToString("\n• ")
+            else "硬件解码器不支持的地方：\n• " + problems.joinToString("\n• ") +
+                if (softOk) "\n\n→ 系统自带的软件解码器能解，播放器「解码」里选「软件优先」试试。" else ""
         return Report(f, tracks, dur, checks, verdict, decoderNames)
     }
 

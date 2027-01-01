@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "1.3.0"
+        versionCode = 10
+        versionName = "1.3.1"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -41,6 +41,7 @@ android {
             "META-INF/*.kotlin_module",
             "META-INF/versions/**",
             "DebugProbesKt.bin",
+            "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "META-INF/eclipse.inf", ".api_description", "about.html", "ecj.1",
         )
         // Version files shipped by both smali 3.0.9 and APKEditor's bundled org.jf smali 2.5.2 (display only).
         resources.pickFirsts += setOf("smali.properties", "baksmali.properties")
@@ -124,5 +125,9 @@ dependencies {
     // AntiSplit merge, apktool-style decompile/build. Repacked without ANTLR/jcommander (provided above /
     // not needed) and without the android.* / xmlpull stubs (the platform has them). See notes/NOTES.md.
     implementation(files("libs/apkeditor-1.4.8-yunkit.jar"))
+    // MT 管理器插件：v3 官方 API（Apache-2.0）；v2 插件在手机上用 ECJ 编译、dx 转 dex
+    implementation(files("libs/mt-plugin-api-3.0.0.jar"))
+    implementation("org.eclipse.jdt:ecj:3.18.0")
+    implementation("com.jakewharton.android.repackaged:dalvik-dx:16.0.1")
     testImplementation(files("testlibs/apkeditor-android-stubs.jar"))
 }

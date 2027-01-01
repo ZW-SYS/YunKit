@@ -1,11 +1,13 @@
 # 云匣 YunKit
 
+> 宗旨：为人民服务。
+
 开源的 Android 文件管理器 + APK 逆向工具箱。界面简体中文，采用 Miuix（HyperOS 风格）组件，跟随系统浅色 / 深色模式；文件按类型显示彩色图标。
 
 - 维护者：**张云安（ZW-SYS）**
 - 联系邮箱：cranecloud@hotmail.com
 - 许可证：**GPL-3.0**（见 [LICENSE](LICENSE)）
-- 包名：`io.github.zwsys.yunkit` · 版本 1.3.0（versionCode 9）· Android 8.0（API 26）及以上
+- 包名：`io.github.zwsys.yunkit` · 版本 1.3.1（versionCode 10）· Android 8.0（API 26）及以上
 
 云匣是一个从零编写的「同类工具」：功能方向参考了 MT 管理器这类工具，1.1.0 起又参照开源的 [OpenManager](https://github.com/uamo11/OpenManager)（GPL-3.0，基于 Hai Zhang 的 Material Files）补齐 APK 功能；云匣的界面与代码是自己写的，没有使用 MT 管理器的任何代码，也没有拷贝 OpenManager 的源文件（致谢见 [NOTICE](NOTICE)）；繁重的逆向工作交给成熟的开源库完成（见下方致谢）。云匣只提供通用的文件与逆向工具，**不包含任何针对特定应用的破解脚本**，请只在你有权处理的文件上使用。
 
@@ -13,15 +15,19 @@
 
 发布形式：**维护者签名的 APK，下载即可安装；自行编译的可自签。**
 
-本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.3.0-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
+本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.3.1-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
 
 ```bash
-apksigner sign --ks 你的密钥库.jks --out YunKit-1.3.0.apk out/YunKit-1.3.0-unsigned-aligned.apk
+apksigner sign --ks 你的密钥库.jks --out YunKit-1.3.1.apk out/YunKit-1.3.1-unsigned-aligned.apk
 ```
 
 首次打开时请授予「所有文件访问权限」（Android 11+），否则只能浏览应用自己的目录。1.2.0 起申请网络权限，只用于你手动打开的「远程连接 / 浏览器访问 / FTP 服务」，云匣本身不联网、不统计；1.0.1 起声明 `QUERY_ALL_PACKAGES`，仅用于「工具 → 已安装应用」列出本机应用。1.0.2 起可选用 Shizuku / Root 提权查看受限目录，只在你手动授权后使用。
 
 更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 1.3.1 新增
+- 支持 MT 管理器插件（.mtp）v2 / v3：翻译引擎、文本编辑器快捷功能与菜单、插件设置
+- 双栏默认左右并排，字体调大；修复 ⇄ 切换窗格闪退；解码器检测增加系统软件解码器
 
 ## 1.3.0 新增
 - 解码器检测：逐项标出视频哪里不被本机解码器支持；视频解码方式可切换（含强制硬解）
@@ -93,7 +99,7 @@ Arsc++ / AXML 深度编辑、XML 翻译 / 翻译模式、RES 资源混淆、DEX 
 ## 编译
 
 ```bash
-./scripts/build.sh            # 一键构建：out/YunKit-1.3.0-unsigned-aligned.apk + out/SHA256.txt
+./scripts/build.sh            # 一键构建：out/YunKit-1.3.1-unsigned-aligned.apk + out/SHA256.txt
 ./scripts/test-engines.sh     # 在电脑上测试 ZIP/对齐、smali 往返、jadx、apksig 签名、AXML 解码
 ```
 

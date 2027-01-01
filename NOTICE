@@ -47,3 +47,13 @@ smbj 0.13.0, asn-one — Apache License 2.0; MBassador — MIT; Bouncy Castle �
 
 YunKit contains no app-specific cracking scripts and no donation or
 advertising entry points.
+
+MT 管理器插件兼容：
+- MT Plugin API 3.0.0（bin.mt.plugin:api，作者 Bin / L-JINBIN）— Apache License 2.0，原样打包于 app/libs/mt-plugin-api-3.0.0.jar
+- mtp-v2-api/：按 MT 公开文档（https://mt2.cn/guide/plugin/）编写的 v2 接口兼容定义
+- Eclipse Compiler for Java（ECJ）3.18.0 — Eclipse Public License 2.0（用于在手机上编译 v2 插件源码）
+- dalvik-dx 16.0.1（Android dx 重打包）— Apache License 2.0
+- OkHttp 3.12.13 / Okio 1.17.2 — Apache License 2.0（仅作为 v2 插件的编译期类路径）
+- Android Support Annotations 27.1.1 — Apache License 2.0
+- assets/mtp/boot.jar 取自 Android SDK android.jar（API 桩）— Apache License 2.0
+MT 管理器是 L-JINBIN 的作品；云匣与 MT 管理器没有隶属关系，只是兼容其插件格式。

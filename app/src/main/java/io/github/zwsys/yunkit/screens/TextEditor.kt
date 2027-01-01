@@ -241,6 +241,23 @@ class TextEditorScreen(
         }
     }
 
+    /** What MT editor plugins see and change. */
+    private val mtAccess = object : io.github.zwsys.yunkit.mtp.MtEditorAccess {
+        override val text get() = value.text
+        override val selStart get() = value.selection.start
+        override val selEnd get() = value.selection.end
+        override fun set(text: String, selStart: Int, selEnd: Int) {
+            if (readOnly) { Ui.toast("只读文件，插件的修改没有应用"); return }
+            io.github.zwsys.yunkit.ui.Ui.scope.launch { edit(TextFieldValue(text, androidx.compose.ui.text.TextRange(selStart.coerceIn(0, text.length), selEnd.coerceIn(0, text.length)))); lastPush = 0 }
+        }
+        override fun select(start: Int, end: Int) { io.github.zwsys.yunkit.ui.Ui.scope.launch { value = value.copy(selection = androidx.compose.ui.text.TextRange(start, end)) } }
+        override val fileName get() = title
+        override val filePath get() = boundFile?.path
+        override val changed get() = dirty
+        override val readOnly get() = this@TextEditorScreen.readOnly
+        override val syntax get() = lang.toString()
+    }
+
     private fun edit(v: TextFieldValue) {
         if (v.text != value.text) {
             val now = System.currentTimeMillis()
@@ -333,6 +350,7 @@ class TextEditorScreen(
                     val opts = mutableListOf("跳转到行", if (wrap) "关闭自动换行" else "自动换行", "复制全部文本", "字号：${font.toInt()}（双指缩放可调）")
                     if (bf != null) opts += "在文件管理中定位"
                     if (bf != null && (title.endsWith(".html", true) || title.endsWith(".htm", true))) opts += "预览网页"
+                    if (!big) opts += "插件"
                     val base = opts.size
                     opts += extra.map { it.first }
                     Ui.choose("更多", opts) { i ->
@@ -341,6 +359,7 @@ class TextEditorScreen(
                             i == 1 -> { wrap = !wrap; Prefs.wrap = wrap }
                             i == 2 -> { copyToClipboard(text()); Ui.toast("已复制") }
                             i == 3 -> Ui.choose("字号", listOf("10", "12", "13（默认）", "15", "17", "20")) { k -> font = listOf(10f, 12f, 13f, 15f, 17f, 20f)[k]; Prefs.editorFont = font }
+                            opts[i] == "插件" -> io.github.zwsys.yunkit.mtp.MtEditor.menu(mtAccess)
                             opts[i] == "预览网页" -> if (dirty) Ui.toast("请先保存") else Nav.push(HtmlScreen(bf!!.name, bf))
                             bf != null && i == 4 -> {
                                 if (dirty) Ui.toast("请先保存") else FileManagerScreen.locate(bf)

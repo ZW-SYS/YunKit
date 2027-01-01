@@ -275,7 +275,8 @@ class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
                     }
                     ArrowRow("资源表编辑（ARSC）", "浏览 / 修改所有资源值", Ic.Grid) { pickApk("选择 APK") { Nav.push(ArscEditScreen(it)) } }
                     ArrowRow("RES 资源混淆", "重命名资源目录 / 文件，增加反编译难度", Ic.Key) { pickApk("选择 APK") { ApkActions.menu(it) } }
-                    ArrowRow("插件管理", "自己写的 shell 脚本，出现在文件菜单里", Ic.Plus) { Nav.push(PluginsScreen()) }
+                    ArrowRow("MT 插件", "安装 MT 管理器的 .mtp 插件（v2 / v3）：翻译引擎、编辑器功能", Ic.Plus) { Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen()) }
+                    ArrowRow("脚本插件", "自己写的 shell 脚本，出现在文件菜单里", Ic.Code) { Nav.push(PluginsScreen()) }
                 }
                 CardGroup("开发中") {
                     ArrowRow("DEX 反混淆 / 字符串解密", null, enabled = false, trailingText = "开发中") {}
@@ -442,7 +443,7 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
         Page("设置") { mod ->
             Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
                 SetHeader("界面")
-                SetSwitch("左右双窗格并排", "关：MT 式单窗格，另一个窗格露边，左右滑动切换", split) { split = it; fm?.changeLayout(it) ?: run { P.split = it } }
+                SetSwitch("左右双窗格并排", "默认开；关掉则单窗格铺满、另一个窗格露边滑动切换", split) { split = it; fm?.changeLayout(it) ?: run { P.split = it } }
                 SetSwitch("单色文件图标", "像 MT 一样只用灰色图标（APK 仍显示应用图标）", mono) { mono = it; P.monoIcons = it; fm?.panes?.forEach { p -> p.refresh() } }
                 SetHeader("文件")
                 SetSwitch("显示隐藏文件", "以 . 开头的文件和文件夹", hidden) { hidden = it; P.showHidden = it; fm?.panes?.forEach { p -> p.refresh() } }

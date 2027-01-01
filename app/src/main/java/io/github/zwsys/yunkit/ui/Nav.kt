@@ -36,7 +36,10 @@ object Nav {
 
 /** App-wide UI helpers: one dialog slot, one busy overlay, toasts, background tasks. */
 object Ui {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // Carries Compose's frame clock so animations started from here (animateTo, animateScrollToItem) work;
+    // without it they throw "MonotonicFrameClock is not available" — the 1.3.0 ⇄ crash.
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate +
+        androidx.compose.ui.platform.AndroidUiDispatcher.Main[androidx.compose.runtime.MonotonicFrameClock]!!)
     val dialog = mutableStateOf<(@Composable () -> Unit)?>(null)
     val busy = mutableStateOf<String?>(null)
     val busyProgress = mutableStateOf<String?>(null)

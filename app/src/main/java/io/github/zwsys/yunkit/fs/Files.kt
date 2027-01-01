@@ -184,10 +184,10 @@ object Prefs {
         get() = sp.getBoolean("wrap", false)
         set(v) { sp.edit().putBoolean("wrap", v).apply() }
 
-    /** Layout: false = MT-style single pane with the other peeking (default), true = both side by side. */
+    /** Layout: true = both panes side by side (default, as before), false = single pane with the other peeking. */
     var split: Boolean
-        get() = sp.getBoolean("split", false)
-        set(v) { sp.edit().putBoolean("split", v).apply() }
+        get() = sp.getBoolean("split2", true)
+        set(v) { sp.edit().putBoolean("split2", v).apply() }
 
     var monoIcons: Boolean
         get() = sp.getBoolean("monoIcons", false)

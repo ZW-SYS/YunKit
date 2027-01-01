@@ -501,6 +501,7 @@ class TranslateScreen(f0: File, private val locale: String) : Screen() {
                 Row(Modifier.padding(vertical = 8.dp)) {
                     Chip("只看未翻译", onlyMissing) { onlyMissing = !onlyMissing }
                     Chip("用原文填充未翻译", false) { fillMissing() }
+                    Chip("插件翻译", false) { pluginTranslate() }
                 }
             }
             Line()
@@ -529,6 +530,14 @@ class TranslateScreen(f0: File, private val locale: String) : Screen() {
 
     private fun edit(s: ApkEdit.Str) {
         Ui.input(s.name, edits[s.id] ?: s.translated ?: s.base, "原文：" + s.base.take(80)) { v -> edits[s.id] = v }
+    }
+
+    /** MT 翻译插件：翻译当前还没有译文（也没有手改）的字符串。 */
+    private fun pluginTranslate() {
+        val l = list ?: return
+        val todo = l.filter { it.translated == null && it.id !in edits && it.base.isNotBlank() }.associate { it.id to it.base }
+        if (todo.isEmpty()) { Ui.toast("没有未翻译的字符串"); return }
+        io.github.zwsys.yunkit.mtp.MtTranslate.run(todo) { res -> edits.putAll(res) }
     }
 
     private fun fillMissing() {
