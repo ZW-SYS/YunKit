@@ -61,7 +61,29 @@ object FileTypes {
     fun isTextual(k: Kind) = k == Kind.Text || k == Kind.Code || k == Kind.Html
 }
 
+/** Byte progress of a copy: the current file and the whole job (OpenManager 3.8.43 shows both bars). */
+class CopyMeter(val totalBytes: Long, val totalFiles: Int, private val report: (CopyMeter) -> Unit) {
+    var fileName = ""; var fileSize = 0L; var fileDone = 0L; var done = 0L; var files = 0
+    private var last = 0L
+    fun startFile(n: String, size: Long) { fileName = n; fileSize = size; fileDone = 0; files++; push(true) }
+    fun add(n: Long) { fileDone += n; done += n; push(false) }
+    private fun push(force: Boolean) { val t = System.currentTimeMillis(); if (force || t - last > 120) { last = t; report(this) } }
+    val fileFrac get() = if (fileSize <= 0) 1f else (fileDone.toFloat() / fileSize).coerceIn(0f, 1f)
+    val totalFrac get() = if (totalBytes <= 0) 0f else (done.toFloat() / totalBytes).coerceIn(0f, 1f)
+}
+
 object FileOps {
+    /** Set while a copy/move runs so copyInto reports bytes. */
+    @Volatile var meter: CopyMeter? = null
+
+    /** Files and bytes under [fs] (no symlink following). */
+    fun count(fs: List<File>): Pair<Int, Long> {
+        var n = 0; var b = 0L
+        fun walk(f: File) { if (java.nio.file.Files.isSymbolicLink(f.toPath())) { n++; return }; if (f.isDirectory) f.listFiles()?.forEach { walk(it) } else { n++; b += f.length() } }
+        fs.forEach { walk(it) }
+        return n to b
+    }
+
     fun size(b: Long): String = when {
         b < 1024 -> "$b B"
         b < 1024 * 1024 -> String.format(Locale.US, "%.1f KB", b / 1024.0)
@@ -112,7 +134,15 @@ object FileOps {
             src.listFiles()?.forEach { copyInto(it, File(target, it.name), onFile) }
         } else {
             onFile(src.name)
-            src.inputStream().use { i -> target.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+            val m = meter
+            if (m == null) src.inputStream().use { i -> target.outputStream().use { o -> i.copyTo(o, 1 shl 16) } }
+            else {
+                m.startFile(src.name, src.length())
+                src.inputStream().use { i -> target.outputStream().use { o ->
+                    val buf = ByteArray(1 shl 16)
+                    while (true) { if (Thread.currentThread().isInterrupted) throw InterruptedException(); val n = i.read(buf); if (n < 0) break; o.write(buf, 0, n); m.add(n.toLong()) }
+                } }
+            }
             target.setLastModified(src.lastModified())
         }
     }
@@ -167,6 +197,10 @@ object Prefs {
         get() = sp.getString("bookmarks", "")!!.split('\n').filter { it.isNotBlank() }
         set(v) { sp.edit().putString("bookmarks", v.distinct().joinToString("\n")).apply() }
 
+    /** Extra folders the user added to the drawer's 本地 section (添加存储). */
+    var extraStorages: List<String>
+        get() = sp.getString("extraStorages", "")!!.split('\n').filter { it.isNotBlank() }
+        set(v) { sp.edit().putString("extraStorages", v.distinct().joinToString("\n")).apply() }
     fun toggleBookmark(path: String): Boolean {
         val b = bookmarks
         return if (path in b) { bookmarks = b - path; false } else { bookmarks = b + path; true }
@@ -185,6 +219,37 @@ object Prefs {
         set(v) { sp.edit().putBoolean("wrap", v).apply() }
 
     /** Layout: true = both panes side by side (default, as before), false = single pane with the other peeking. */
+    var themeMode: Int
+        get() = sp.getInt("themeMode", 0)
+        set(v) { sp.edit().putInt("themeMode", v).apply() }
+    var accent: Int
+        get() = sp.getInt("accent", 0)
+        set(v) { sp.edit().putInt("accent", v).apply() }
+    /** Drawer tools the user hid with a long press (OpenManager 3.8.42). */
+    var hiddenTools: Set<String>
+        get() = sp.getStringSet("hiddenTools", emptySet())!!
+        set(v) { sp.edit().putStringSet("hiddenTools", v).apply() }
+    /** Collapsed drawer sections. */
+    var collapsed: Set<String>
+        get() = sp.getStringSet("collapsed", emptySet())!!
+        set(v) { sp.edit().putStringSet("collapsed", v).apply() }
+    var lastUpdateCheck: Long
+        get() = sp.getLong("lastUpdateCheck", 0)
+        set(v) { sp.edit().putLong("lastUpdateCheck", v).apply() }
+    var autoUpdateCheck: Boolean
+        get() = sp.getBoolean("autoUpdateCheck", true)
+        set(v) { sp.edit().putBoolean("autoUpdateCheck", v).apply() }
+    var skipVersion: String
+        get() = sp.getString("skipVersion", "")!!
+        set(v) { sp.edit().putString("skipVersion", v).apply() }
+    /** Per-folder sort overrides: "path\tsort\tscope" lines; scope 1 = this folder, 2 = with subfolders. */
+    var folderSorts: List<String>
+        get() = sp.getString("folderSorts", "")!!.split('\n').filter { it.isNotBlank() }
+        set(v) { sp.edit().putString("folderSorts", v.joinToString("\n")).apply() }
+    /** Image / video thumbnails in file lists (default on). */
+    var thumbs: Boolean
+        get() = sp.getBoolean("thumbs", true)
+        set(v) { sp.edit().putBoolean("thumbs", v).apply() }
     var split: Boolean
         get() = sp.getBoolean("split2", true)
         set(v) { sp.edit().putBoolean("split2", v).apply() }
@@ -193,6 +258,22 @@ object Prefs {
         get() = sp.getBoolean("monoIcons", false)
         set(v) { sp.edit().putBoolean("monoIcons", v).apply() }
 
+    /** Sort for [dir]: its own setting, else the nearest parent set "with subfolders", else the global one. */
+    fun sortFor(dir: String?): Int {
+        if (dir == null) return sort
+        val rows = folderSorts.mapNotNull { r -> r.split('\t').takeIf { it.size == 3 }?.let { Triple(it[0], it[1].toIntOrNull() ?: 0, it[2].toIntOrNull() ?: 1) } }
+        rows.firstOrNull { it.first == dir }?.let { return it.second }
+        return rows.filter { it.third == 2 && (dir.startsWith(it.first.trimEnd('/') + "/")) }.maxByOrNull { it.first.length }?.second ?: sort
+    }
+    /** scope 0 = all folders (global), 1 = this folder, 2 = this folder and its subfolders. */
+    fun setSort(dir: String?, s: Int, scope: Int) {
+        val rest = folderSorts.filterNot { it.substringBefore('\t') == dir }
+        if (scope == 0 || dir == null) {
+            sort = s
+            // "all" overrides folder settings, like OpenManager
+            folderSorts = emptyList()
+        } else folderSorts = rest + "$dir\t$s\t$scope"
+    }
     var home: String?
         get() = sp.getString("home", null)
         set(v) { sp.edit().putString("home", v).apply() }

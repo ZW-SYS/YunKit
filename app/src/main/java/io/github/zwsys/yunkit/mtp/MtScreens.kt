@@ -3,6 +3,12 @@ package io.github.zwsys.yunkit.mtp
 import android.app.AlertDialog
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.clip
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -43,9 +49,12 @@ import java.io.File
 // 插件管理
 // ================================================================================================
 
-class MtPluginsScreen : Screen() {
+class MtPluginsScreen(private val startTab: Int = 0) : Screen() {
     private var list by mutableStateOf(MtPlugins.list())
     private var ver by mutableIntStateOf(0)
+    private var tab by mutableIntStateOf(startTab)
+    private var query by mutableStateOf("")
+    private var cat by mutableStateOf("全部")
 
     companion object {
         /** Install flow used by the file manager when a .mtp is tapped. */
@@ -74,50 +83,297 @@ class MtPluginsScreen : Screen() {
             val e = try { MtPlugins.exportsOf(p) } catch (t: Throwable) { return "加载失败：${Ui.errText(t)}" }
             if (e.isEmpty()) return "没有可用的功能（可能是不支持的接口，详情看插件日志）。"
             return e.groupBy { it.kind }.entries.joinToString("\n") { (k, l) -> "$k：" + l.joinToString("、") { it.label } } +
-                "\n\n翻译引擎在 APK「翻译模式」右上角使用；快捷功能 / 菜单在文本编辑器「更多 → 插件」里使用。"
+                "\n\n翻译引擎：APK「翻译模式」里使用。\n快捷功能：文本编辑器底部的 ⚡ 按钮。\n工具菜单：文本编辑器顶栏的拼图按钮，或文件长按 → 更多 → 插件…\n浮动菜单：在编辑器里选中文字后出现。"
         }
+
+        fun kindsOf(p: MtPlugins.Plugin): List<String> = try { MtPlugins.exportsOf(p).map { it.kind }.distinct() } catch (_: Throwable) { emptyList() }
     }
 
     @Composable
     override fun Content() {
         @Suppress("UNUSED_EXPRESSION") ver
-        Page("MT 插件", "兼容 MT 管理器插件 v2 / v3", large = true, actions = {
-            IconBtn(Ic.Plus, "安装 .mtp", {
+        androidx.compose.runtime.LaunchedEffect(Unit) { if (MtStore.items.value == null) MtStore.refresh() }
+        Page("插件与商店", "兼容 MT 管理器插件 v2 / v3", actions = {
+            IconBtn(Ic.Refresh, "刷新商店", { MtStore.refresh(force = true) })
+            IconBtn(Ic.Plus, "导入 .mtp", {
                 Nav.push(PickFileScreen("选择 MT 插件（.mtp）", accept = { it.name.endsWith(".mtp", true) }) { f -> installFile(f) { list = MtPlugins.list() } })
             })
         }) { mod ->
-            LazyColumn(Modifier.fillMaxSize().then(mod)) {
-                if (list.isEmpty()) item {
-                    Centered("还没有安装插件", "点右上角 + 选择 .mtp 文件，或者在文件管理里直接点 .mtp。\n支持翻译引擎、文本编辑器快捷功能 / 工具菜单 / 浮动菜单、插件设置。")
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                val upd = MtStore.updatesFor(list).size
+                TabChip(if (upd > 0) "已安装 · ↑$upd" else "已安装（${list.size}）", tab == 0) { tab = 0 }
+                TabChip("商店", tab == 1) { tab = 1 }
+                TabChip("仓库", tab == 2) { tab = 2 }
+            }
+            when (tab) {
+                0 -> Installed(mod)
+                1 -> Store(mod)
+                else -> Repos(mod)
+            }
+        }
+    }
+
+    @Composable
+    private fun TabChip(t: String, on: Boolean, onClick: () -> Unit) {
+        Text(t, fontSize = 14.sp, color = if (on) androidx.compose.ui.graphics.Color.White else C.Text2, fontWeight = if (on) FontWeight.Medium else FontWeight.Normal,
+            modifier = Modifier.padding(end = 8.dp).background(if (on) C.Blue else C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 7.dp))
+    }
+
+    @Composable
+    private fun PluginIcon(p: MtPlugins.Plugin?, name: String) {
+        val bmp = androidx.compose.runtime.remember(p?.dir?.path) { p?.icon?.let { try { BitmapFactory.decodeFile(it.path)?.asImageBitmap() } catch (_: Throwable) { null } } }
+        if (bmp != null) Image(bmp, null, Modifier.size(46.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)))
+        else Box(Modifier.size(46.dp).background(MtStore.colorFor(name), androidx.compose.foundation.shape.RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Text(name.trim().take(1).uppercase(), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = androidx.compose.ui.graphics.Color.White)
+        }
+    }
+
+    @Composable
+    private fun Tag(t: String) = Text(t, fontSize = 11.sp, color = C.Blue, modifier = Modifier.padding(end = 6.dp, top = 4.dp)
+        .background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp))
+
+    @Composable
+    private fun Installed(mod: Modifier) {
+        LazyColumn(Modifier.fillMaxSize().then(mod), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+            if (list.isEmpty()) item {
+                Centered("还没有安装插件", "去「商店」一键下载，或点右上角 + 导入 .mtp 文件。\n支持翻译引擎、文本编辑器快捷功能 / 工具菜单 / 浮动菜单、插件设置。") {
+                    Spacer(Modifier.height(12.dp)); io.github.zwsys.yunkit.ui.PrimaryButton("打开商店") { tab = 1 }
                 }
-                items(list.size) { i ->
-                    val p = list[i]
-                    Row(Modifier.fillMaxWidth().clickable { menu(p) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                        val bmp = p.icon?.let { try { BitmapFactory.decodeFile(it.path) } catch (_: Throwable) { null } }
-                        if (bmp != null) Image(bmp.asImageBitmap(), null, Modifier.size(40.dp)) else io.github.zwsys.yunkit.ui.FileIcon(io.github.zwsys.yunkit.fs.Kind.Archive, null, 40.dp)
+            }
+            items(list.size) { i ->
+                val p = list[i]
+                val upd = MtStore.updatesFor(list)[p.id]
+                Column(Modifier.fillMaxWidth().background(C.Card, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).clickable { menu(p) }.padding(14.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PluginIcon(p, p.name)
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(p.name, fontSize = 15.sp, color = if (p.enabled) C.Text else C.Text3, fontWeight = FontWeight.Medium)
-                            Text("${p.versionName} · v${p.sdk}" + if (!p.enabled) " · 已停用" else "", fontSize = 12.sp, color = C.Text3)
-                            if (p.description.isNotEmpty()) Text(p.description, fontSize = 12.sp, color = C.Text2, maxLines = 2)
+                            Text(p.name + "  " + p.versionName, fontSize = 15.sp, color = if (p.enabled) C.Text else C.Text3, fontWeight = FontWeight.Medium, maxLines = 1)
+                            if (p.description.isNotEmpty()) Text(p.description, fontSize = 12.sp, color = C.Text2, maxLines = 2, lineHeight = 16.sp)
                         }
+                        if (p.mainPreference != null) IconBtn(Ic.Settings, "设置", { MtPrefs.open(p, null) })
+                        top.yukonga.miuix.kmp.basic.Switch(p.enabled, { on -> MtPlugins.setEnabled(p, on); list = MtPlugins.list() })
+                    }
+                    Row(Modifier.padding(start = 58.dp)) {
+                        Tag("v${p.sdk}")
+                        kindsOf(p).forEach { Tag(it) }
+                        if (!p.enabled) Tag("已停用")
+                    }
+                    if (upd != null) io.github.zwsys.yunkit.ui.PrimaryButton("更新到 ${upd.versionName}", Modifier.fillMaxWidth().padding(top = 10.dp)) { MtStore.install(upd) { list = MtPlugins.list() } }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun Store(mod: Modifier) {
+        val all = MtStore.items.value
+        val cats = listOf("全部") + (all?.map { it.category }?.distinct()?.sorted() ?: emptyList())
+        Column(Modifier.padding(horizontal = 12.dp)) {
+            Box(Modifier.fillMaxWidth().background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) { io.github.zwsys.yunkit.screens.SmallField(query, { query = it }, "搜索插件…") }
+            Row(Modifier.padding(vertical = 8.dp).horizontalScroll(androidx.compose.foundation.rememberScrollState())) { cats.forEach { c -> io.github.zwsys.yunkit.ui.Chip(c, cat == c) { cat = c } } }
+        }
+        when {
+            all == null -> io.github.zwsys.yunkit.ui.Loading(MtStore.status.value.ifEmpty { "正在读取插件仓库…" })
+            all.isEmpty() -> Centered("商店暂时是空的", MtStore.status.value.ifEmpty { "检查网络后点右上角刷新" })
+            else -> {
+                val q = query.trim()
+                val shown = all.filter { (cat == "全部" || it.category == cat) && (q.isEmpty() || it.name.contains(q, true) || it.description.contains(q, true) || it.author.contains(q, true)) }
+                LazyColumn(Modifier.fillMaxSize().then(mod), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                    items(shown.size) { i ->
+                        val it = shown[i]
+                        val inst = list.firstOrNull { p -> p.id == it.id }
+                        Column(Modifier.fillMaxWidth().background(C.Card, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).padding(14.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PluginIcon(inst, it.name)
+                                Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(it.name + if (it.versionName.isNotEmpty()) "  ${it.versionName}" else "", fontSize = 15.sp, color = C.Text, fontWeight = FontWeight.Medium, maxLines = 1)
+                                    Text("${it.category} · ${it.author}", fontSize = 11.sp, color = C.Blue)
+                                    if (it.description.isNotEmpty()) Text(it.description, fontSize = 12.sp, color = C.Text2, maxLines = 3, lineHeight = 16.sp)
+                                }
+                            }
+                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text((if (it.size > 0) io.github.zwsys.yunkit.fs.FileOps.size(it.size) + " · " else "") + (if (it.sdk > 0) "插件 v${it.sdk} · " else "") + "来自 ${it.repo}",
+                                    fontSize = 11.sp, color = C.Text3, modifier = Modifier.weight(1f).clickable { io.github.zwsys.yunkit.MainActivity.openUrl(it.home) }, maxLines = 1)
+                                val label = when {
+                                    inst == null -> "安装"
+                                    it.versionCode > inst.versionCode -> "更新"
+                                    else -> "重新安装"
+                                }
+                                if (inst == null || it.versionCode > inst.versionCode) io.github.zwsys.yunkit.ui.PrimaryButton(label) { MtStore.install(it) { list = MtPlugins.list() } }
+                                else io.github.zwsys.yunkit.ui.SecondaryButton("已安装 ✓") { MtStore.install(it) { list = MtPlugins.list() } }
+                            }
+                        }
+                    }
+                    item {
+                        Text("商店里的插件都由各自作者在 GitHub 公开发布，云匣只帮你从作者的发布页下载，不转存、不修改。插件会在云匣里运行，请只装你信任的。",
+                            fontSize = 11.sp, color = C.Text3, modifier = Modifier.padding(vertical = 12.dp))
                     }
                 }
             }
         }
     }
 
+    @Composable
+    private fun Repos(mod: Modifier) {
+        LazyColumn(Modifier.fillMaxSize().then(mod), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+            item {
+                io.github.zwsys.yunkit.ui.PrimaryButton("添加 GitHub 仓库", Modifier.fillMaxWidth()) {
+                    Ui.input("添加 GitHub 仓库", "", "作者/仓库名，或仓库链接（里面的 Release 或文件里有 .mtp）") { raw ->
+                        val r = MtStore.normalizeRepo(raw) ?: run { Ui.toast("格式不对，例如 guobao2333/MT-Plugin"); return@input }
+                        MtStore.repos = (MtStore.repos + r).distinct(); ver++; MtStore.refresh(force = true); Ui.toast("已添加 $r，正在刷新商店")
+                    }
+                }
+            }
+            item { RepoCard("云匣插件仓库", MtStore.INDEX_REPO, "收录作者公开发布的 MT 插件（${MtStore.items.value?.count { it.fromIndex } ?: 0} 个）", removable = false) }
+            items(MtStore.repos.size) { i ->
+                val r = MtStore.repos[i]
+                RepoCard(r.substringAfter('/'), r, "${MtStore.items.value?.count { it.repo == r && !it.fromIndex } ?: 0} 个插件", removable = true)
+            }
+            item {
+                Text("想把自己的插件放进云匣仓库？在 github.com/ZW-SYS/YunKit 提 Issue 或改 plugins/sources.json。", fontSize = 11.sp, color = C.Text3, modifier = Modifier.padding(vertical = 10.dp))
+            }
+        }
+    }
+
+    @Composable
+    private fun RepoCard(title: String, repo: String, sub: String, removable: Boolean) {
+        Row(Modifier.fillMaxWidth().background(C.Card, androidx.compose.foundation.shape.RoundedCornerShape(16.dp)).clickable { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/$repo") }.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, fontSize = 15.sp, color = C.Text, fontWeight = FontWeight.Medium)
+                Text("github.com/$repo", fontSize = 12.sp, color = C.Blue)
+                Text(sub, fontSize = 11.sp, color = C.Text3)
+            }
+            if (removable) IconBtn(Ic.Delete, "移除", { Ui.confirm("移除仓库 $repo？", "已安装的插件不受影响。", "移除", danger = true) { MtStore.repos = MtStore.repos - repo; ver++; MtStore.refresh(force = true) } }, tint = C.Red)
+        }
+    }
+
     private fun menu(p: MtPlugins.Plugin) {
-        val opts = listOfNotNull(if (p.mainPreference != null) "设置" else null, "功能列表", if (p.enabled) "停用" else "启用", "查看日志", "卸载")
+        val opts = listOfNotNull(if (p.mainPreference != null) "设置" else null, "功能与用法", if (p.enabled) "停用" else "启用", "查看日志", "卸载")
         Ui.choose(p.name, opts) { i ->
             when (opts[i]) {
                 "设置" -> MtPrefs.open(p, null)
-                "功能列表" -> Ui.message(p.name, exportsText(p))
+                "功能与用法" -> Ui.message(p.name, exportsText(p))
                 "停用", "启用" -> { MtPlugins.setEnabled(p, !p.enabled); list = MtPlugins.list() }
                 "查看日志" -> { if (!p.log.exists()) p.log.writeText(""); Nav.push(TextEditorScreen.forFile(p.log, p.name + " 日志", p.log.path, readOnly = true)) }
                 "卸载" -> Ui.confirm("卸载 ${p.name}？", "插件的设置也会一起删除。", "卸载", danger = true) { MtPlugins.uninstall(p); list = MtPlugins.list() }
             }
         }
+    }
+}
+
+/**
+ * 插件商店: the 云匣 plugin index (plugins/index.json in ZW-SYS/YunKit — authors' own GitHub downloads)
+ * plus any GitHub repositories the user adds (their Releases' .mtp assets, else .mtp files in the repo).
+ */
+object MtStore {
+    const val INDEX_REPO = "ZW-SYS/YunKit"
+    class Item(val id: String?, val name: String, val description: String, val versionName: String, val versionCode: Int, val sdk: Int,
+               val size: Long, val author: String, val repo: String, val url: String, val home: String, val fromIndex: Boolean) {
+        val category: String get() {
+            val t = "$name $description"
+            return when {
+                Regex("翻译|Translat|DeepL", RegexOption.IGNORE_CASE).containsMatchIn(t) -> "翻译"
+                Regex("AI|DeepSeek|GPT|Claude|Gemini|智能", RegexOption.IGNORE_CASE).containsMatchIn(t) -> "AI"
+                Regex("编辑|Editor|转换|编码|字符|格式", RegexOption.IGNORE_CASE).containsMatchIn(t) -> "编辑器"
+                else -> "工具"
+            }
+        }
+    }
+
+    val items = mutableStateOf<List<Item>?>(null)
+    val status = mutableStateOf("")
+    private var last = 0L
+
+    var repos: List<String>
+        get() = io.github.zwsys.yunkit.fs.Prefs.getString("mtp_repos")?.split('\n')?.filter { it.isNotBlank() } ?: emptyList()
+        set(v) = io.github.zwsys.yunkit.fs.Prefs.putString("mtp_repos", v.joinToString("\n"))
+
+    fun normalizeRepo(raw: String): String? {
+        val t = raw.trim().removeSuffix("/").removeSuffix(".git")
+        val m = Regex("(?:github\\.com/)?([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)").find(t) ?: return null
+        return m.groupValues[1] + "/" + m.groupValues[2]
+    }
+
+    private val palette = listOf(0xFF3482FF, 0xFF12B886, 0xFFF08C00, 0xFF7048E8, 0xFFE64980, 0xFF0CA678, 0xFF1C7ED6, 0xFFD9480F)
+    fun colorFor(name: String) = androidx.compose.ui.graphics.Color(palette[(name.hashCode() and 0x7fffffff) % palette.size])
+
+    /** installed id → newer store item */
+    fun updatesFor(installed: List<MtPlugins.Plugin>): Map<String, Item> {
+        val l = items.value ?: return emptyMap()
+        return installed.mapNotNull { p -> l.filter { it.id == p.id && it.versionCode > p.versionCode }.maxByOrNull { it.versionCode }?.let { p.id to it } }.toMap()
+    }
+
+    fun refresh(force: Boolean = false) {
+        if (!force && items.value != null && System.currentTimeMillis() - last < 10 * 60_000) return
+        status.value = "正在读取插件仓库…"
+        if (force) items.value = null
+        Ui.scope.launch {
+            try {
+                val out = io {
+                    val r = ArrayList<Item>()
+                    try {
+                        val j = org.json.JSONObject(io.github.zwsys.yunkit.net.Http.getAny(
+                            "https://raw.githubusercontent.com/$INDEX_REPO/main/plugins/index.json",
+                            "https://cdn.jsdelivr.net/gh/$INDEX_REPO@main/plugins/index.json"))
+                        val a = j.getJSONArray("plugins")
+                        for (i in 0 until a.length()) {
+                            val o = a.getJSONObject(i)
+                            r += Item(o.optString("id").ifEmpty { null }, o.optString("name"), o.optString("description"), o.optString("versionName"), o.optInt("versionCode"),
+                                o.optInt("sdk"), o.optLong("size"), o.optString("author"), o.optString("repo"), o.optString("url"), o.optString("home"), true)
+                        }
+                    } catch (t: Throwable) { status.value = "云匣插件仓库读取失败：${Ui.errText(t)}" }
+                    for (repo in repos) try { r += scanRepo(repo) } catch (t: Throwable) { status.value = "$repo 读取失败：${Ui.errText(t)}" }
+                    r.distinctBy { it.url }
+                }
+                items.value = out; last = System.currentTimeMillis()
+                if (out.isNotEmpty()) status.value = ""
+            } catch (t: Throwable) { items.value = emptyList(); status.value = Ui.errText(t) }
+        }
+    }
+
+    /** A user-added repo: newest .mtp per name from its Releases, else the .mtp files in the default branch. */
+    private fun scanRepo(repo: String): List<Item> {
+        val H = io.github.zwsys.yunkit.net.Http
+        val out = ArrayList<Item>()
+        val rels = org.json.JSONArray(H.get("https://api.github.com/repos/$repo/releases?per_page=30", mapOf("Accept" to "application/vnd.github+json")))
+        val seen = HashSet<String>()
+        for (i in 0 until rels.length()) {
+            val rel = rels.getJSONObject(i); val assets = rel.optJSONArray("assets") ?: continue
+            for (k in 0 until assets.length()) {
+                val a = assets.getJSONObject(k); val n = a.optString("name")
+                if (!n.endsWith(".mtp", true)) continue
+                val key = n.substringBeforeLast('.').replace(Regex("[_-]?v?\\d.*$"), "").ifEmpty { n }
+                if (!seen.add(key)) continue
+                out += Item(null, key, rel.optString("name").takeIf { it != key } ?: "", rel.optString("tag_name"), 0, 0, a.optLong("size"),
+                    repo.substringBefore('/'), repo, a.optString("browser_download_url"), "https://github.com/$repo", false)
+            }
+        }
+        if (out.isEmpty()) {
+            val info = org.json.JSONObject(H.get("https://api.github.com/repos/$repo"))
+            val br = info.optString("default_branch", "main")
+            val tree = org.json.JSONObject(H.get("https://api.github.com/repos/$repo/git/trees/$br?recursive=1")).optJSONArray("tree") ?: org.json.JSONArray()
+            for (i in 0 until tree.length()) {
+                val t = tree.getJSONObject(i); val path = t.optString("path")
+                if (!path.endsWith(".mtp", true)) continue
+                out += Item(null, path.substringAfterLast('/').removeSuffix(".mtp"), info.optString("description"), "", 0, 0, t.optLong("size"),
+                    repo.substringBefore('/'), repo, "https://raw.githubusercontent.com/$repo/$br/" + path.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") },
+                    "https://github.com/$repo", false)
+            }
+        }
+        return out
+    }
+
+    fun install(it: Item, after: () -> Unit) = Ui.task("正在下载 ${it.name}…") {
+        val f = File(io.github.zwsys.yunkit.fs.FileOps.cacheDir("mtp-dl"), (it.id ?: it.name).replace(Regex("[^A-Za-z0-9_.\\u4e00-\\u9fa5-]"), "_") + ".mtp")
+        io { io.github.zwsys.yunkit.net.Http.download(it.url, f) { d, t -> Ui.progress(if (t > 0) "${io.github.zwsys.yunkit.fs.FileOps.size(d)} / ${io.github.zwsys.yunkit.fs.FileOps.size(t)}" else io.github.zwsys.yunkit.fs.FileOps.size(d)) } }
+        MtPluginsScreen.installFile(f, after)
     }
 }
 
@@ -156,7 +412,10 @@ object MtPrefs {
         private fun str(v: Any?): CharSequence? {
             val s = v as? CharSequence ?: return null
             val t = s.toString()
-            if (t.startsWith("{") && t.endsWith("}") && local != null) return try { MtReflect.call(local!!, "get", t.substring(1, t.length - 1)) as String } catch (_: Throwable) { t }
+            if (t.length > 2 && t.startsWith("{") && t.endsWith("}")) {
+                if (local != null) try { (MtReflect.call(local!!, "get", t.substring(1, t.length - 1)) as? String)?.let { if (it != t && it.isNotEmpty()) return it } } catch (_: Throwable) {}
+                if (s is String) return MtPlugins.res(p, t)   // MT: only String is localised, other CharSequences stay verbatim
+            }
             return s
         }
 
@@ -225,7 +484,7 @@ object MtPrefs {
                     "getKey" -> it.key; "getTitle" -> it.title; "getSummary" -> it.summary
                     "isEnabled" -> it.enabled; "setEnabled" -> { it.enabled = a[0] as Boolean; tick++; null }
                     "isVisible" -> it.visible; "setVisible" -> { it.visible = a[0] as Boolean; tick++; null }
-                    "setTitle" -> { it.title = a[0] as CharSequence; tick++; null }
+                    "setTitle" -> { it.title = str(a[0]) ?: ""; tick++; null }
                     "setSummary" -> { it.summary = a[0] as CharSequence?; tick++; null }
                     else -> MtReflect.objectMethod(px, m, a) { "PreferenceItem" }.takeIf { r -> r !== MtReflect.NO } ?: MtReflect.default(m, px)
                 }
@@ -302,7 +561,13 @@ object MtTranslate {
         if (texts.isEmpty()) { Ui.toast("没有需要翻译的字符串"); return }
         MtDialogs.registerServices()
         val engines = MtPlugins.all(MtPlugins.KIND_TRANSLATE)
-        if (engines.isEmpty()) { Ui.confirm("没有翻译插件", "先安装 MT 翻译插件（.mtp），比如 MT 官方的百度 / 谷歌 / 必应翻译插件。", "插件管理") { Nav.push(MtPluginsScreen()) }; return }
+        if (engines.isEmpty()) {
+            val installed = MtPlugins.list()
+            if (installed.isEmpty()) Ui.confirm("还没有安装插件", "插件翻译需要带「翻译引擎」的 MT 插件，比如 DeepLX 翻译。可以在商店里直接下载。", "去商店") { Nav.push(MtPluginsScreen(startTab = 1)) }
+            else Ui.confirm("已装的插件里没有翻译引擎", "你装了 ${installed.size} 个插件（" + installed.take(3).joinToString("、") { it.name } + (if (installed.size > 3) "…" else "") +
+                "），但它们都不提供翻译引擎（可能是编辑器插件或已停用）。要用插件翻译，请再装一个翻译插件，比如商店里的 DeepLX 翻译。", "去商店") { Nav.push(MtPluginsScreen(startTab = 1)) }
+            return
+        }
         Ui.choose("选择翻译引擎（${texts.size} 条）", engines.map { it.label + " · " + it.plugin.name }) { i ->
             val e = engines[i]; val o = e.obj
             fun name(code: String) = try { MtReflect.call(o, "getLanguageDisplayName", code)?.toString()?.takeIf { it.isNotEmpty() && it != code } } catch (_: Throwable) { null } ?: MtLocal.LANGUAGE_NAMES[code] ?: code
@@ -377,29 +642,42 @@ interface MtEditorAccess {
 }
 
 object MtEditor {
-    fun menu(ed: MtEditorAccess) {
+    /** Installed editor plugins (cached per editor session by the caller). */
+    fun editorExports(): List<MtPlugins.Export> = try {
+        MtPlugins.all(MtPlugins.KIND_FUNCTION) + MtPlugins.all(MtPlugins.KIND_TOOL_MENU) + MtPlugins.all(MtPlugins.KIND_FLOATING_MENU)
+    } catch (_: Throwable) { emptyList() }
+
+    fun visible(e: MtPlugins.Export, ed: MtEditorAccess): Boolean =
+        e.kind == MtPlugins.KIND_FUNCTION || try { MtReflect.call(e.obj, "checkVisible", editorProxy(ed)) as? Boolean ?: true } catch (_: Throwable) { true }
+
+    /** Everything the editor toolbar's 插件 button offers (MT: 工具菜单 + 快捷功能). */
+    fun menu(ed: MtEditorAccess, only: Set<String>? = null) {
         MtDialogs.registerServices()
-        val all = MtPlugins.all(MtPlugins.KIND_FUNCTION) + MtPlugins.all(MtPlugins.KIND_TOOL_MENU) + MtPlugins.all(MtPlugins.KIND_FLOATING_MENU)
-        if (all.isEmpty()) { Ui.confirm("没有编辑器插件", "安装带「文本编辑器快捷功能 / 工具菜单 / 浮动菜单」的 MT v3 插件后会出现在这里。", "插件管理") { Nav.push(MtPluginsScreen()) }; return }
+        val all = editorExports().filter { only == null || it.kind in only }
+        if (all.isEmpty()) { Ui.confirm("没有编辑器插件", "安装带「文本编辑器快捷功能 / 工具菜单 / 浮动菜单」的 MT v3 插件后会出现在这里。可以在「插件与商店 → 商店」里直接下载。", "去商店") { Nav.push(MtPluginsScreen(startTab = 1)) }; return }
+        val usable = all.filter { visible(it, ed) }
+        if (usable.isEmpty()) { Ui.toast("当前没有可用的插件功能（有的需要先选中文本）"); return }
+        Ui.choose("插件", usable.map { "${it.label}  ·  ${it.kind}" }) { i -> run(usable[i], ed) }
+    }
+
+    /** Runs one plugin entry on the editor, the way MT does for each kind. */
+    fun run(e: MtPlugins.Export, ed: MtEditorAccess) {
+        MtDialogs.registerServices()
         val proxy = editorProxy(ed)
-        val usable = all.filter { e -> e.kind == MtPlugins.KIND_FUNCTION || try { MtReflect.call(e.obj, "checkVisible", proxy) as? Boolean ?: true } catch (_: Throwable) { true } }
-        Ui.choose("插件", usable.map { "${it.label}  ·  ${it.kind}" }) { i ->
-            val e = usable[i]
-            val ui = MtUi(MtPlugins.context(e.plugin) as bin.mt.plugin.api.PluginContext)
-            try {
-                if (e.kind != MtPlugins.KIND_FUNCTION) { MtReflect.call(e.obj, "onMenuClick", ui.pluginUI, proxy); return@choose }
-                val view = MtReflect.call(e.obj, "buildOptionsView", ui.pluginUI, null)
-                if (view == null) { MtReflect.call(e.obj, "doFunction", ui.pluginUI, proxy, null); return@choose }
-                AlertDialog.Builder(ui.themed).setTitle(e.label).setView(ui.hostView(view)).setNegativeButton("取消", null)
-                    .setPositiveButton("执行") { _, _ ->
-                        try {
-                            val data = MtReflect.call(e.obj, "getOptionsData", ui.pluginUI, view)
-                            val failed = try { data != null && data === Class.forName("bin.mt.plugin.api.editor.TextEditorFunction").getField("VALIDATION_FAILED").get(null) } catch (_: Throwable) { false }
-                            if (!failed) MtReflect.call(e.obj, "doFunction", ui.pluginUI, proxy, data)
-                        } catch (t: Throwable) { MtPlugins.log(e.plugin, "doFunction", t); Ui.error(t) }
-                    }.show()
-            } catch (t: Throwable) { MtPlugins.log(e.plugin, e.kind, t); Ui.error(t) }
-        }
+        val ui = MtUi(MtPlugins.context(e.plugin) as bin.mt.plugin.api.PluginContext)
+        try {
+            if (e.kind != MtPlugins.KIND_FUNCTION) { MtReflect.call(e.obj, "onMenuClick", ui.pluginUI, proxy); return }
+            val view = MtReflect.call(e.obj, "buildOptionsView", ui.pluginUI, null)
+            if (view == null) { MtReflect.call(e.obj, "doFunction", ui.pluginUI, proxy, null); return }
+            AlertDialog.Builder(ui.themed).setTitle(e.label).setView(ui.hostView(view)).setNegativeButton("取消", null)
+                .setPositiveButton("执行") { _, _ ->
+                    try {
+                        val data = MtReflect.call(e.obj, "getOptionsData", ui.pluginUI, view)
+                        val failed = try { data != null && data === Class.forName("bin.mt.plugin.api.editor.TextEditorFunction").getField("VALIDATION_FAILED").get(null) } catch (_: Throwable) { false }
+                        if (!failed) MtReflect.call(e.obj, "doFunction", ui.pluginUI, proxy, data)
+                    } catch (t: Throwable) { MtPlugins.log(e.plugin, "doFunction", t); Ui.error(t) }
+                }.show()
+        } catch (t: Throwable) { MtPlugins.log(e.plugin, e.kind, t); Ui.error(t) }
     }
 
     fun editorProxy(ed: MtEditorAccess): Any {

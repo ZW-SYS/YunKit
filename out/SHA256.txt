@@ -1,2 +1,2 @@
-c1ea4e56323315378382e4ca32db11bee5f5176b3892388e288fe3b2a0c0f442  YunKit-1.3.1-signed.apk
-de637a319ee4a14e5e117df29d2d167df35a26cf9676488ebb05159e95d6800e  YunKit-1.3.1-unsigned-aligned.apk
+59392d204ce7a8fbde2329a25de3e51cebe5f194af63ea29dd60ab67407d1346  YunKit-1.4.0-unsigned-aligned.apk
+30217724 bytes

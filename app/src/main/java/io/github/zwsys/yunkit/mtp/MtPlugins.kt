@@ -37,8 +37,33 @@ object MtPlugins {
 
     /** One usable thing a plugin exports. [kind] is one of the KIND_ constants. */
     class Export(val plugin: Plugin, val className: String, val kind: String, val obj: Any) {
-        val label: String get() = try { MtReflect.call(obj, "name")?.toString() ?: className.substringAfterLast('.') } catch (_: Throwable) { className.substringAfterLast('.') }
+        val label: String get() = try { (MtReflect.call(obj, "name") as? CharSequence)?.let { MtPlugins.res(plugin, it) }?.ifBlank { null } ?: className.substringAfterLast('.') } catch (_: Throwable) { className.substringAfterLast('.') }
     }
+
+    private val strCache = HashMap<String, Pair<MtLocal, MtLocal>>()
+
+    /** MT's rule: a text that is exactly {key} or {pack:key} is looked up in the plugin's language packs (then in every pack it ships). */
+    fun res(p: Plugin, v: CharSequence?): String {
+        val t = v?.toString() ?: return ""
+        if (!(t.length > 2 && t.startsWith("{") && t.endsWith("}"))) return t
+        val key = t.substring(1, t.length - 1)
+        val (main, any) = strCache.getOrPut(p.dir.path) {
+            val all = (listOf(File(p.dir, "assets"), p.dir) + (File(p.dir, "assets").listFiles()?.filter { it.isDirectory } ?: emptyList()))
+                .flatMap { d -> d.listFiles()?.filter { it.name.endsWith(".mtl", true) }?.map { it.name.dropLast(4).substringBefore('-') } ?: emptyList() }.distinct()
+            MtLocal.load(p.dir, listOf("strings", "String")) to MtLocal.load(p.dir, all.ifEmpty { listOf("strings") })
+        }
+        if (key.contains(':')) {
+            val pack = key.substringBefore(':'); val k = key.substringAfter(':')
+            if (pack == "lang") return MtLocal.LANGUAGE_NAMES[k] ?: k
+            return MtLocal.load(p.dir, listOf(pack)).get(k) ?: t
+        }
+        return main.get(key) ?: any.get(key) ?: BUILTIN[key] ?: t
+    }
+
+    /** MT's built-in strings plugins may use without defining them. */
+    val BUILTIN = mapOf("ok" to "确定", "cancel" to "取消", "close" to "关闭", "tip" to "提示", "notice" to "提示", "information" to "提示", "warning" to "警告",
+        "error" to "错误", "loading" to "正在加载…", "preparing" to "正在准备…", "reloading" to "正在重新加载…", "processing" to "正在处理…", "canceling" to "正在取消…",
+        "press_again_to_cancel" to "再按一次取消操作", "out_of_memory_error" to "运行内存不足", "dual_progress_dialog_total" to "总进度")
 
     const val KIND_TRANSLATE = "翻译引擎"
     const val KIND_FUNCTION = "快捷功能"
@@ -83,7 +108,8 @@ object MtPlugins {
         val j = parseLenient(mf.readText())
         val id = j.optString("pluginID").ifEmpty { throw IOException("manifest.json 里没有 pluginID") }
         val ls = MtLocal.load(dir, listOf("strings", "String"))
-        fun res(v: String) = if (v.startsWith("{") && v.endsWith("}")) ls.get(v.substring(1, v.length - 1)) ?: v else v
+        val anyPacks = MtLocal.load(dir, (listOf(File(dir, "assets"), dir).flatMap { d -> d.listFiles()?.filter { it.name.endsWith(".mtl", true) }?.map { it.name.dropLast(4).substringBefore('-') } ?: emptyList() }).distinct().ifEmpty { listOf("strings") })
+        fun res(v: String) = if (v.length > 2 && v.startsWith("{") && v.endsWith("}")) { val k = v.substring(1, v.length - 1); ls.get(k) ?: anyPacks.get(k) ?: BUILTIN[k] ?: v } else v
         val ifs = j.optJSONArray("interfaces") ?: JSONArray()
         return Plugin(id, res(j.optString("name", id)), res(j.optString("description", "")), j.optString("versionName", ""), j.optInt("versionCode", 0),
             j.optInt("pluginSdkVersion", 2), dir, (0 until ifs.length()).map { ifs.getString(it) }, j.optString("mainPreference").ifEmpty { null })
@@ -99,8 +125,9 @@ object MtPlugins {
         val tmp = File(YunKitApp.app.cacheDir, "mtp-peek/" + System.nanoTime()).apply { mkdirs() }
         try {
             ZipFile(mtp).use { z ->
-                for (name in listOf("manifest.json", "strings.mtl", "String.mtl", "strings-zh-CN.mtl", "String-zh-CN.mtl", "assets/strings.mtl", "assets/String.mtl", "assets/strings-zh-CN.mtl", "assets/String-zh-CN.mtl")) {
-                    val e = z.getEntry(name) ?: continue
+                for (e in z.entries().toList().filter { !it.isDirectory && (it.name == "manifest.json" || it.name.endsWith(".mtl", true) || it.name in setOf("icon.png", "icon.jpg", "icon.webp")) }) {
+                    val name = e.name
+                    if (name.contains("..")) continue
                     File(tmp, name).apply { parentFile?.mkdirs() }.outputStream().use { o -> z.getInputStream(e).use { it.copyTo(o) } }
                 }
             }
@@ -145,7 +172,7 @@ object MtPlugins {
 
     fun setEnabled(p: Plugin, on: Boolean) { val f = File(p.dir, ".disabled"); if (on) f.delete() else f.writeText("") }
 
-    private fun unload(id: String) { loaders.remove(id); exports.remove(id) }
+    private fun unload(id: String) { loaders.remove(id); exports.remove(id); strCache.clear() }
 
     // ---------------------------------------------------------------- loading
 
@@ -283,29 +310,52 @@ object MtReflect {
 /** .mtl language files: "key: value" per line, # comments. Looked up by language-country, then language, then default. */
 class MtLocal(val name: String, private val maps: Map<String, Map<String, String>>) {
     companion object {
-        fun parse(text: String): Map<String, String> {
+        fun parse(text0: String): Map<String, String> {
             val m = LinkedHashMap<String, String>()
             var lastKey: String? = null
+            var cont = false   // previous line ended with a continuation backslash
+            val text = text0.removePrefix("\uFEFF")
             for (raw in text.lineSequence()) {
-                val line = raw.trimEnd()
+                val line = raw.trimEnd('\r', ' ', '\t')
+                if (cont && lastKey != null) {
+                    val piece = line.trim()
+                    cont = piece.endsWith("\\") && !piece.endsWith("\\\\")
+                    m[lastKey] = m[lastKey] + unescape(if (cont) piece.dropLast(1) else piece)
+                    continue
+                }
                 if (line.isBlank() || line.trimStart().startsWith("#")) { lastKey = null; continue }
                 val i = line.indexOf(':')
                 if (i <= 0 || line[0].isWhitespace()) { if (lastKey != null) m[lastKey] = m[lastKey] + "\n" + line.trim(); continue }
                 val k = line.substring(0, i).trim(); var v = line.substring(i + 1).trim()
-                v = v.replace("\\n", "\n").replace("\\t", "\t")
-                m[k] = v; lastKey = k
+                cont = v.endsWith("\\") && !v.endsWith("\\\\")
+                if (cont) v = v.dropLast(1)
+                m[k] = unescape(v); lastKey = k
             }
             return m
         }
 
+        private fun unescape(v: String): String {
+            if (!v.contains('\\')) return v
+            val sb = StringBuilder(v.length); var i = 0
+            while (i < v.length) {
+                val c = v[i]
+                if (c == '\\' && i + 1 < v.length) {
+                    when (v[i + 1]) { 'n' -> sb.append('\n'); 't' -> sb.append('\t'); 'r' -> sb.append('\r'); '\\' -> sb.append('\\'); else -> { sb.append(c); sb.append(v[i + 1]) } }
+                    i += 2
+                } else { sb.append(c); i++ }
+            }
+            return sb.toString()
+        }
+
         fun load(dir: File, names: List<String>, langDir: File? = null): MtLocal {
             val maps = LinkedHashMap<String, MutableMap<String, String>>()
-            val dirs = listOfNotNull(langDir, File(dir, "assets"), dir)
+            // assets/, assets/<sub>/ and the plugin root; names match case-insensitively (strings / String / Strings)
+            val dirs = listOfNotNull(langDir, File(dir, "assets"), dir) + (File(dir, "assets").listFiles()?.filter { it.isDirectory } ?: emptyList())
             for (d in dirs) for (f in d.listFiles() ?: emptyArray()) {
-                if (!f.name.endsWith(".mtl")) continue
-                val base = f.name.removeSuffix(".mtl")
-                val n = names.firstOrNull { base == it || base.startsWith("$it-") } ?: continue
-                val lang = base.removePrefix(n).removePrefix("-")
+                if (!f.name.endsWith(".mtl", true)) continue
+                val base = f.name.dropLast(4)
+                val n = names.firstOrNull { base.equals(it, true) || base.startsWith("$it-", true) } ?: continue
+                val lang = base.substring(n.length).removePrefix("-")
                 try { maps.getOrPut(lang) { LinkedHashMap() }.putAll(parse(f.readText())) } catch (_: Exception) {}
             }
             return MtLocal(names.first(), maps)

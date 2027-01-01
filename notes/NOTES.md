@@ -136,3 +136,11 @@ Arsc++ / AXML 深度编辑、XML 翻译、RES 混淆、DEX 对抗、十六进制
 - **bug 修复**：FileOps.copyInto 遇符号链接用 Os.readlink/Os.symlink 重建（失败且是目录则跳过）；dirSize 不跟随链接；rename 只改大小写时经临时名中转；move 禁止移动到自身（dstDir == src）。MessageDialog 支持多个 extra 按钮。
 - **测试**：app/src/test/.../ApkEditTest.kt（5 项，全部通过）：快速编辑 + 克隆（签名后 SDK apksigner 通过、aapt2 包名为 .clone）、组件与清单（加 VIBRATE 权限往返、坏 XML 报错不写文件）、翻译模式（ja 写入后可读回）、AntiSplit（只含 base 的 .apks）+ 反编译 / 改一个 smali / 回编译、Toast 注入 / 重复注入 / 移除（d8 能重新读入注入后的 dex）。**未用真实多 split 的 .apks 测过 AntiSplit**。
 - 依然**未在真机上运行**；重点看：大 APK 反编译的内存与耗时（APKEditor 在设备上跑 baksmali）、android.util.Xml 解析器对清单编码是否与 kxml2 一致、默认密钥签名后安装。
+
+## 1.4.0 架构笔记
+- 外观：ui/Theme.kt `Look`（mode 0 跟随 / 1 浅 / 2 深，accent 下标）→ Prefs.themeMode / accent；Miuix light/darkColorScheme(primary=…)。
+- 侧边栏：screens/FileManager.kt `Drawer()`，工具列表 `tools()`（id 用于隐藏，Prefs.hiddenTools；折叠 Prefs.collapsed；添加存储 Prefs.extraStorages）。彩蛋 `TripleTap`（ui/Gestures.kt）→ screens/Egg.kt `MissingChildrenScreen`（解析 baobeihuijia.com/bbhj 首页 person-image 块，仅 contents/3、4；备用 jsDelivr wumisc/antiburn-missing-kids kids.json）。
+- 更新：net/Updater.kt（api.github.com releases/latest，备用仓库根目录 update.json 经 jsDelivr）。每次发版要改 update.json。
+- 插件商店：mtp/MtScreens.kt `MtStore`（plugins/index.json + 用户添加的仓库；index 由 scripts/update-plugin-index.py 生成，来源 plugins/sources.json）。插件字符串解析 `MtPlugins.res()`。编辑器入口 `MtEditor.run/menu`，TextEditorScreen.afterLoad。
+- 打开方式：screens/OpenWith.kt；搜索：screens/Search.kt；磁盘分析：screens/DiskUsage.kt；分享接收：screens/Incoming.kt + Manifest activity-alias SaveToYunKit；LocalSend：net/LocalSend.kt + screens/LocalSendScreen.kt（接收用 HTTP 协议，端口 53317）。
+- 缩略图：ui/FileIcons.kt `Thumbs`（Prefs.thumbs）。复制进度：fs `CopyMeter` + Ui.busyBars。SMB：net/Remote.kt PipelinedSmbStream（>4MB 文件 6 路并行 512KB）。

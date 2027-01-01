@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-app logo (drawer header, 关于): the launcher icon on a rounded square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M24,0 h60 a24,24 0 0 1 24,24 v60 a24,24 0 0 1 -24,24 h-60 a24,24 0 0 1 -24,-24 v-60 a24,24 0 0 1 24,-24 z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="108" android:endY="108">
+                <item android:offset="0" android:color="#FF3D8BFF"/>
+                <item android:offset="1" android:color="#FF1A5FE0"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+    <group android:scaleX="1.25" android:scaleY="1.25" android:pivotX="54" android:pivotY="60">
+        <path android:fillColor="#FFFFFF" android:pathData="M34,74 L76,74 A10,10 0 0 0 76,54 A16,16 0 0 0 46,46 A12,12 0 0 0 34,74 Z"/>
+        <path android:fillColor="#2A74F5" android:pathData="M45,56 h20 a2,2 0 0 1 2,2 v3 h-24 v-3 a2,2 0 0 1 2,-2 z"/>
+        <path android:fillColor="#2A74F5" android:pathData="M44.5,62.5 h21 v6.5 a2.5,2.5 0 0 1 -2.5,2.5 h-16 a2.5,2.5 0 0 1 -2.5,-2.5 z"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M53.2,64 h3.6 a1.2,1.2 0 0 1 0,2.4 h-3.6 a1.2,1.2 0 0 1 0,-2.4 z"/>
+    </group>
+</vector>

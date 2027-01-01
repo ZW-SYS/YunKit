@@ -84,3 +84,14 @@ fun CompactBar(title: String, subtitle: String?, onBack: () -> Unit = { Nav.pop(
         actions()
     }
 }
+
+/** Three taps within 1.2 s → [onTriple] (the 云匣 logo easter egg). */
+class TripleTap(private val onTriple: () -> Unit) {
+    private var times = LongArray(3)
+    private var i = 0
+    fun tap() {
+        val now = System.currentTimeMillis()
+        times[i % 3] = now; i++
+        if (i >= 3 && now - times[i % 3] < 1200) { i = 0; times = LongArray(3); onTriple() }
+    }
+}

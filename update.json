@@ -1,0 +1,7 @@
+{
+ "version": "1.4.0",
+ "code": 11,
+ "notes": "侧边栏重做（图标、深浅色、主题色）、插件商店、打开方式、缩略图、LocalSend 互传、检查更新等，详见发布页。",
+ "apk": "https://github.com/ZW-SYS/YunKit/releases/download/v1.4.0/YunKit-1.4.0-signed.apk",
+ "page": "https://github.com/ZW-SYS/YunKit/releases/tag/v1.4.0"
+}

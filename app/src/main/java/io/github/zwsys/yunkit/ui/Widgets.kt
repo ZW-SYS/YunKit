@@ -256,7 +256,13 @@ fun BusyOverlay(msg: String, progress: String?) {
         Column(Modifier.background(C.Card, RoundedCornerShape(20.dp)).padding(24.dp).width(260.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             InfiniteProgressIndicator(color = C.Blue, size = 30.dp)
             MText(msg, fontSize = 15.sp, color = C.Text, modifier = Modifier.padding(top = 14.dp))
-            if (progress != null) MText(progress, fontSize = 12.sp, color = C.Text3, maxLines = 2, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.padding(top = 4.dp))
+            val bars = Ui.busyBars.value
+            if (bars != null) {
+                MText(bars.file, fontSize = 12.sp, color = C.Text2, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.padding(top = 10.dp).fillMaxWidth())
+                androidx.compose.material3.LinearProgressIndicator(progress = { bars.fileFrac }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), color = C.Blue, trackColor = C.Fill)
+                MText(bars.totalText, fontSize = 12.sp, color = C.Text3, modifier = Modifier.padding(top = 10.dp).fillMaxWidth())
+                androidx.compose.material3.LinearProgressIndicator(progress = { bars.totalFrac }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp), color = C.Blue, trackColor = C.Fill)
+            } else if (progress != null) MText(progress, fontSize = 12.sp, color = C.Text3, maxLines = 2, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(12.dp))
             TextButton("取消", { Ui.busyJob?.cancel() }, modifier = Modifier.fillMaxWidth())
         }

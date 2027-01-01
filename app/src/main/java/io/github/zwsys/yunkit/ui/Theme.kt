@@ -7,6 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -57,11 +59,50 @@ private val typo = Typography(
  * Miuix theme following the system dark mode. A Material3 theme is nested inside with colours mapped
  * from the Miuix scheme, so the few remaining Material3 pieces (plain Text, selection handles) match.
  */
+/**
+ * Appearance chosen in the drawer header (sun / moon) and in 设置: light, dark or follow the system,
+ * plus an accent colour. Saved in Prefs; changes apply at once.
+ */
+object Look {
+    /** 0 = follow system, 1 = light, 2 = dark. */
+    var mode by androidx.compose.runtime.mutableIntStateOf(io.github.zwsys.yunkit.fs.Prefs.themeMode)
+        private set
+    var accent by androidx.compose.runtime.mutableIntStateOf(io.github.zwsys.yunkit.fs.Prefs.accent)
+        private set
+    fun chooseMode(m: Int) { mode = m; io.github.zwsys.yunkit.fs.Prefs.themeMode = m }
+    fun chooseAccent(i: Int) { accent = i.coerceIn(0, accents.lastIndex); io.github.zwsys.yunkit.fs.Prefs.accent = accent }
+    /** name, light colour, dark colour */
+    val accents = listOf(
+        Triple("云匣蓝", Color(0xFF3482FF), Color(0xFF3482FF)),
+        Triple("天青", Color(0xFF0A9BB5), Color(0xFF2CC2DB)),
+        Triple("竹绿", Color(0xFF1E9E5A), Color(0xFF35C57A)),
+        Triple("琥珀", Color(0xFFD9822B), Color(0xFFF0A04B)),
+        Triple("中国红", Color(0xFFD7263D), Color(0xFFF04E61)),
+        Triple("樱粉", Color(0xFFD8578C), Color(0xFFF07AAA)),
+        Triple("紫罗兰", Color(0xFF7B5CE5), Color(0xFF9C84F2)),
+        Triple("墨灰", Color(0xFF4B5563), Color(0xFF9CA3AF)),
+    )
+}
+
 @Composable
 fun YunKitTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+    val sys = isSystemInDarkTheme()
+    val dark = when (Look.mode) { 1 -> false; 2 -> true; else -> sys }
     SyntaxColors.dark = dark
-    val mx = remember(dark) { if (dark) miuixDark() else miuixLight() }
+    val acc = Look.accent
+    val mx = remember(dark, acc) {
+        val a = Look.accents[acc.coerceIn(0, Look.accents.lastIndex)]
+        val c = if (dark) a.third else a.second
+        if (acc == 0) { if (dark) miuixDark() else miuixLight() }
+        else if (dark) miuixDark(primary = c, primaryVariant = c, primaryContainer = c.copy(alpha = 0.85f), disabledPrimary = c.copy(alpha = 0.4f), disabledPrimaryButton = c.copy(alpha = 0.4f), disabledPrimarySlider = c.copy(alpha = 0.4f))
+        else miuixLight(primary = c, primaryVariant = c, primaryContainer = c.copy(alpha = 0.85f), disabledPrimary = c.copy(alpha = 0.35f), disabledPrimaryButton = c.copy(alpha = 0.35f), disabledPrimarySlider = c.copy(alpha = 0.35f))
+    }
+    androidx.compose.runtime.LaunchedEffect(dark) {
+        io.github.zwsys.yunkit.MainActivity.activity()?.let { a ->
+            val c = androidx.core.view.WindowCompat.getInsetsController(a.window, a.window.decorView)
+            c.isAppearanceLightStatusBars = !dark; c.isAppearanceLightNavigationBars = !dark
+        }
+    }
     MiuixTheme(colors = mx) {
         val m = remember(dark) {
             val base = if (dark) androidx.compose.material3.darkColorScheme() else androidx.compose.material3.lightColorScheme()

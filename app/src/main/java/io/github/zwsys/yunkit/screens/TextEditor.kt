@@ -6,6 +6,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -335,6 +338,7 @@ class TextEditorScreen(
                 if (t.length > EDIT_LIMIT) { big = true; lines = io { t.split('\n') } } else value = TextFieldValue(t)
                 loaded = true
                 applyPendingLine()
+                if (!big) afterLoad?.let { a -> afterLoad = null; a(mtAccess) }
             } catch (e: Throwable) { loadError = Ui.errText(e) }
         }
         Column(Modifier.fillMaxSize().background(C.Card).imePadding()) {
@@ -343,6 +347,7 @@ class TextEditorScreen(
                     IconBtn(Ic.Undo, "撤销", { undo.removeLastOrNull()?.let { redo.addLast(value); value = it; dirty = true } }, enabled = undo.isNotEmpty())
                     IconBtn(Ic.Redo, "重做", { redo.removeLastOrNull()?.let { undo.addLast(value); value = it; dirty = true } }, enabled = redo.isNotEmpty())
                 }
+                if (!big && mtExports.isNotEmpty()) IconBtn(Ic.Puzzle, "插件", { io.github.zwsys.yunkit.mtp.MtEditor.menu(mtAccess) })
                 IconBtn(Ic.Search, "查找", { showFind = !showFind })
                 if (!readOnly) IconBtn(Ic.Save, "保存", { save() }, tint = if (dirty || newDocDir != null) C.Blue else C.Text)
                 IconBtn(Ic.More, "更多", {
@@ -381,6 +386,7 @@ class TextEditorScreen(
             }
             io.github.zwsys.yunkit.ui.ZoomBadge(font / 13f, Modifier.align(androidx.compose.ui.Alignment.Center))
             }
+            if (loaded && !big && value.selection.length > 0) FloatingPlugins()
             if (loaded && !big && !readOnly) SymbolBar()
         }
     }
@@ -400,9 +406,43 @@ class TextEditorScreen(
         }
     }
 
-    /** MT-style quick symbol row above the keyboard. */
+    /** Run once the text is in the editor (file menu → 插件 → an MT plugin). */
+    var afterLoad: ((io.github.zwsys.yunkit.mtp.MtEditorAccess) -> Unit)? = null
+
+    /** MT plugins for this editor, loaded once when the editor opens. */
+    private val mtExports: List<io.github.zwsys.yunkit.mtp.MtPlugins.Export> by lazy { io.github.zwsys.yunkit.mtp.MtEditor.editorExports() }
+
+    /** MT's 浮动菜单: shown while text is selected, one chip per floating-menu plugin entry. */
+    @Composable
+    private fun FloatingPlugins() {
+        val fl = mtExports.filter { it.kind == io.github.zwsys.yunkit.mtp.MtPlugins.KIND_FLOATING_MENU }
+        if (fl.isEmpty()) return
+        androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().background(C.Fill).padding(horizontal = 6.dp, vertical = 4.dp)) {
+            items(fl.size) { k ->
+                val e = fl[k]
+                Row(Modifier.padding(end = 6.dp).background(C.Card, androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    .clickable { io.github.zwsys.yunkit.mtp.MtEditor.run(e, mtAccess) }.padding(horizontal = 12.dp, vertical = 6.dp),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    androidx.compose.material3.Icon(Ic.Puzzle, null, tint = C.Blue, modifier = Modifier.size(14.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text(e.label, fontSize = 13.sp, color = C.Text)
+                }
+            }
+        }
+    }
+
+    /** MT-style quick symbol row above the keyboard; plugin 快捷功能 come first. */
     @Composable
     private fun SymbolBar() {
+        val fns = mtExports.filter { it.kind == io.github.zwsys.yunkit.mtp.MtPlugins.KIND_FUNCTION }
+        if (fns.isNotEmpty()) androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().background(C.Card).padding(horizontal = 6.dp, vertical = 3.dp)) {
+            items(fns.size) { k ->
+                val e = fns[k]
+                Text("⚡" + e.label, fontSize = 13.sp, color = C.Blue, maxLines = 1,
+                    modifier = Modifier.padding(end = 6.dp).background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                        .clickable { io.github.zwsys.yunkit.mtp.MtEditor.run(e, mtAccess) }.padding(horizontal = 10.dp, vertical = 5.dp))
+            }
+        }
         val syms = listOf("⇥", "{", "}", "(", ")", ";", "=", "\"", "'", "<", ">", "/", "[", "]", ":", ",", ".", "+", "-", "*", "&", "|", "!", "?", "#", "$", "_", "%")
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().background(C.Card)) {
             items(syms.size) { k ->

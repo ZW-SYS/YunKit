@@ -66,83 +66,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** Image viewer: decoded with sampling to the screen size, pinch to zoom, drag to pan. */
-/** Recursive name search (substring or regex), optionally also inside small text files. */
-class SearchScreen(private val root: File, private val reveal: (File) -> Unit) : Screen() {
-    private var q by mutableStateOf("")
-    private var regex by mutableStateOf(false)
-    private var content by mutableStateOf(false)
-    private val results = mutableStateListOf<File>()
-    private var running by mutableStateOf(false)
-    private var scanned by mutableStateOf(0)
-    private var job: Job? = null
-
-    override fun onClose() { job?.cancel() }
-
-    private fun start() {
-        job?.cancel()
-        results.clear(); scanned = 0
-        if (q.isBlank()) return
-        val re = try { if (regex) Regex(q, RegexOption.IGNORE_CASE) else null } catch (e: Exception) { Ui.toast("正则表达式有误"); return }
-        val query = q; val inContent = content
-        running = true
-        job = Ui.scope.launch {
-            try {
-                io {
-                    val batch = ArrayList<File>()
-                    var last = System.currentTimeMillis()
-                    root.walkTopDown().onEnter { Prefs.showHidden || !it.name.startsWith(".") || it == root }.forEach { f ->
-                        if (!kotlin.coroutines.coroutineContext.isActive) return@io
-                        scanned++
-                        val nameHit = if (re != null) re.containsMatchIn(f.name) else f.name.contains(query, true)
-                        val hit = nameHit || (inContent && f.isFile && f.length() < 2_000_000 &&
-                            FileTypes.isTextual(FileTypes.kind(f.name)) &&
-                            try { val t = f.readText(); if (re != null) re.containsMatchIn(t) else t.contains(query, true) } catch (_: Exception) { false })
-                        if (hit && f != root) batch += f
-                        if (System.currentTimeMillis() - last > 300 && batch.isNotEmpty()) {
-                            val copy = ArrayList(batch); batch.clear(); last = System.currentTimeMillis()
-                            Ui.scope.launch { results.addAll(copy) }
-                        }
-                        if (results.size + batch.size >= 2000) return@io
-                    }
-                    val copy = ArrayList(batch)
-                    Ui.scope.launch { results.addAll(copy) }
-                }
-            } finally { running = false }
-        }
-    }
-
-    @Composable
-    override fun Content() {
-        Column(Modifier.fillMaxSize().background(C.Bg)) {
-            TopBar("搜索", root.path)
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f).background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(10.dp))) { SmallField(q, { q = it }, "文件名关键字或正则") }
-                    Spacer(Modifier.width(8.dp))
-                    PrimaryButton(if (running) "停止" else "搜索") { if (running) job?.cancel() else start() }
-                }
-                Row(Modifier.padding(vertical = 8.dp)) {
-                    Chip("正则", regex) { regex = !regex }
-                    Chip("同时搜索文本内容", content) { content = !content }
-                }
-                Text(if (running) "已扫描 $scanned 项，找到 ${results.size} 个…" else if (scanned > 0) "共扫描 $scanned 项，找到 ${results.size} 个" else "",
-                    fontSize = 12.sp, color = C.Text2)
-            }
-            Line()
-            LazyColumn(Modifier.fillMaxSize()) {
-                items(results) { f ->
-                    val k = FileTypes.kind(f.name, f.isDirectory)
-                    ListRow(f.name, f.parent, leading = { FileIcon(k, f, 26.dp) },
-                        onLongClick = { Nav.pop(); reveal(f.parentFile ?: f) }) {
-                        if (f.isDirectory) { Nav.pop(); reveal(f) } else Opener.open(f)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /** Minimal local file picker used by tools (choose APK / dex / keystore / output dir). */
 class PickFileScreen(
     private val title: String,
@@ -391,12 +314,23 @@ class InstalledAppsScreen : Screen() {
 }
 
 class AboutScreen : Screen() {
+    private val egg = io.github.zwsys.yunkit.ui.TripleTap { Nav.push(MissingChildrenScreen()) }
     @Composable
     override fun Content() {
         Page("关于云匣", subtitle = "YunKit ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）", large = true) { mod ->
             Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
                 Text("开源的文件管理器与 APK 逆向工具箱。界面与代码为云匣自写，核心能力来自下列开源项目。", fontSize = 14.sp, color = C.Text2,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
+                Row(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                    androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.zwsys.yunkit.R.drawable.ic_app_badge), null,
+                        modifier = Modifier.size(84.dp).clickable { egg.tap() })
+                }
+                Text("为人民服务", fontSize = 13.sp, color = C.Text3, modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                CardGroup("更新") {
+                    io.github.zwsys.yunkit.ui.ArrowRow("检查更新", "从 GitHub（ZW-SYS/YunKit）获取最新版本", Ic.Update) { io.github.zwsys.yunkit.net.Updater.checkNow() }
+                    io.github.zwsys.yunkit.ui.ArrowRow("GitHub 仓库", "github.com/ZW-SYS/YunKit", Ic.Globe) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit") }
+                    io.github.zwsys.yunkit.ui.ArrowRow("更新记录", "所有版本的发布说明", Ic.List) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit/releases") }
+                }
                 CardGroup("项目") {
                     KV("维护者", "张云安（ZW-SYS）")
                     KV("联系邮箱", "cranecloud@hotmail.com")
@@ -404,7 +338,9 @@ class AboutScreen : Screen() {
                     KV("包名", BuildConfig.APPLICATION_ID, mono = true)
                 }
                 CardGroup("参考与致谢") {
-                    KV("OpenManager", "GPL-3.0 · uamo11（1.1.0 起的 APK 功能菜单参照其设计）")
+                    KV("OpenManager", "GPL-3.0 · uamo11（1.1.0 起的 APK 功能菜单、1.4.0 的侧边栏 / 插件商店 / 打开方式 / LocalSend 参照其设计）")
+                    KV("LocalSend 协议", "Apache-2.0 / MIT · localsend.org（1.4.0 按公开协议重新实现，不是 LocalSend 官方出品）")
+                    KV("MT 管理器插件接口", "mt-plugin-api 3.0.0 · Apache-2.0（L-JINBIN）")
                     KV("Material Files", "GPL-3.0 · Hai Zhang（OpenManager 的基础）")
                     KV("APKEditor / ARSCLib", "Apache-2.0 · REAndroid（清单 / 资源表编辑、AntiSplit、反编译 / 回编译引擎）")
                 }
@@ -434,6 +370,7 @@ class AboutScreen : Screen() {
 class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
     private var split by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.split)
     private var mono by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.monoIcons)
+    private var thumbs by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.thumbs)
     private var hidden by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.showHidden)
     private var dec by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.getInt("video.dec", 0))
 
@@ -442,21 +379,31 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
         val P = io.github.zwsys.yunkit.fs.Prefs
         Page("设置") { mod ->
             Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
+                SetHeader("外观")
+                val L = io.github.zwsys.yunkit.ui.Look
+                val modes0 = listOf("跟随系统", "浅色", "深色")
+                SetItem("深色模式", modes0[L.mode]) { Ui.choose("深色模式", modes0) { i -> L.chooseMode(i) } }
+                SetItem("主题色", L.accents[L.accent].first) { Ui.choose("主题色", L.accents.map { it.first }) { i -> L.chooseAccent(i) } }
                 SetHeader("界面")
                 SetSwitch("左右双窗格并排", "默认开；关掉则单窗格铺满、另一个窗格露边滑动切换", split) { split = it; fm?.changeLayout(it) ?: run { P.split = it } }
+                SetSwitch("图片 / 视频缩略图", "在文件列表里直接显示图片和视频的预览", thumbs) { thumbs = it; P.thumbs = it; fm?.panes?.forEach { p -> p.refresh() } }
                 SetSwitch("单色文件图标", "像 MT 一样只用灰色图标（APK 仍显示应用图标）", mono) { mono = it; P.monoIcons = it; fm?.panes?.forEach { p -> p.refresh() } }
                 SetHeader("文件")
                 SetSwitch("显示隐藏文件", "以 . 开头的文件和文件夹", hidden) { hidden = it; P.showHidden = it; fm?.panes?.forEach { p -> p.refresh() } }
                 SetItem("排序方式", listOf("名称", "时间", "大小", "类型")[P.sort]) {
                     Ui.choose("排序方式", listOf("名称", "时间", "大小", "类型")) { s -> P.sort = s; fm?.panes?.forEach { p -> p.refresh() } }
                 }
-                SetItem("首页", P.home ?: "内部存储") { Ui.confirm("重置首页？", "在文件列表菜单里用「设为首页」可设置。", "重置") { P.home = null } }
+                SetItem("主页（底栏 ⌂）", P.home ?: "内部存储") { Ui.confirm("重置主页？", "在文件列表右上角菜单里用「设为主页」可设置。", "重置") { P.home = null } }
                 SetHeader("媒体")
                 val modes = listOf("自动", "硬件优先", "仅硬件（强制硬解）", "软件优先")
                 SetItem("视频解码方式", modes[dec]) { Ui.choose("视频解码方式", modes) { i -> dec = i; P.putInt("video.dec", i) } }
                 SetItem("本机解码器", "查看所有音视频解码器") { Nav.push(DecodersScreen()) }
                 SetHeader("权限")
                 SetItem("Shizuku / Root 授权", io.github.zwsys.yunkit.priv.Elevated.mode.label) { Nav.push(PrivScreen(fm)) }
+                SetHeader("更新")
+                var auto by androidx.compose.runtime.remember { mutableStateOf(P.autoUpdateCheck) }
+                SetSwitch("自动检查更新", "每天打开云匣时看一次 GitHub 上有没有新版本", auto) { auto = it; P.autoUpdateCheck = it }
+                SetItem("立即检查更新", "当前 v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME) { io.github.zwsys.yunkit.net.Updater.checkNow() }
                 SetHeader("其他")
                 SetItem("关于云匣", "v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME) { Nav.push(AboutScreen()) }
                 Spacer(Modifier.height(32.dp))

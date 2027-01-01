@@ -105,11 +105,16 @@ object Archives {
     }
 
     /** Lists entries (name, size) for a quick look before extracting. */
-    fun list(f: File, limit: Int = 2000): List<Pair<String, Long>> {
+    /** True when a 7z needs a password even to read its file list (encrypted headers) or its data. */
+    fun needsPassword(t: Throwable): Boolean = generateSequence(t) { it.cause }.any {
+        it is org.apache.commons.compress.PasswordRequiredException || (it.message ?: "").contains("password", true) || it is javax.crypto.BadPaddingException
+    }
+
+    fun list(f: File, limit: Int = 2000, password: CharArray? = null): List<Pair<String, Long>> {
         val k = kindOf(f.name) ?: return emptyList()
         val out = ArrayList<Pair<String, Long>>()
         when (k) {
-            "7z" -> SevenZFile.builder().setFile(f).get().use { z -> for (e in z.entries) { if (out.size >= limit) break; if (!e.isDirectory) out += e.name to e.size } }
+            "7z" -> SevenZFile.builder().setFile(f).apply { if (password != null) setPassword(password) }.get().use { z -> for (e in z.entries) { if (out.size >= limit) break; if (!e.isDirectory) out += e.name to e.size } }
             "tar", "tgz", "tbz", "txz" -> {
                 val raw: InputStream = BufferedInputStream(f.inputStream(), 1 shl 16)
                 val s = when (k) { "tgz" -> GzipCompressorInputStream(raw, true); "tbz" -> BZip2CompressorInputStream(raw, true); "txz" -> XZCompressorInputStream(raw, true); else -> raw }

@@ -33,6 +33,33 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (Nav.stack.isEmpty()) Nav.push(FileManagerScreen())
         setContent { YunKitTheme { Root() } }
+        if (savedInstanceState == null) handleIntent(intent)
+        io.github.zwsys.yunkit.net.Updater.autoCheck()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    /** VIEW from another app → open in 云匣; SEND / SEND_MULTIPLE → 保存到云匣. */
+    private fun handleIntent(i: Intent?) {
+        i ?: return
+        when (i.action) {
+            Intent.ACTION_VIEW -> i.data?.let { io.github.zwsys.yunkit.screens.Incoming.view(it) }
+            Intent.ACTION_SEND -> {
+                @Suppress("DEPRECATION")
+                val u = if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+                val text = i.getStringExtra(Intent.EXTRA_TEXT)
+                io.github.zwsys.yunkit.screens.Incoming.save(listOfNotNull(u), if (u == null) text else null, i.getStringExtra(Intent.EXTRA_SUBJECT))
+            }
+            Intent.ACTION_SEND_MULTIPLE -> {
+                @Suppress("DEPRECATION")
+                val l = if (Build.VERSION.SDK_INT >= 33) i.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java) else i.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)
+                io.github.zwsys.yunkit.screens.Incoming.save(l.orEmpty(), null, null)
+            }
+        }
     }
 
     override fun onResume() {
@@ -89,6 +116,28 @@ class MainActivity : ComponentActivity() {
                 a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri(f), "application/vnd.android.package-archive")
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
             } catch (e: Exception) { Ui.error(e) }
+        }
+
+        fun share(fs: List<File>) {
+            val a = act() ?: return
+            val files = fs.filter { it.isFile }
+            if (files.isEmpty()) { Ui.toast("只能分享文件（文件夹请先压缩）"); return }
+            try {
+                val i = if (files.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uri(files[0]))
+                    .setType(android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(files[0].extension.lowercase()) ?: "*/*")
+                else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, ArrayList(files.map { uri(it) })).setType("*/*")
+                a.startActivity(Intent.createChooser(i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "分享"))
+            } catch (e: Exception) { Ui.error(e) }
+        }
+
+        fun openUrl(url: String) {
+            val a = act() ?: return
+            try { a.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (e: Exception) { Ui.toast("没有可打开链接的应用") }
+        }
+
+        fun dial(num: String) {
+            val a = act() ?: return
+            try { a.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$num"))) } catch (e: Exception) { Ui.toast("无法拨号") }
         }
 
         fun openExternal(f: File) {

@@ -648,27 +648,46 @@ class DuplicatesScreen(private val root: File) : Screen() {
     private var groups by mutableStateOf<List<List<File>>?>(null)
     private var status by mutableStateOf("正在扫描…")
     private val chosen = mutableStateMapOf<String, Boolean>()
+    /** 0 = identical content, 1 = similar photos & videos (OpenManager 3.8.42). */
+    private var mode by mutableStateOf(0)
+    private val dims = HashMap<String, String>()
+    private var job: kotlinx.coroutines.Job? = null
+
+    override fun onClose() { job?.cancel() }
+
+    private fun rescan() { job?.cancel(); groups = null; chosen.clear(); job = Ui.scope.launch { scan() } }
 
     @Composable
     override fun Content() {
-        LaunchedEffect(Unit) { if (groups == null) scan() }
+        LaunchedEffect(Unit) { if (groups == null && job == null) rescan() }
         val g = groups
         Page("重复文件", root.path, actions = { IconBtn(Ic.Delete, "删除选中", { delete() }, tint = if (chosen.any { it.value }) C.Red else C.Text3) }) { mod ->
-            Text(status, fontSize = 12.sp, color = C.Text2, modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Chip("内容完全相同", mode == 0) { if (mode != 0) { mode = 0; rescan() } }
+                Chip("相似的照片和视频", mode == 1) { if (mode != 1) { mode = 1; rescan() } }
+            }
+            Text(status, fontSize = 12.sp, color = C.Text2, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
+            if (mode == 1) Text("相似模式不会自动勾选，请看缩略图自己决定删哪个。点缩略图可全屏比较。", fontSize = 11.sp, color = C.Text3, modifier = Modifier.padding(horizontal = 12.dp))
             Line()
             when {
                 g == null -> Loading(status)
-                g.isEmpty() -> Centered("没有重复文件")
+                g.isEmpty() -> Centered(if (mode == 0) "没有重复文件" else "没有相似的照片或视频")
                 else -> LazyColumn(Modifier.fillMaxSize().then(mod)) {
                     itemsIndexed(g) { gi, grp ->
                         Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                            Text("第 ${gi + 1} 组 · ${grp.size} 个 · 每个 ${FileOps.size(grp[0].length())}", fontSize = 12.sp, color = C.Blue, modifier = Modifier.padding(horizontal = 12.dp))
+                            Text("第 ${gi + 1} 组 · ${grp.size} 个" + if (mode == 0) " · 每个 ${FileOps.size(grp[0].length())}" else "", fontSize = 12.sp, color = C.Blue, modifier = Modifier.padding(horizontal = 12.dp))
                             grp.forEach { f ->
                                 val on = chosen[f.path] == true
+                                val k = io.github.zwsys.yunkit.fs.FileTypes.kind(f.name)
                                 Row(Modifier.fillMaxWidth().clickable { chosen[f.path] = !on }.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                                     top.yukonga.miuix.kmp.basic.Checkbox(if (on) androidx.compose.ui.state.ToggleableState.On else androidx.compose.ui.state.ToggleableState.Off, { chosen[f.path] = !on })
                                     Spacer(Modifier.width(8.dp))
-                                    Text(f.path.removePrefix(root.path + "/"), fontSize = 12.sp, color = C.Text, maxLines = 2, overflow = TextOverflow.MiddleEllipsis)
+                                    Box(Modifier.clickable { compare(grp, f) }) { io.github.zwsys.yunkit.ui.FileIcon(k, f, 46.dp) }
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(f.path.removePrefix(root.path + "/"), fontSize = 12.sp, color = C.Text, maxLines = 2, overflow = TextOverflow.MiddleEllipsis)
+                                        Text(FileOps.size(f.length()) + (dims[f.path]?.let { " · $it" } ?: "") + " · " + FileOps.date(f.lastModified()), fontSize = 11.sp, color = C.Text3)
+                                    }
                                 }
                             }
                         }
@@ -678,27 +697,94 @@ class DuplicatesScreen(private val root: File) : Screen() {
         }
     }
 
+    /** Full-screen view of one copy; swipe between the copies of the group with the viewer's ‹ ›. */
+    private fun compare(grp: List<File>, f: File) {
+        val k = io.github.zwsys.yunkit.fs.FileTypes.kind(f.name)
+        if (k == io.github.zwsys.yunkit.fs.Kind.Video) Nav.push(VideoScreen(f)) else if (k == io.github.zwsys.yunkit.fs.Kind.Image) Nav.push(ImageScreen(f)) else Opener.open(f)
+    }
+
     private suspend fun scan() {
         try {
-            val res = io {
-                val bySize = HashMap<Long, MutableList<File>>()
-                var n = 0
-                root.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) && it.canRead() }.filter { it.isFile && it.length() > 0 }.forEach { f ->
-                    bySize.getOrPut(f.length()) { ArrayList() }.add(f); if (++n % 500 == 0) status = "已扫描 $n 个文件…"
-                }
-                val cands = bySize.values.filter { it.size > 1 }
-                val out = ArrayList<List<File>>()
-                cands.forEachIndexed { i, list ->
-                    status = "比较内容 ${i + 1} / ${cands.size}…"
-                    list.groupBy { quickHash(it) }.values.filter { it.size > 1 }.forEach { q -> q.groupBy { FileOps.hash(it, "SHA-256") }.values.filter { it.size > 1 }.forEach { out += it } }
-                }
-                status = "扫描 $n 个文件，${out.size} 组重复，可释放 ${FileOps.size(out.sumOf { it[0].length() * (it.size - 1) })}"
-                out.sortedByDescending { it[0].length() * (it.size - 1) }
-            }
-            // preselect every copy but the first of each group
-            res.forEach { grp -> grp.drop(1).forEach { chosen[it.path] = true } }
+            val res = io { if (mode == 0) scanSame() else scanSimilar() }
+            if (mode == 0) res.forEach { grp -> grp.drop(1).forEach { chosen[it.path] = true } }
             groups = res
-        } catch (e: Throwable) { status = Ui.errText(e); groups = emptyList() }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { status = Ui.errText(e); groups = emptyList() }
+    }
+
+    private fun scanSame(): List<List<File>> {
+        val bySize = HashMap<Long, MutableList<File>>()
+        var n = 0
+        root.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) && it.canRead() }.filter { it.isFile && it.length() > 0 }.forEach { f ->
+            bySize.getOrPut(f.length()) { ArrayList() }.add(f); if (++n % 500 == 0) status = "已扫描 $n 个文件…"
+        }
+        val cands = bySize.values.filter { it.size > 1 }
+        val out = ArrayList<List<File>>()
+        cands.forEachIndexed { i, list ->
+            status = "比较内容 ${i + 1} / ${cands.size}…"
+            list.groupBy { quickHash(it) }.values.filter { it.size > 1 }.forEach { q -> q.groupBy { FileOps.hash(it, "SHA-256") }.values.filter { it.size > 1 }.forEach { out += it } }
+        }
+        status = "扫描 $n 个文件，${out.size} 组重复，可释放 ${FileOps.size(out.sumOf { it[0].length() * (it.size - 1) })}"
+        return out.sortedByDescending { it[0].length() * (it.size - 1) }
+    }
+
+    /** Perceptual difference hash (9×8 grey) of a picture or of a video frame; near hashes = same picture at another size / quality / format. */
+    private fun dhash(f: File, video: Boolean): Long? {
+        val bmp: android.graphics.Bitmap = try {
+            if (video) {
+                val r = android.media.MediaMetadataRetriever()
+                try {
+                    r.setDataSource(f.path)
+                    val w = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH); val h = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                    val d = r.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                    if (w != null && h != null) dims[f.path] = "${w}×${h}" + if (d > 0) " · ${d / 60000}:${"%02d".format(d / 1000 % 60)}" else ""
+                    (if (android.os.Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime((d * 1000 / 3).coerceAtLeast(0), android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 64, 64) else r.getFrameAtTime((d * 1000 / 3).coerceAtLeast(0))) ?: return null
+                } finally { try { r.release() } catch (_: Throwable) {} }
+            } else {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                android.graphics.BitmapFactory.decodeFile(f.path, o)
+                if (o.outWidth <= 0) return null
+                dims[f.path] = "${o.outWidth}×${o.outHeight}"
+                var sm = 1; while (o.outWidth / (sm * 2) >= 32 && o.outHeight / (sm * 2) >= 32) sm *= 2
+                android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sm }) ?: return null
+            }
+        } catch (_: Throwable) { return null }
+        val small = android.graphics.Bitmap.createScaledBitmap(bmp, 9, 8, true)
+        var h = 0L; var bit = 0
+        for (y in 0 until 8) for (x in 0 until 8) {
+            fun grey(c: Int) = (android.graphics.Color.red(c) * 299 + android.graphics.Color.green(c) * 587 + android.graphics.Color.blue(c) * 114) / 1000
+            if (grey(small.getPixel(x, y)) > grey(small.getPixel(x + 1, y))) h = h or (1L shl bit)
+            bit++
+        }
+        return h
+    }
+
+    private fun scanSimilar(): List<List<File>> {
+        val media = ArrayList<File>()
+        root.walkTopDown().onEnter { !java.nio.file.Files.isSymbolicLink(it.toPath()) && it.canRead() && !it.name.startsWith(".thumbnails") }.filter { it.isFile && it.length() > 0 }.forEach { f ->
+            val k = io.github.zwsys.yunkit.fs.FileTypes.kind(f.name)
+            if (k == io.github.zwsys.yunkit.fs.Kind.Image || k == io.github.zwsys.yunkit.fs.Kind.Video) media += f
+            if (media.size % 200 == 0) status = "找到 ${media.size} 个照片 / 视频…"
+        }
+        val cap = media.take(4000)
+        val hashes = ArrayList<Pair<File, Long>>()
+        cap.forEachIndexed { i, f ->
+            if (Thread.currentThread().isInterrupted) return emptyList()
+            if (i % 20 == 0) status = "分析 ${i + 1} / ${cap.size}…"
+            val v = io.github.zwsys.yunkit.fs.FileTypes.kind(f.name) == io.github.zwsys.yunkit.fs.Kind.Video
+            dhash(f, v)?.let { hashes += f to it }
+        }
+        // union-find over near hashes (Hamming ≤ 6), photos and videos kept apart
+        val parent = IntArray(hashes.size) { it }
+        fun find(x: Int): Int { var a = x; while (parent[a] != a) { parent[a] = parent[parent[a]]; a = parent[a] }; return a }
+        for (i in hashes.indices) for (j in i + 1 until hashes.size) {
+            val vi = io.github.zwsys.yunkit.fs.FileTypes.kind(hashes[i].first.name) == io.github.zwsys.yunkit.fs.Kind.Video
+            val vj = io.github.zwsys.yunkit.fs.FileTypes.kind(hashes[j].first.name) == io.github.zwsys.yunkit.fs.Kind.Video
+            if (vi != vj) continue
+            if (java.lang.Long.bitCount(hashes[i].second xor hashes[j].second) <= 6) parent[find(i)] = find(j)
+        }
+        val out = hashes.indices.groupBy { find(it) }.values.filter { it.size > 1 }.map { g -> g.map { hashes[it].first }.sortedByDescending { it.length() } }
+        status = "分析 ${hashes.size} 个照片 / 视频，找到 ${out.size} 组相似"
+        return out.sortedByDescending { it.size }
     }
 
     private fun quickHash(f: File): String = try {

@@ -162,4 +162,27 @@ object Ic {
     val Refresh = icon("refresh") { moveTo(19.5f, 12f); arcTo(7.5f, 7.5f, 0f, true, true, 17.3f, 6.7f); moveTo(19f, 3.5f); lineTo(19f, 8f); lineTo(14.5f, 8f) }
     val Grid = icon("grid") { rect(4f, 4f, 20f, 20f); moveTo(4f, 9.5f); lineTo(20f, 9.5f); moveTo(4f, 15f); lineTo(20f, 15f); moveTo(10f, 4f); lineTo(10f, 20f) }
     val Prev = icon("prev") { moveTo(15f, 5f); lineTo(8f, 12f); lineTo(15f, 19f) }
+    val Moon = icon("moon") { moveTo(20f, 14.5f); arcTo(8.5f, 8.5f, 0f, true, true, 9.5f, 4f); arcTo(6.8f, 6.8f, 0f, false, false, 20f, 14.5f); close() }
+    val Auto = icon("auto") { circle(12f, 12f, 8.5f); moveTo(12f, 3.5f); lineTo(12f, 20.5f); moveTo(12f, 3.5f); arcTo(8.5f, 8.5f, 0f, false, true, 12f, 20.5f) }
+    val Palette = icon("palette") { moveTo(12f, 3.5f); arcTo(8.5f, 8.5f, 0f, true, false, 12f, 20.5f); curveTo(13.5f, 20.5f, 13.8f, 19f, 13f, 18f); curveTo(12.2f, 17f, 12.8f, 15.5f, 14.2f, 15.5f); lineTo(16f, 15.5f); curveTo(18.5f, 15.5f, 20.5f, 13.8f, 20.5f, 11.5f); curveTo(20.5f, 7f, 16.7f, 3.5f, 12f, 3.5f); close(); circle(8f, 11f, 1f); circle(11f, 7.5f, 1f); circle(15.5f, 8f, 1f) }
+    val Download = icon("download") { moveTo(12f, 4f); lineTo(12f, 15f); moveTo(7.5f, 10.5f); lineTo(12f, 15f); lineTo(16.5f, 10.5f); moveTo(4.5f, 19.5f); lineTo(19.5f, 19.5f) }
+    val Upload = icon("upload") { moveTo(12f, 15f); lineTo(12f, 4f); moveTo(7.5f, 8.5f); lineTo(12f, 4f); lineTo(16.5f, 8.5f); moveTo(4.5f, 19.5f); lineTo(19.5f, 19.5f) }
+    val Terminal = icon("terminal") { rect(3.5f, 5f, 20.5f, 19f); moveTo(7f, 9.5f); lineTo(10f, 12f); lineTo(7f, 14.5f); moveTo(12f, 15f); lineTo(16.5f, 15f) }
+    val Globe = icon("globe") { circle(12f, 12f, 8.5f); moveTo(3.5f, 12f); lineTo(20.5f, 12f); moveTo(12f, 3.5f); curveTo(8.5f, 8f, 8.5f, 16f, 12f, 20.5f); moveTo(12f, 3.5f); curveTo(15.5f, 8f, 15.5f, 16f, 12f, 20.5f) }
+    val Puzzle = icon("puzzle") { moveTo(5f, 8f); lineTo(9f, 8f); arcTo(2f, 2f, 0f, true, true, 13f, 8f); lineTo(17f, 8f); lineTo(17f, 12f); arcTo(2f, 2f, 0f, true, true, 17f, 16f); lineTo(17f, 20f); lineTo(5f, 20f); close() }
+    val Eye = icon("eye") { moveTo(2.5f, 12f); curveTo(5f, 7f, 8.5f, 5.5f, 12f, 5.5f); curveTo(15.5f, 5.5f, 19f, 7f, 21.5f, 12f); curveTo(19f, 17f, 15.5f, 18.5f, 12f, 18.5f); curveTo(8.5f, 18.5f, 5f, 17f, 2.5f, 12f); close(); circle(12f, 12f, 3f) }
+    val Share = icon("share") { circle(6f, 12f, 2.3f); circle(18f, 6f, 2.3f); circle(18f, 18f, 2.3f); moveTo(8f, 11f); lineTo(16f, 7f); moveTo(8f, 13f); lineTo(16f, 17f) }
+    val Cpu = icon("cpu") { rect(7f, 7f, 17f, 17f); rect(10f, 10f, 14f, 14f); moveTo(10f, 3.5f); lineTo(10f, 7f); moveTo(14f, 3.5f); lineTo(14f, 7f); moveTo(10f, 17f); lineTo(10f, 20.5f); moveTo(14f, 17f); lineTo(14f, 20.5f); moveTo(3.5f, 10f); lineTo(7f, 10f); moveTo(3.5f, 14f); lineTo(7f, 14f); moveTo(17f, 10f); lineTo(20.5f, 10f); moveTo(17f, 14f); lineTo(20.5f, 14f) }
+    val Link = icon("link") { moveTo(10f, 14f); lineTo(14f, 10f); moveTo(11f, 7f); lineTo(13f, 5f); arcTo(3.5f, 3.5f, 0f, false, true, 19f, 11f); lineTo(17f, 13f); moveTo(13f, 17f); lineTo(11f, 19f); arcTo(3.5f, 3.5f, 0f, false, true, 5f, 13f); lineTo(7f, 11f) }
+    val Tool = icon("tool") { moveTo(14.5f, 5f); arcTo(4f, 4f, 0f, false, false, 19f, 9.5f); lineTo(17f, 9.5f); lineTo(14.5f, 7f); close(); moveTo(15f, 9f); lineTo(5f, 19f); moveTo(14.5f, 5f); arcTo(4f, 4f, 0f, false, false, 15f, 9f) }
+    val Heart = icon("heart") { moveTo(12f, 20f); curveTo(5f, 15f, 3f, 11.5f, 3f, 8.5f); arcTo(4.5f, 4.5f, 0f, false, true, 12f, 6.5f); arcTo(4.5f, 4.5f, 0f, false, true, 21f, 8.5f); curveTo(21f, 11.5f, 19f, 15f, 12f, 20f); close() }
+    val Sort = icon("sort") { moveTo(7f, 4f); lineTo(7f, 20f); moveTo(4f, 17f); lineTo(7f, 20f); lineTo(10f, 17f); moveTo(13f, 6f); lineTo(20f, 6f); moveTo(13f, 11f); lineTo(18f, 11f); moveTo(13f, 16f); lineTo(16f, 16f) }
+    val Pie = icon("pie") { moveTo(12f, 3.5f); arcTo(8.5f, 8.5f, 0f, true, false, 20.5f, 12f); lineTo(12f, 12f); close(); moveTo(14.5f, 3.8f); lineTo(14.5f, 9.5f); lineTo(20.2f, 9.5f); arcTo(8.5f, 8.5f, 0f, false, false, 14.5f, 3.8f) }
+    val Wifi = icon("wifi") { moveTo(3f, 9f); curveTo(8f, 4.5f, 16f, 4.5f, 21f, 9f); moveTo(6f, 12.5f); curveTo(9.5f, 9.5f, 14.5f, 9.5f, 18f, 12.5f); moveTo(9f, 16f); curveTo(10.8f, 14.6f, 13.2f, 14.6f, 15f, 16f); circle(12f, 19f, 0.8f) }
+    val Exit = icon("exit") { moveTo(14f, 4f); lineTo(5f, 4f); lineTo(5f, 20f); lineTo(14f, 20f); moveTo(10f, 12f); lineTo(20f, 12f); moveTo(16.5f, 8.5f); lineTo(20f, 12f); lineTo(16.5f, 15.5f) }
+    val Star = icon("star") { moveTo(12f, 3.5f); lineTo(14.6f, 9f); lineTo(20.5f, 9.6f); lineTo(16f, 13.5f); lineTo(17.3f, 19.5f); lineTo(12f, 16.4f); lineTo(6.7f, 19.5f); lineTo(8f, 13.5f); lineTo(3.5f, 9.6f); lineTo(9.4f, 9f); close() }
+    val Update = icon("update") { moveTo(4.5f, 12f); arcTo(7.5f, 7.5f, 0f, false, true, 18f, 7.5f); moveTo(18.5f, 3.5f); lineTo(18.5f, 8f); lineTo(14f, 8f); moveTo(19.5f, 12f); arcTo(7.5f, 7.5f, 0f, false, true, 6f, 16.5f); moveTo(5.5f, 20.5f); lineTo(5.5f, 16f); lineTo(10f, 16f) }
+    val Lock = icon("lock") { rect(5f, 10.5f, 19f, 20f); moveTo(8f, 10.5f); lineTo(8f, 7.5f); arcTo(4f, 4f, 0f, false, true, 16f, 7.5f); lineTo(16f, 10.5f) }
+    val Receive = icon("receive") { rect(4f, 14f, 20f, 20f); moveTo(12f, 3.5f); lineTo(12f, 12f); moveTo(8.5f, 8.5f); lineTo(12f, 12f); lineTo(15.5f, 8.5f) }
+    val Dot = icon("dot") { circle(12f, 12f, 1.5f) }
 }

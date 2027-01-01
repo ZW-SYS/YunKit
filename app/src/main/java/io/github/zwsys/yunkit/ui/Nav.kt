@@ -43,6 +43,10 @@ object Ui {
     val dialog = mutableStateOf<(@Composable () -> Unit)?>(null)
     val busy = mutableStateOf<String?>(null)
     val busyProgress = mutableStateOf<String?>(null)
+    /** Two bars for copies: (current file name, file fraction, total fraction, total text). */
+    val busyBars = mutableStateOf<BusyBars?>(null)
+    data class BusyBars(val file: String, val fileFrac: Float, val totalFrac: Float, val totalText: String)
+    fun bars(b: BusyBars?) { scope.launch { busyBars.value = b } }
     var busyJob: Job? = null
 
     fun toast(msg: String) = Toast.makeText(YunKitApp.app, msg, Toast.LENGTH_SHORT).show()
@@ -70,7 +74,7 @@ object Ui {
             busy.value = msg; busyProgress.value = null
             try { block() } catch (t: Throwable) {
                 if (t !is kotlinx.coroutines.CancellationException) error(t)
-            } finally { busy.value = null; busyProgress.value = null }
+            } finally { busy.value = null; busyProgress.value = null; busyBars.value = null }
         }
     }
 

@@ -5,6 +5,11 @@ import android.os.Environment
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -148,7 +153,7 @@ class Pane(val id: Int) {
                         // only when the user has already authorised Shizuku / root.
                         if (l is Loc.Local && Elevated.ready) { elev = true; Elevated.list(l.dir.path, Prefs.showHidden) } else throw e
                     }
-                    Vfs.sort(raw, Prefs.sort)
+                    Vfs.sort(raw, Prefs.sortFor((l as? Loc.Local)?.dir?.path))
                 }
                 val st = io { if (l is Loc.Local) storageOf(l.dir) else "" }
                 if (my != gen) return@launch
@@ -197,6 +202,8 @@ class FileManagerScreen : Screen() {
 
     override fun onBack(): Boolean {
         val p = cur
+        if (menuOpen) { menuOpen = false; return true }
+        if (drawer) { drawer = false; return true }
         if (p.selecting) { p.selected.clear(); return true }
         if (showFilter || p.filter.isNotEmpty()) { showFilter = false; p.filter = ""; return true }
         val l = p.loc
@@ -231,6 +238,7 @@ class FileManagerScreen : Screen() {
                 if (split) SplitPanes() else PeekPanes()
                 if (cur.selecting) SelectionBar() else NormalBar()
             }
+            MenuPopup()
             Drawer()
         }
     }
@@ -336,7 +344,49 @@ class FileManagerScreen : Screen() {
     @Composable
     private fun Modifier.statusBarsPaddingCompat(): Modifier = this
 
-    /** Left drawer: 本地 (storage with usage bars) · 书签 · 工具 — MT's side menu. */
+    private val egg = io.github.zwsys.yunkit.ui.TripleTap { drawer = false; Nav.push(MissingChildrenScreen()) }
+    private var hiddenTools by mutableStateOf(Prefs.hiddenTools)
+    private var collapsed by mutableStateOf(Prefs.collapsed)
+    private var bmGen by mutableStateOf(0)
+
+    class Tool(val id: String, val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector, val color: Color, val sub: String? = null, val run: () -> Unit)
+
+    private fun tools(): List<Tool> = listOf(
+        Tool("apps", "已安装应用", Ic.Apps, Color(0xFF2F9E44), "提取 / 备份 / 信息") { Nav.push(InstalledAppsScreen()) },
+        Tool("proc", "运行中的进程", Ic.Cpu, Color(0xFF5F3DC4)) { Nav.push(ProcessesScreen()) },
+        Tool("disk", "磁盘分析", Ic.Pie, Color(0xFFE8590C), "看看空间都被谁占了") { Nav.push(DiskUsageScreen((cur.loc as? Loc.Local)?.dir ?: storageRoot)) },
+        Tool("search", "搜索文件", Ic.Search, Color(0xFF1C7ED6)) { searchHere() },
+        Tool("textsearch", "在文件中搜索文本", Ic.FileText, Color(0xFF0B7285), "支持替换") { textSearchHere() },
+        Tool("dup", "查找重复文件", Ic.Copy, Color(0xFFC2255C), "含相似图片 / 视频") { Nav.push(DuplicatesScreen((cur.loc as? Loc.Local)?.dir ?: storageRoot)) },
+        Tool("editor", "文本编辑器", Ic.Edit, Color(0xFF3482FF), "新建一个临时文本") { scratchEditor() },
+        Tool("terminal", "终端", Ic.Terminal, Color(0xFF343A40)) { Nav.push(TerminalScreen((cur.loc as? Loc.Local)?.dir)) },
+        Tool("remote", "远程连接", Ic.Globe, Color(0xFF1971C2), "SFTP / FTP / WebDAV / SMB") { Nav.push(RemoteListScreen(this@FileManagerScreen)) },
+        Tool("localsend", "LocalSend 互传", Ic.Wifi, Color(0xFF0CA678), "局域网收发文件和文字") { Nav.push(LocalSendScreen()) },
+        Tool("share", "浏览器访问", Ic.Link, Color(0xFFF08C00), "电脑浏览器管理手机文件") { Nav.push(ShareScreen()) },
+        Tool("ftp", "FTP 服务", Ic.Upload, Color(0xFF7048E8)) { Nav.push(FtpServerScreen()) },
+        Tool("decoders", "解码器检测", Ic.Video, Color(0xFFD6336C)) { Nav.push(DecodersScreen()) },
+        Tool("plugins", "插件与商店", Ic.Puzzle, Color(0xFF12B886), "MT 插件 · 插件商店") { Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen()) },
+        Tool("scripts", "脚本插件", Ic.Code, Color(0xFF495057)) { Nav.push(PluginsScreen()) },
+        Tool("more", "更多工具", Ic.Tool, Color(0xFF868E96), "APK / Dex / 签名 / 压缩 / 哈希 / 数据库…") { Nav.push(ToolsScreen(this@FileManagerScreen)) },
+    )
+
+    private fun scratchEditor() {
+        val f = FileOps.unique(File(storageRoot, "YunKit/notes").apply { mkdirs() }, "新建文本_" + java.text.SimpleDateFormat("MMdd_HHmm", java.util.Locale.US).format(java.util.Date()) + ".txt")
+        f.writeText("")
+        Nav.push(TextEditorScreen.forFile(f, f.name, f.parent))
+    }
+
+    fun textSearchHere() {
+        val l = cur.loc as? Loc.Local ?: run { Ui.toast("请先进入普通文件夹"); return }
+        Nav.push(SearchScreen(l.dir, textMode = true) { dir -> cur.go(Loc.Local(dir)) })
+    }
+
+    private fun toggleSection(id: String) {
+        collapsed = if (id in collapsed) collapsed - id else collapsed + id
+        Prefs.collapsed = collapsed
+    }
+
+    /** Left drawer (OpenManager-style): logo + name + theme switch · 本地 · 书签 · 工具 (with icons) · 关于 / 退出. */
     @Composable
     private fun Drawer() {
         val scrim by androidx.compose.animation.core.animateFloatAsState(if (drawer) 0.32f else 0f, androidx.compose.animation.core.tween(220), label = "scrim")
@@ -345,59 +395,175 @@ class FileManagerScreen : Screen() {
         androidx.compose.animation.AnimatedVisibility(drawer,
             enter = androidx.compose.animation.slideInHorizontally(io.github.zwsys.yunkit.ui.Motion.soft()) { -it },
             exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(200)) { -it }) {
-            Column(Modifier.fillMaxHeight().fillMaxWidth(0.82f).background(C.Card).verticalScroll(rememberScrollState())) {
-                Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("云匣", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Text, modifier = Modifier.weight(1f))
-                    Text("v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME, fontSize = 12.sp, color = C.Text3)
+            Column(Modifier.fillMaxHeight().fillMaxWidth(0.84f).background(C.Card)) {
+                DrawerTop()
+                Line()
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    SectionHead("local", "本地")
+                    androidx.compose.animation.AnimatedVisibility("local" !in collapsed) {
+                        Column {
+                            StorageRow("根目录", File("/"), Ic.Phone)
+                            StorageRow("内部存储", storageRoot, Ic.Phone)
+                            secondaryVolumes().forEach { StorageRow(it.second, it.first, Ic.Save) }
+                            PlainRow(Ic.Download, "下载", File(storageRoot, "Download").path) { goDrawer(File(storageRoot, "Download")) }
+                            PlainRow(Ic.Folder, "Android/data", "应用数据（Android/data）") { goDrawer(File(storageRoot, "Android/data")) }
+                            Prefs.home?.let { File(it) }?.takeIf { it.isDirectory && it.path != storageRoot.path }?.let { h -> PlainRow(Ic.Home, "主页", h.path) { goDrawer(h) } }
+                            Prefs.extraStorages.forEach { x -> PlainRow(Ic.Folder, File(x).name.ifEmpty { x }, x, onLong = {
+                                Ui.confirm("移除存储入口？", x, "移除") { Prefs.extraStorages = Prefs.extraStorages - x; bmGen++ } }) { goDrawer(File(x)) } }
+                            PlainRow(Ic.Plus, "添加存储", null, tint = C.Blue) { addStorage() }
+                        }
+                    }
+                    @Suppress("UNUSED_VARIABLE") val g = bmGen
+                    val bms = Prefs.bookmarks
+                    SectionHead("bm", "书签（${bms.size}）")
+                    androidx.compose.animation.AnimatedVisibility("bm" !in collapsed) {
+                        Column {
+                            if (bms.isEmpty()) Text("在文件夹里点右上角菜单 → 书签 → 添加", fontSize = 12.sp, color = C.Text3, modifier = Modifier.padding(start = 58.dp, top = 4.dp, bottom = 8.dp))
+                            bms.forEach { b -> PlainRow(Ic.Bookmark, File(b).name.ifEmpty { b }, b, onLong = {
+                                Ui.confirm("删除书签？", b, "删除") { Prefs.toggleBookmark(b); bmGen++ } }) { goDrawer(File(b)) } }
+                        }
+                    }
+                    SectionHead("tools", "工具", onLong = {
+                        if (hiddenTools.isEmpty()) Ui.toast("长按某个工具可以把它从列表里隐藏")
+                        else Ui.confirm("恢复全部工具？", "已隐藏 ${hiddenTools.size} 个工具。", "恢复") { hiddenTools = emptySet(); Prefs.hiddenTools = emptySet() }
+                    })
+                    androidx.compose.animation.AnimatedVisibility("tools" !in collapsed) {
+                        Column {
+                            tools().filter { it.id !in hiddenTools }.forEach { t ->
+                                ToolRow(t)
+                            }
+                            if (hiddenTools.isNotEmpty()) Text("已隐藏 ${hiddenTools.size} 个 · 长按「工具」恢复", fontSize = 11.sp, color = C.Text3, modifier = Modifier.padding(start = 58.dp, top = 2.dp, bottom = 6.dp))
+                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
                 }
-                DrawerHeader("本地")
-                listOfNotNull(File("/") to "根目录", storageRoot to "内部存储", Prefs.home?.let { File(it) }?.takeIf { it.isDirectory && it.path != storageRoot.path }?.let { it to "首页" })
-                    .forEach { (f, label) -> StorageRow(label, f) }
-                val bms = Prefs.bookmarks
-                if (bms.isNotEmpty()) {
-                    DrawerHeader("书签")
-                    bms.forEach { b -> DrawerItem(Ic.Bookmark, File(b).name.ifEmpty { b }, b) { drawer = false; cur.go(Loc.Local(File(b))) } }
+                Line()
+                Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f).fillMaxHeight().clickable { drawer = false; Nav.push(AboutScreen()) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                        Icon(Ic.Info, null, tint = C.Text2, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("关于", fontSize = 14.sp, color = C.Text)
+                    }
+                    Row(Modifier.weight(1f).fillMaxHeight().clickable { drawer = false; Nav.push(SettingsScreen(this@FileManagerScreen)) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                        Icon(Ic.Settings, null, tint = C.Text2, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("设置", fontSize = 14.sp, color = C.Text)
+                    }
+                    Row(Modifier.weight(1f).fillMaxHeight().clickable { io.github.zwsys.yunkit.MainActivity.activity()?.finishAndRemoveTask() }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center) {
+                        Icon(Ic.Exit, null, tint = C.Text2, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text("退出", fontSize = 14.sp, color = C.Text)
+                    }
                 }
-                DrawerHeader("工具")
-                DrawerItem(Ic.Apps, "已安装应用") { drawer = false; Nav.push(InstalledAppsScreen()) }
-                DrawerItem(Ic.Folder, "远程连接", "SFTP / FTP / WebDAV") { drawer = false; Nav.push(RemoteListScreen(this@FileManagerScreen)) }
-                DrawerItem(Ic.Html, "浏览器访问") { drawer = false; Nav.push(ShareScreen()) }
-                DrawerItem(Ic.Swap, "FTP 服务") { drawer = false; Nav.push(FtpServerScreen()) }
-                DrawerItem(Ic.Code, "终端") { drawer = false; Nav.push(TerminalScreen((cur.loc as? Loc.Local)?.dir)) }
-                DrawerItem(Ic.List, "运行中的进程") { drawer = false; Nav.push(ProcessesScreen()) }
-                DrawerItem(Ic.Video, "解码器检测") { drawer = false; Nav.push(DecodersScreen()) }
-                DrawerItem(Ic.Search, "搜索") { drawer = false; searchHere() }
-                DrawerItem(Ic.Plus, "MT 插件") { drawer = false; Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen()) }
-                DrawerItem(Ic.Code, "脚本插件") { drawer = false; Nav.push(PluginsScreen()) }
-                DrawerItem(Ic.More, "更多工具", "APK / Dex / 签名 / 压缩 / 哈希 / 数据库…") { drawer = false; Nav.push(ToolsScreen(this@FileManagerScreen)) }
-                DrawerItem(Ic.Settings, "设置") { drawer = false; Nav.push(SettingsScreen(this@FileManagerScreen)) }
-                Spacer(Modifier.height(24.dp))
             }
         }
     }
 
     @Composable
-    private fun DrawerHeader(t: String) = Text(t, fontSize = 13.sp, color = C.Blue, modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 4.dp))
+    private fun DrawerTop() {
+        val look = io.github.zwsys.yunkit.ui.Look
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 6.dp, top = 14.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.zwsys.yunkit.R.drawable.ic_app_badge), "云匣",
+                modifier = Modifier.size(44.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                    .clickable(interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { egg.tap() })
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("云匣", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = C.Text)
+                Text("YunKit v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME, fontSize = 11.sp, color = C.Text3)
+            }
+            val (icon, label) = when (look.mode) { 1 -> Ic.Sun to "浅色"; 2 -> Ic.Moon to "深色"; else -> Ic.Auto to "跟随系统" }
+            IconBtn(icon, "外观：$label（点按切换）", { look.chooseMode((look.mode + 1) % 3); Ui.toast("外观：" + when (look.mode) { 1 -> "浅色"; 2 -> "深色"; else -> "跟随系统" }) })
+            IconBtn(Ic.Palette, "主题色", { accentPicker() })
+        }
+    }
 
+    private fun accentPicker() {
+        val look = io.github.zwsys.yunkit.ui.Look
+        Ui.dialog.value = {
+            io.github.zwsys.yunkit.ui.MxDialog("主题色", "整个云匣的强调色，深色和浅色都适用") {
+                androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(4), Modifier.fillMaxWidth().height(200.dp)) {
+                    items(look.accents.size) { i ->
+                        val a = look.accents[i]
+                        Column(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp)).clickable { look.chooseAccent(i) }.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.size(40.dp).background(if (io.github.zwsys.yunkit.ui.SyntaxColors.dark) a.third else a.second, androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
+                                if (look.accent == i) Icon(Ic.Check, null, tint = Color.White, modifier = Modifier.size(22.dp))
+                            }
+                            Text(a.first, fontSize = 11.sp, color = C.Text2, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+                    listOf("跟随系统", "浅色", "深色").forEachIndexed { i, t -> Chip(t, look.mode == i) { look.chooseMode(i) } }
+                }
+                io.github.zwsys.yunkit.ui.DialogButtons("好", cancel = null) { Ui.dismiss() }
+            }
+        }
+    }
+
+    private fun goDrawer(f: File) {
+        drawer = false
+        if (!f.isDirectory) { Ui.toast("不存在：${f.path}"); return }
+        cur.go(Loc.Local(f))
+    }
+
+    private fun addStorage() {
+        drawer = false
+        Nav.push(PickFileScreen("选择要加入「本地」的文件夹", storageRoot, { it.isDirectory }, pickDir = true) { d ->
+            Prefs.extraStorages = Prefs.extraStorages + d.path; bmGen++; Ui.toast("已添加：${d.path}")
+        })
+    }
+
+    /** SD cards / USB drives (the volumes besides internal storage). */
+    private fun secondaryVolumes(): List<Pair<File, String>> = try {
+        io.github.zwsys.yunkit.YunKitApp.app.getExternalFilesDirs(null).drop(1).filterNotNull().mapNotNull { d ->
+            val root = d.path.substringBefore("/Android/").let { File(it) }
+            if (root.isDirectory) root to "外置存储（${root.name}）" else null
+        }
+    } catch (_: Throwable) { emptyList() }
+
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
     @Composable
-    private fun DrawerItem(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String? = null, onClick: () -> Unit) {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(22.dp))
+    private fun SectionHead(id: String, t: String, onLong: (() -> Unit)? = null) {
+        val open = id !in collapsed
+        val rot by androidx.compose.animation.core.animateFloatAsState(if (open) 90f else 0f, label = "chev")
+        Row(Modifier.fillMaxWidth().combinedClickable(onClick = { toggleSection(id) }, onLongClick = onLong).padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Text(t, fontSize = 13.sp, color = C.Blue, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+            Icon(Ic.Chevron, null, tint = C.Text3, modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = rot })
+        }
+    }
+
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    @Composable
+    private fun PlainRow(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String?, tint: Color = C.Text2, onLong: (() -> Unit)? = null, onClick: () -> Unit) {
+        Row(Modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = onLong).padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = tint, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, fontSize = 15.sp, color = C.Text)
-                if (sub != null) Text(sub, fontSize = 11.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, fontSize = 15.sp, color = if (tint == C.Blue) C.Blue else C.Text)
+                if (sub != null) Text(sub, fontSize = 11.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            }
+        }
+    }
+
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+    @Composable
+    private fun ToolRow(t: Tool) {
+        Row(Modifier.fillMaxWidth().combinedClickable(onClick = { drawer = false; t.run() }, onLongClick = {
+            Ui.confirm("隐藏「${t.title}」？", "长按侧边栏的「工具」标题可以全部恢复。", "隐藏") { hiddenTools = hiddenTools + t.id; Prefs.hiddenTools = hiddenTools }
+        }).padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(30.dp).background(t.color, androidx.compose.foundation.shape.RoundedCornerShape(9.dp)), contentAlignment = Alignment.Center) {
+                Icon(t.icon, null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(t.title, fontSize = 15.sp, color = C.Text)
+                if (t.sub != null) Text(t.sub, fontSize = 11.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 
     @Composable
-    private fun StorageRow(label: String, f: File) {
+    private fun StorageRow(label: String, f: File, icon: androidx.compose.ui.graphics.vector.ImageVector) {
         val (used, total) = androidx.compose.runtime.remember(f.path) {
             try { val st = android.os.StatFs(f.path); val t = st.blockCountLong * st.blockSizeLong; (t - st.availableBlocksLong * st.blockSizeLong) to t } catch (_: Throwable) { 0L to 0L }
         }
-        Row(Modifier.fillMaxWidth().clickable { drawer = false; cur.go(Loc.Local(f)) }.padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Ic.Phone, null, tint = C.Text2, modifier = Modifier.size(22.dp))
+        Row(Modifier.fillMaxWidth().clickable { goDrawer(f) }.padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = 15.sp, color = C.Text)
@@ -405,7 +571,8 @@ class FileManagerScreen : Screen() {
                     Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(3.dp).background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(2.dp))) {
                         Box(Modifier.fillMaxHeight().fillMaxWidth((used.toFloat() / total).coerceIn(0f, 1f)).background(C.Blue, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
                     }
-                    Text("${FileOps.size(used)} 已用，${FileOps.size(total - used)} 可用", fontSize = 11.sp, color = C.Text3)
+                    val free = total - used
+                    Text(if (free <= 0L) "${FileOps.size(used)} · 系统分区（只读）" else "${FileOps.size(used)} 已用，${FileOps.size(free)} 可用（${used * 100 / total}%）", fontSize = 11.sp, color = C.Text3)
                 }
             }
         }
@@ -464,9 +631,25 @@ class FileManagerScreen : Screen() {
                         alpha = (0.25f + 0.75f * a.value).coerceIn(0f, 1f)
                         translationX = (1f - a.value) * 36f * density * dir
                     }) {
+                        if (p.loc.parent() != null) item(key = "\u0000..") { UpRow(p, index) }
                         items(vis, key = { it.name }) { n -> Box(Modifier.animateItem()) { NodeRow(p, index, n) } }
                     }
                 }
+            }
+        }
+    }
+
+    /** The 「..」 row at the top of every pane (OpenManager): tap to go up one folder. */
+    @Composable
+    private fun UpRow(p: Pane, index: Int) {
+        Row(Modifier.fillMaxWidth().clickable { active = index; p.up() }.padding(horizontal = if (split) 9.dp else 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(if (split) 27.dp else 30.dp).background(Color(0xFFF5A524), androidx.compose.foundation.shape.RoundedCornerShape(7.dp)), contentAlignment = Alignment.Center) {
+                Icon(Ic.Up, "上一级", tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.width(if (split) 9.dp else 12.dp))
+            Column {
+                Text("..", fontSize = if (split) 14.5.sp else 15.sp, color = C.Text)
+                Text("上一级", fontSize = 11.sp, color = C.Text3)
             }
         }
     }
@@ -495,8 +678,9 @@ class FileManagerScreen : Screen() {
         ) {
             // Side-by-side: a little bigger than 1.2 (13 → 14.5 sp); single pane: full MT size.
             val iconSize = if (split) 27.dp else 30.dp
-            if (Prefs.monoIcons && n.kind != Kind.Apk) FileIcon(n.kind, null, iconSize, tint = C.Text2)
-            else FileIcon(n.kind, if (n.kind == Kind.Apk) n.file else null, iconSize, stamp = n.mtime xor n.size)
+            val thumbable = n.kind == Kind.Apk || n.kind == Kind.Image || n.kind == Kind.Video
+            if (Prefs.monoIcons && !thumbable) FileIcon(n.kind, null, iconSize, tint = C.Text2)
+            else FileIcon(n.kind, if (thumbable) n.file else null, iconSize, stamp = n.mtime xor n.size)
             Spacer(Modifier.width(if (split) 9.dp else 12.dp))
             Column(Modifier.weight(1f)) {
                 Text(n.name, fontSize = if (split) 14.5.sp else 15.sp, lineHeight = if (split) 18.sp else 19.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
@@ -515,7 +699,7 @@ class FileManagerScreen : Screen() {
             BarIcon(Ic.Chevron, "前进", p.fwd.isNotEmpty()) { p.goForward() }
             BarIcon(Ic.Plus, "新建") { newItem() }
             BarIcon(Ic.Swap, "切换窗格") { focus(1 - active) }
-            BarIcon(Ic.Up, "上一级", p.loc.parent() != null) { p.up() }
+            BarIcon(Ic.Home, "主页") { p.go(Loc.Local(Prefs.home?.let { File(it) }?.takeIf { it.isDirectory } ?: storageRoot)) }
         }
     }
 
@@ -583,15 +767,27 @@ class FileManagerScreen : Screen() {
             Ui.task("正在$verb…") {
                 io { transferNodes(src.loc, nodes, dst.loc, move) }
                 src.selected.clear(); src.refresh(); dst.refresh()
-                Ui.toast("已$verb ${nodes.size} 项")
+                val lx = lastXfer; lastXfer = null
+                Ui.toast("已$verb ${nodes.size} 项" + (lx?.let { "（${it.first} 个文件，${FileOps.size(it.second)}）" } ?: ""))
             }
         }
     }
 
+    @Volatile private var lastXfer: Pair<Int, Long>? = null
+
     private fun transferNodes(from: Loc, nodes: List<Node>, to: Loc, move: Boolean) {
         val step: (String) -> Unit = { Ui.progress(it) }
         when {
-            from is Loc.Local && to is Loc.Local -> nodes.forEach { if (move) FileOps.move(it.file!!, to.dir, step) else FileOps.copy(it.file!!, to.dir, step) }
+            from is Loc.Local && to is Loc.Local -> {
+                val (nf, nb) = FileOps.count(nodes.map { it.file!! })
+                lastXfer = nf to nb
+                FileOps.meter = io.github.zwsys.yunkit.fs.CopyMeter(nb, nf) { m ->
+                    Ui.bars(Ui.BusyBars(m.fileName + "  " + FileOps.size(m.fileDone) + " / " + FileOps.size(m.fileSize), m.fileFrac, m.totalFrac,
+                        "共 ${m.files} / ${m.totalFiles} 个文件 · ${FileOps.size(m.done)} / ${FileOps.size(m.totalBytes)}"))
+                }
+                try { nodes.forEach { if (move) FileOps.move(it.file!!, to.dir, step) else FileOps.copy(it.file!!, to.dir, step) } }
+                finally { FileOps.meter = null }
+            }
             from is Loc.Local && to is Loc.InZip -> {
                 Vfs.addToZip(to, nodes.map { it.file!! }, step)
                 if (move) nodes.forEach { FileOps.delete(it.file!!) }
@@ -644,7 +840,10 @@ class FileManagerScreen : Screen() {
             Ui.choose("更多操作（${Elevated.mode.label}）", eo) { i ->
                 when (eo[i]) {
                     "复制到另一窗格" -> transfer(false)
-                    "重命名" -> rename(p, one!!)
+                    "打开方式…" -> withLocal(p, one!!) { f, putBack -> OpenWith.show(f, one.name, putBack, browse = { file -> p.go(Loc.InZip(file, "", p.loc)) }) }
+                "用 LocalSend 发送" -> Nav.push(LocalSendScreen(nodes.map { it.file!! }))
+                "分享" -> io.github.zwsys.yunkit.MainActivity.share(nodes.map { it.file!! })
+                "重命名" -> rename(p, one!!)
                     "删除" -> deleteSelected()
                     "编辑并写回" -> Ui.task("正在读取…") {
                         val f = io { Elevated.readToCache(one!!.file!!.path) }
@@ -656,7 +855,11 @@ class FileManagerScreen : Screen() {
             return
         }
         val opts = buildList {
-            if (one != null) { add("重命名"); add("属性") }
+            if (one != null && !one.isDir) add("打开方式…")
+            if (one != null) add("重命名")
+            if (nodes.isNotEmpty() && (one != null || p.loc is Loc.Local)) add("属性")
+            if (p.loc is Loc.Local && nodes.isNotEmpty()) add("用 LocalSend 发送")
+            if (p.loc is Loc.Local && nodes.isNotEmpty()) add("分享")
             if (p.loc is Loc.Local && nodes.isNotEmpty()) { add("压缩为 ZIP"); add("压缩为 tar.gz") }
             if (p.loc is Loc.InZip) add("解压到另一窗格")
             if (one != null && !one.isDir) add("用文本编辑器打开")
@@ -675,8 +878,11 @@ class FileManagerScreen : Screen() {
         }
         Ui.choose("更多操作", opts) { i ->
             when (opts[i]) {
+                "打开方式…" -> withLocal(p, one!!) { f, putBack -> OpenWith.show(f, one.name, putBack, browse = { file -> p.go(Loc.InZip(file, "", p.loc)) }) }
+                "用 LocalSend 发送" -> Nav.push(LocalSendScreen(nodes.map { it.file!! }))
+                "分享" -> io.github.zwsys.yunkit.MainActivity.share(nodes.map { it.file!! })
                 "重命名" -> rename(p, one!!)
-                "属性" -> properties(p, one!!)
+                "属性" -> if (one != null) properties(p, one) else multiProperties(nodes.map { it.file!! })
                 "压缩为 ZIP" -> zipSelected(p, nodes)
                 "压缩为 tar.gz" -> {
                     val dir = (p.loc as Loc.Local).dir
@@ -734,6 +940,30 @@ class FileManagerScreen : Screen() {
         Ui.task("正在重命名…") {
             io { when (val l = p.loc) { is Loc.Local -> FileOps.rename(n.file!!, name); is Loc.InZip -> Vfs.renameInZip(l, n, name) } }
             p.selected.clear(); p.refresh()
+        }
+    }
+
+    /** Several files / folders at once (OpenManager 3.8.42): count, total size, and each item's size. */
+    private fun multiProperties(fs: List<File>) {
+        Ui.task("正在统计…") {
+            val text = io {
+                var files = 0; var dirs = 0; var bytes = 0L
+                val each = fs.map { f ->
+                    val (n, b) = FileOps.count(listOf(f))
+                    if (f.isDirectory) dirs++ else files++
+                    bytes += b
+                    Triple(f, n, b)
+                }.sortedByDescending { it.third }
+                buildString {
+                    appendLine("已选：${fs.size} 项（$dirs 个文件夹，$files 个文件）")
+                    appendLine("包含文件：${each.sumOf { it.second }} 个")
+                    appendLine("总大小：${FileOps.size(bytes)}（$bytes 字节）")
+                    appendLine("位置：${fs.first().parent}")
+                    appendLine()
+                    each.forEach { (f, n, b) -> appendLine((if (f.isDirectory) "📁 " else "") + f.name + "  " + FileOps.size(b) + if (f.isDirectory) "（$n 个文件）" else "") }
+                }
+            }
+            Ui.message("属性", text.trimEnd())
         }
     }
 
@@ -839,33 +1069,111 @@ class FileManagerScreen : Screen() {
         Nav.push(SearchScreen(l.dir) { dir -> cur.go(Loc.Local(dir)) })
     }
 
-    private fun moreMenu() {
-        val sorts = listOf("名称", "时间", "大小", "类型")
+    private var menuOpen by mutableStateOf(false)
+    private fun moreMenu() { menuOpen = true }
+
+    private class MItem(val icon: androidx.compose.ui.graphics.vector.ImageVector, val label: String, val check: Boolean? = null, val run: () -> Unit)
+
+    private fun menuItems(): List<MItem> {
         val p = cur
         val curPath = (p.loc as? Loc.Local)?.dir?.path
-        val opts = listOf("刷新", "搜索", "全选", "过滤", "按类型选择", "排序方式（${sorts[Prefs.sort]}）", "打开终端",
-            if (Prefs.showHidden) "不显示隐藏文件" else "显示隐藏文件",
-            if (curPath != null && curPath in Prefs.bookmarks) "移除书签" else "添加书签", "书签…", "设为首页", "另一窗格打开同一目录", "交换窗口",
-            "提权查看（Shizuku / Root）", "设置", "关于云匣")
-        Ui.choose("菜单", opts) { i ->
-            when (opts[i]) {
-                "刷新" -> p.refresh()
-                "搜索" -> searchHere()
-                "全选" -> { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }); if (p.items.isEmpty()) Ui.toast("当前目录为空") }
-                "过滤" -> showFilter = true
-                "按类型选择" -> selectByType(p)
-                "打开终端" -> Nav.push(TerminalScreen((p.loc as? Loc.Local)?.dir))
-                "不显示隐藏文件", "显示隐藏文件" -> { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } }
-                "添加书签", "移除书签" -> curPath?.let { val a = Prefs.toggleBookmark(it); Ui.toast(if (a) "已添加书签" else "已移除书签") } ?: Ui.toast("压缩包内不能加书签")
-                "书签…" -> bookmarks()
-                "设为首页" -> curPath?.let { Prefs.home = it; Ui.toast("已设为首页") }
-                "另一窗格打开同一目录" -> other.go(p.loc)
-                "交换窗口" -> { val a = panes[0].loc; val b = panes[1].loc; panes[0].go(b); panes[1].go(a) }
-                "提权查看（Shizuku / Root）" -> if (p.loc is Loc.Local) ElevateUi.authorize { p.forceElevated = true; p.refresh() } else Ui.toast("压缩包内无需提权")
-                "设置" -> Nav.push(SettingsScreen(this))
-                "关于云匣" -> Nav.push(AboutScreen())
-                else -> Ui.choose("排序方式", sorts) { s -> Prefs.sort = s; panes.forEach { it.refresh() } }
+        val inBm = curPath != null && curPath in Prefs.bookmarks
+        return listOf(
+            MItem(Ic.Refresh, "刷新") { p.refresh() },
+            MItem(Ic.Search, "搜索文件…") { searchHere() },
+            MItem(Ic.FileText, "在文件中搜索文本（替换）…") { textSearchHere() },
+            MItem(Ic.Copy, "查找重复文件…") { (p.loc as? Loc.Local)?.let { Nav.push(DuplicatesScreen(it.dir)) } ?: Ui.toast("请先进入普通文件夹") },
+            MItem(Ic.Filter, "筛选") { showFilter = true },
+            MItem(Ic.Sort, "排序与视图…") { sortDialog() },
+            MItem(Ic.SelectAll, "全选") { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }); if (p.items.isEmpty()) Ui.toast("当前目录为空") },
+            MItem(Ic.Grid, "按类型选择…") { selectByType(p) },
+            MItem(Ic.Eye, "隐藏的文件和文件夹", Prefs.showHidden) { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } },
+            MItem(Ic.Swap, "交换窗口") { val x = panes[0].loc; val y = panes[1].loc; panes[0].go(y); panes[1].go(x) },
+            MItem(Ic.Pane, "另一窗格打开同一目录") { other.go(p.loc) },
+            MItem(Ic.Bookmark, if (inBm) "移除书签" else "添加书签") { curPath?.let { val added = Prefs.toggleBookmark(it); bmGen++; Ui.toast(if (added) "已添加书签" else "已移除书签") } ?: Ui.toast("压缩包内不能加书签") },
+            MItem(Ic.List, "书签…") { bookmarks() },
+            MItem(Ic.Home, "设为主页") { curPath?.let { Prefs.home = it; Ui.toast("已设为主页，底栏 ⌂ 直达") } },
+            MItem(Ic.Save, "导出文件列表") { exportList(p) },
+            MItem(Ic.Terminal, "在此打开终端") { Nav.push(TerminalScreen((p.loc as? Loc.Local)?.dir)) },
+            MItem(Ic.Key, "提权查看（Shizuku / Root）") { if (p.loc is Loc.Local) ElevateUi.authorize { p.forceElevated = true; p.refresh() } else Ui.toast("压缩包内无需提权") },
+            MItem(Ic.Settings, "设置") { Nav.push(SettingsScreen(this)) },
+        )
+    }
+
+    /** OpenManager-style dropdown from the ⋮ button: icons, a check box for hidden files. */
+    @Composable
+    private fun MenuPopup() {
+        val shown = menuOpen
+        if (shown) Box(Modifier.fillMaxSize().clickable(interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { menuOpen = false })
+        androidx.compose.animation.AnimatedVisibility(shown, modifier = Modifier.fillMaxSize().wrapContentSize(Alignment.TopEnd).padding(top = 50.dp, end = 8.dp),
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.scaleIn(androidx.compose.animation.core.tween(160), initialScale = 0.85f, transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)),
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))) {
+            Column(Modifier.width(262.dp).heightIn(max = 560.dp)
+                .shadow(14.dp, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .background(C.Card, androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                .verticalScroll(rememberScrollState()).padding(vertical = 6.dp)) {
+                menuItems().forEach { m ->
+                    Row(Modifier.fillMaxWidth().clickable { menuOpen = false; m.run() }.padding(horizontal = 16.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(m.icon, null, tint = C.Text2, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(14.dp))
+                        Text(m.label, fontSize = 14.5.sp, color = C.Text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (m.check != null) Box(Modifier.size(18.dp).border(1.5.dp, if (m.check) C.Blue else C.Text3, androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                            .background(if (m.check) C.Blue else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(4.dp)), contentAlignment = Alignment.Center) {
+                            if (m.check) Icon(Ic.Check, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        }
+                    }
+                }
             }
+        }
+    }
+
+    /** 排序与视图: order + 应用到（此文件夹 / 此文件夹和子文件夹 / 所有文件夹, OpenManager 3.8.43）+ 缩略图. */
+    private fun sortDialog() {
+        val p = cur
+        val dir = (p.loc as? Loc.Local)?.dir?.path
+        val sorts = listOf("名称", "修改时间", "大小", "类型")
+        var pick by mutableStateOf(Prefs.sortFor(dir))
+        var scope by mutableStateOf(if (dir != null && Prefs.folderSorts.any { it.substringBefore('\t') == dir }) Prefs.folderSorts.first { it.substringBefore('\t') == dir }.split('\t')[2].toInt() else 0)
+        var thumbs by mutableStateOf(Prefs.thumbs)
+        Ui.dialog.value = {
+            io.github.zwsys.yunkit.ui.MxDialog("排序与视图", dir) {
+                Text("排序方式", fontSize = 13.sp, color = C.Text3)
+                Row(Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState())) { sorts.forEachIndexed { i, t -> Chip(t, pick == i) { pick = i } } }
+                Text("应用到", fontSize = 13.sp, color = C.Text3, modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.padding(vertical = 6.dp).horizontalScroll(rememberScrollState())) {
+                    Chip("仅此文件夹", scope == 1) { scope = 1 }
+                    Chip("此文件夹和子文件夹", scope == 2) { scope = 2 }
+                    Chip("所有文件夹", scope == 0) { scope = 0 }
+                }
+                Text("视图", fontSize = 13.sp, color = C.Text3, modifier = Modifier.padding(top = 6.dp))
+                Row(Modifier.padding(vertical = 6.dp)) { Chip("图片 / 视频缩略图", thumbs) { thumbs = !thumbs } }
+                io.github.zwsys.yunkit.ui.DialogButtons("确定") {
+                    Ui.dismiss()
+                    Prefs.setSort(dir, pick, if (dir == null) 0 else scope)
+                    Prefs.thumbs = thumbs
+                    panes.forEach { it.refresh() }
+                }
+            }
+        }
+    }
+
+    /** 导出文件列表: the visible list as a text file in the same folder (name, size, modified). */
+    private fun exportList(p: Pane) {
+        val l = p.loc
+        val dir = (l as? Loc.Local)?.dir?.takeIf { it.canWrite() } ?: File(storageRoot, "Download")
+        val vis = p.visible()
+        Ui.task("正在导出…") {
+            val out = io {
+                val f = FileOps.unique(dir, "文件列表_" + java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date()) + ".txt")
+                f.writeText(buildString {
+                    appendLine("# ${l.display}  （${vis.size} 项，导出于 ${FileOps.date(System.currentTimeMillis())}）")
+                    appendLine("名称\t类型\t大小\t字节\t修改时间")
+                    vis.forEach { n -> appendLine("${n.name}\t${if (n.isDir) "文件夹" else n.kind.name}\t${if (n.isDir) "" else FileOps.size(n.size)}\t${if (n.isDir) "" else n.size}\t${if (n.mtime > 0) FileOps.date(n.mtime) else ""}") }
+                })
+                f
+            }
+            p.refresh(); other.refresh()
+            Ui.message("已导出", out.path, "定位") { FileManagerScreen.locate(out) }
         }
     }
 
@@ -930,6 +1238,7 @@ class FileManagerScreen : Screen() {
 /** Decides what to do with a file by type. Shared by the file manager and search results. */
 object Opener {
     fun open(f: File, name: String = f.name, putBack: (suspend (File) -> Unit)? = null, browse: ((File) -> Unit)? = null) {
+        lastBrowse = browse
         if (FileTypes.ext(name) == "mtp") {
             Ui.choose(name, listOf("安装 MT 插件", "作为压缩包查看")) { i -> if (i == 0) io.github.zwsys.yunkit.mtp.MtPluginsScreen.installFile(f) else if (browse != null) browse(f) else other(f, name, putBack) }
             return
@@ -951,7 +1260,7 @@ object Opener {
             Kind.Html -> Nav.push(HtmlScreen(name, f, onSource = { text(f, name, putBack) }))
             Kind.Doc, Kind.Slides, Kind.Sheet, Kind.Ebook -> office(f, name, putBack)
             Kind.Text -> when (FileTypes.ext(name)) {
-                "txt" -> reader(f, name, putBack)
+                "txt" -> text(f, name, putBack)   // 1.4: plain editor by default; 小说阅读器 is in 打开方式
                 "md", "markdown", "mdown" -> Ui.task("正在读取…") {
                     val t = io { TextIO.load(f).text }
                     Nav.push(HtmlScreen.markdown(f, t) { text(f, name, putBack) })
@@ -980,22 +1289,43 @@ object Opener {
             when (i) {
                 0, 1 -> {
                     val dest = if (i == 0) sub else dir
-                    val go: (CharArray?) -> Unit = { pw ->
+                    lateinit var go: (CharArray?) -> Unit
+                    go = { pw ->
                         Ui.task("正在解压…") {
-                            val n = io { A.extract(f, dest, pw) { Ui.progress(it) } }
-                            Ui.message("解压完成", "$n 个文件 → ${dest.path}", "定位") { FileManagerScreen.locate(dest) }
+                            try {
+                                val n = io { A.extract(f, dest, pw ?: pw7z[f.path]) { Ui.progress(it) } }
+                                Ui.message("解压完成", "$n 个文件 → ${dest.path}", "定位") { FileManagerScreen.locate(dest) }
+                            } catch (t: Throwable) {
+                                if (A.needsPassword(t)) askPassword(name, pw != null) { p -> pw7z[f.path] = p; go(p) } else throw t
+                            }
                         }
                     }
                     go(null)
                 }
-                2 -> Ui.task("正在读取…") {
-                    val l = io { A.list(f) }
-                    Ui.message("${name}（${l.size} 个文件）", l.take(300).joinToString("\n") { (n, s) -> if (s >= 0) "$n  ${FileOps.size(s)}" else n } + if (l.size > 300) "\n…" else "")
+                2 -> {
+                    lateinit var look: (CharArray?) -> Unit
+                    look = { pw ->
+                        Ui.task("正在读取…") {
+                            try {
+                                val l = io { A.list(f, password = pw ?: pw7z[f.path]) }
+                                Ui.message("${name}（${l.size} 个文件）", l.take(300).joinToString("\n") { (n, s) -> if (s >= 0) "$n  ${FileOps.size(s)}" else n } + if (l.size > 300) "\n…" else "")
+                            } catch (t: Throwable) {
+                                if (A.needsPassword(t)) askPassword(name, pw != null) { p -> pw7z[f.path] = p; look(p) } else throw t
+                            }
+                        }
+                    }
+                    look(null)
                 }
                 3 -> io.github.zwsys.yunkit.MainActivity.openExternal(f)
             }
         }
     }
+
+    /** Passwords typed this session, so a 7z asks only once (OpenManager 3.8.42). */
+    private val pw7z = HashMap<String, CharArray>()
+
+    private fun askPassword(name: String, wrong: Boolean, then: (CharArray) -> Unit) =
+        Ui.input(if (wrong) "密码不对，再试一次" else "「$name」需要密码", "", "压缩包密码") { p -> if (p.isNotEmpty()) then(p.toCharArray()) }
 
     /** TXT → novel reader (with an 「编辑」 button that opens the text editor). */
     fun reader(f: File, name: String, putBack: (suspend (File) -> Unit)?) {
@@ -1053,19 +1383,10 @@ object Opener {
         Nav.push(TextEditorScreen.forFile(f, name, f.parent, onSaved = putBack))
     }
 
-    private fun other(f: File, name: String, putBack: (suspend (File) -> Unit)?) {
-        Ui.choose(name, listOf("作为文本打开", "作为图片打开", "作为视频打开", "作为音频打开", "十六进制查看 / 编辑", "作为压缩包浏览", "用其他应用打开")) { i ->
-            when (i) {
-                0 -> text(f, name, putBack)
-                1 -> Nav.push(ImageScreen(f, name))
-                2 -> Nav.push(VideoScreen(f, name))
-                3 -> Nav.push(AudioScreen(f, name))
-                4 -> Nav.push(HexScreen(f, name, putBack))
-                5 -> Ui.toast("请把文件扩展名改为 .zip 后在文件管理中打开")
-                6 -> io.github.zwsys.yunkit.MainActivity.openExternal(f)
-            }
-        }
-    }
+    private fun other(f: File, name: String, putBack: (suspend (File) -> Unit)?) = OpenWith.show(f, name, putBack, lastBrowse)
+
+    /** The file manager's "browse as archive" callback for the file being opened (for 打开方式 → 压缩包). */
+    private var lastBrowse: ((File) -> Unit)? = null
 
     fun apkMenu(f: File, browse: ((File) -> Unit)?) = ApkActions.menu(f, browse)
 }

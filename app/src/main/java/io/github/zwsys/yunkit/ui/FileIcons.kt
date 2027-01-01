@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -143,8 +144,70 @@ object ApkIcons {
  * Row icon: coloured per-type glyph; for an .apk file on disk the app's own launcher icon once it resolves
  * (the generic glyph stays as placeholder and fallback).
  */
+/**
+ * Thumbnails of images and videos on disk (decoded at ≤ 160 px, video frame near the start), cached by path + mtime + size.
+ */
+object Thumbs {
+    private const val PX = 160
+    private val cache = LruCache<String, ImageBitmap>(300)
+    private val failed = LruCache<String, Boolean>(600)
+    private val gate = Semaphore(3)
+    private fun key(f: File) = "${f.absolutePath}|${f.lastModified()}|${f.length()}"
+    fun cached(f: File): ImageBitmap? = cache.get(key(f))
+
+    suspend fun load(f: File, video: Boolean): ImageBitmap? {
+        val k = key(f)
+        cache.get(k)?.let { return it }
+        if (failed.get(k) != null || !f.canRead()) return null
+        return gate.withPermit {
+            withContext(Dispatchers.IO) {
+                cache.get(k) ?: try {
+                    val b = if (video) video(f) else image(f)
+                    if (b == null) { failed.put(k, true); null } else b.asImageBitmap().also { cache.put(k, it) }
+                } catch (_: Throwable) { failed.put(k, true); null }
+            }
+        }
+    }
+
+    private fun image(f: File): Bitmap? {
+        if (android.os.Build.VERSION.SDK_INT >= 29) try {
+            return android.media.ThumbnailUtils.createImageThumbnail(f, android.util.Size(PX, PX), null)
+        } catch (_: Throwable) {}
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFile(f.path, o)
+        if (o.outWidth <= 0) return null
+        var s = 1; while (o.outWidth / (s * 2) >= PX && o.outHeight / (s * 2) >= PX) s *= 2
+        return android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = s })
+    }
+
+    private fun video(f: File): Bitmap? {
+        if (android.os.Build.VERSION.SDK_INT >= 29) try {
+            return android.media.ThumbnailUtils.createVideoThumbnail(f, android.util.Size(PX, PX), null)
+        } catch (_: Throwable) {}
+        val r = android.media.MediaMetadataRetriever()
+        return try {
+            r.setDataSource(f.path)
+            val b = if (android.os.Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(1_000_000, android.media.MediaMetadataRetriever.OPTION_CLOSEST_SYNC, PX, PX) else r.frameAtTime
+            b
+        } finally { try { r.release() } catch (_: Throwable) {} }
+    }
+}
+
 @Composable
 fun FileIcon(kind: Kind, file: File?, size: Dp, stamp: Long = 0L, tint: Color = FileIcons.color(kind)) {
+    if ((kind == Kind.Image || kind == Kind.Video) && file != null && io.github.zwsys.yunkit.fs.Prefs.thumbs) {
+        var bmp by remember(file.path, stamp) { mutableStateOf(Thumbs.cached(file)) }
+        LaunchedEffect(file.path, stamp) { if (bmp == null) bmp = Thumbs.load(file, kind == Kind.Video) }
+        val b = bmp
+        if (b != null) {
+            androidx.compose.foundation.layout.Box(Modifier.size(size), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                Image(b, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(size).clip(androidx.compose.foundation.shape.RoundedCornerShape(size / 6)))
+                if (kind == Kind.Video) Icon(FileIcons.icon(Kind.Video), null, tint = Color.White, modifier = Modifier.size(size * 0.42f))
+            }
+            return
+        }
+    }
     if (kind == Kind.Apk && file != null) {
         var bmp by remember(file.path, stamp) { mutableStateOf(ApkIcons.cached(file)) }
         LaunchedEffect(file.path, stamp) { if (bmp == null) bmp = ApkIcons.load(file) }

@@ -239,7 +239,53 @@ class SmbFs(c: Conn) : RemoteFs {
         val (sh, rel) = split(path)
         val f = share(sh).openFile(rel, java.util.EnumSet.of(com.hierynomus.msdtyp.AccessMask.GENERIC_READ),
             null, com.hierynomus.mssmb2.SMB2ShareAccess.ALL, com.hierynomus.mssmb2.SMB2CreateDisposition.FILE_OPEN, null)
+        val size = try { f.fileInformation.standardInformation.endOfFile } catch (_: Throwable) { -1L }
+        // 1.4.0: several reads in flight (like OpenManager 3.8.42) — servers that only hand out 64 KB per request
+        // were limited by one round-trip per block.
+        if (size > 4L * 1024 * 1024) return PipelinedSmbStream(f, size)
         return object : java.io.FilterInputStream(f.inputStream) { override fun close() { super.close(); f.close() } }
+    }
+
+    /** Reads [size] bytes of [f] with up to 6 chunks (512 KB each) fetched in parallel, delivered in order. */
+    private class PipelinedSmbStream(private val f: com.hierynomus.smbj.share.File, private val size: Long) : InputStream() {
+        private val chunk = 512 * 1024
+        private val pool = java.util.concurrent.Executors.newFixedThreadPool(6)
+        private val pending = java.util.ArrayDeque<java.util.concurrent.Future<ByteArray>>()
+        private var nextOffset = 0L
+        private var cur: ByteArray? = null
+        private var pos = 0
+        init { repeat(6) { schedule() } }
+
+        private fun schedule() {
+            if (nextOffset >= size) return
+            val off = nextOffset; val len = minOf(chunk.toLong(), size - off).toInt()
+            nextOffset += len
+            pending.add(pool.submit<ByteArray> {
+                val b = ByteArray(len); var got = 0
+                while (got < len) { val n = f.read(b, off + got, got, len - got); if (n <= 0) break; got += n }
+                if (got < len) b.copyOf(got) else b
+            })
+        }
+
+        private fun fill(): Boolean {
+            while (cur == null || pos >= cur!!.size) {
+                val fut = pending.pollFirst() ?: return false
+                cur = try { fut.get() } catch (e: java.util.concurrent.ExecutionException) { throw IOException(e.cause?.message ?: "SMB 读取失败", e.cause) }
+                pos = 0
+                schedule()
+            }
+            return true
+        }
+
+        override fun read(): Int = if (!fill()) -1 else (cur!![pos++].toInt() and 0xff)
+        override fun read(b: ByteArray, o: Int, l: Int): Int {
+            if (l == 0) return 0
+            if (!fill()) return -1
+            val n = minOf(l, cur!!.size - pos)
+            System.arraycopy(cur!!, pos, b, o, n); pos += n
+            return n
+        }
+        override fun close() { pool.shutdownNow(); try { f.close() } catch (_: Throwable) {} }
     }
     override fun write(path: String, input: InputStream, size: Long) {
         val (sh, rel) = split(path)

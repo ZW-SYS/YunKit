@@ -58,7 +58,7 @@ import java.io.File
 // 终端：交互式 sh（普通 / Shizuku / Root），命令历史，Ctrl-C，快捷键行
 // ================================================================================================
 
-class TerminalScreen(private val startDir: File? = null, private val elevated: Boolean = false) : Screen() {
+class TerminalScreen(private val startDir: File? = null, private val elevated: Boolean = false, private val runFirst: String? = null) : Screen() {
     private val lines = mutableStateListOf<String>()
     private var input by mutableStateOf("")
     private var proc: Process? = null
@@ -82,6 +82,7 @@ class TerminalScreen(private val startDir: File? = null, private val elevated: B
             Thread { try { p.errorStream.bufferedReader().forEachLine { append(it) } } catch (_: Throwable) {} }.apply { isDaemon = true; start() }
             if (elevated && startDir != null) send("cd ${Elevated.q(startDir.path)}", echo = false)
             append("云匣终端 · $label · 输入命令后回车。exit 结束。")
+            runFirst?.let { send(it) }
         } catch (e: Throwable) { append("无法启动：" + Ui.errText(e)) }
     }
 
@@ -276,11 +277,27 @@ object Plugins {
         }
     }
 
+    /** File menu 「插件…」: MT editor plugins (run on this file in the text editor) + script plugins. */
     fun menu(target: File, refresh: () -> Unit) {
         val l = forFile(target)
-        if (l.isEmpty()) { Ui.confirm("没有适用的插件", "把 .sh 脚本放进 ${dir.path} 就会出现在这里。要看示例吗？", "插件管理") { Nav.push(PluginsScreen()) }; return }
-        Ui.choose("插件", l.map { it.name + if (it.elevated) "（提权）" else "" } + "插件管理…") { i ->
-            if (i == l.size) Nav.push(PluginsScreen()) else { run(l[i], target); refresh() }
+        val mt = if (target.isFile) io.github.zwsys.yunkit.mtp.MtEditor.editorExports()
+            .filter { it.kind != io.github.zwsys.yunkit.mtp.MtPlugins.KIND_FLOATING_MENU } else emptyList()
+        if (l.isEmpty() && mt.isEmpty()) {
+            Ui.confirm("还没有可用的插件", "可以在「插件与商店 → 商店」里下载 MT 插件（AI 编辑、翻译、编码转换…），也可以把 .sh 脚本放进 ${dir.path}。", "去商店") { Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen(startTab = 1)) }
+            return
+        }
+        val labels = mt.map { "${it.label}（MT · ${it.kind}）" } + l.map { it.name + if (it.elevated) "（脚本 · 提权）" else "（脚本）" } + "插件管理…"
+        Ui.choose("对「${target.name}」使用插件", labels) { i ->
+            when {
+                i < mt.size -> {
+                    val e = mt[i]
+                    val ed = TextEditorScreen.forFile(target, target.name, target.parent)
+                    ed.afterLoad = { acc -> io.github.zwsys.yunkit.mtp.MtEditor.run(e, acc) }
+                    Nav.push(ed)
+                }
+                i == labels.lastIndex -> Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen())
+                else -> { run(l[i - mt.size], target); refresh() }
+            }
         }
     }
 
