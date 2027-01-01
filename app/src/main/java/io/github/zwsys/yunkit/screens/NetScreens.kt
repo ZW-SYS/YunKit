@@ -131,7 +131,7 @@ class ConnEditScreen(private val old: Conn?, private val saved: () -> Unit) : Sc
                         Spacer(Modifier.height(8.dp))
                         Field(pass, { pass = it }, "密码")
                         Spacer(Modifier.height(8.dp))
-                        Field(path, { path = it.trim() }, "起始路径")
+                        Field(path, { path = it.trim() }, if (type == "smb") "路径：/共享名/子目录" else "起始路径")
                         Text("密码只保存在云匣的私有目录里（不备份、不上传）。SFTP 首次连接会信任服务器的主机密钥。", fontSize = 11.sp, color = C.Text3, modifier = Modifier.padding(top = 6.dp))
                     }
                 }

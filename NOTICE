@@ -43,6 +43,7 @@ Apache Commons Net 3.11.1 — Apache License 2.0
 JSch 0.2.21 (mwiede fork) — BSD-style license (JCraft, Inc.)
 OkHttp 4.12.0 / Okio — Apache License 2.0
 Apache FtpServer 1.2.1, Apache MINA — Apache License 2.0; SLF4J API — MIT
+smbj 0.13.0, asn-one — Apache License 2.0; MBassador — MIT; Bouncy Castle — MIT-style (Bouncy Castle License)
 
 YunKit contains no app-specific cracking scripts and no donation or
 advertising entry points.

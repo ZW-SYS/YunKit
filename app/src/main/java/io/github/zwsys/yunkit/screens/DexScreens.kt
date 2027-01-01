@@ -1,5 +1,8 @@
 package io.github.zwsys.yunkit.screens
 
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -243,5 +246,87 @@ class DexSearchScreen(private val p: DexProject, private val open: (String, Int)
                 }
             }
         }
+    }
+}
+
+// ================================================================================================
+// Dex 对比：两个 APK / DEX 的类级差异（新增 / 删除 / 修改），点修改的类看 smali 逐行差异
+// ================================================================================================
+
+class DexDiffScreen(private val a: File, private val b: File) : Screen() {
+    private class Res(val added: List<String>, val removed: List<String>, val changed: List<String>, val same: Int)
+    private var res by mutableStateOf<Res?>(null)
+    private var err by mutableStateOf<String?>(null)
+    private var tab by mutableStateOf(2)
+    private var pa: DexProject? = null
+    private var pb: DexProject? = null
+
+    private fun fingerprint(p: DexProject, t: String): String {
+        val c = p.unitOf(t)?.current(t) ?: return ""
+        val md = java.security.MessageDigest.getInstance("MD5")
+        fun u(s: Any?) = md.update((s?.toString() ?: "∅").toByteArray())
+        u(c.accessFlags); u(c.superclass); c.interfaces.forEach(::u)
+        c.fields.forEach { u(it.name); u(it.type); u(it.accessFlags); u(it.initialValue) }
+        c.methods.forEach { m ->
+            u(m.name); u(m.returnType); m.parameterTypes.forEach(::u); u(m.accessFlags)
+            m.implementation?.instructions?.forEach { ins ->
+                u(ins.opcode)
+                (ins as? com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction)?.let { r -> u(r.reference) }
+                (ins as? com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction)?.let { l -> u(l.wideLiteral) }
+            }
+        }
+        return md.digest().joinToString("") { "%02x".format(it) }
+    }
+
+    @Composable
+    override fun Content() {
+        LaunchedEffect(Unit) {
+            if (res != null) return@LaunchedEffect
+            try {
+                res = io {
+                    val x = DexProject.open(a).also { pa = it }; val y = DexProject.open(b).also { pb = it }
+                    val ta = x.allTypes().toSet(); val tb = y.allTypes().toSet()
+                    val common = ta intersect tb
+                    var n = 0
+                    val changed = common.filter { t -> if (++n % 200 == 0) Ui.progress("比较 $n / ${common.size}"); fingerprint(x, t) != fingerprint(y, t) }.sorted()
+                    Res((tb - ta).sorted(), (ta - tb).sorted(), changed, common.size - changed.size)
+                }
+            } catch (e: Throwable) { err = Ui.errText(e) }
+        }
+        io.github.zwsys.yunkit.ui.Page("Dex 对比", "${a.name} → ${b.name}") { mod ->
+            val r = res
+            when {
+                err != null -> Centered("对比失败", err)
+                r == null -> Loading("正在逐个类比较…")
+                else -> {
+                    Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        io.github.zwsys.yunkit.ui.Chip("新增 ${r.added.size}", tab == 0) { tab = 0 }
+                        io.github.zwsys.yunkit.ui.Chip("删除 ${r.removed.size}", tab == 1) { tab = 1 }
+                        io.github.zwsys.yunkit.ui.Chip("修改 ${r.changed.size}", tab == 2) { tab = 2 }
+                    }
+                    Text("相同的类：${r.same}", fontSize = 11.sp, color = C.Text3, modifier = Modifier.padding(horizontal = 14.dp))
+                    val list = when (tab) { 0 -> r.added; 1 -> r.removed; else -> r.changed }
+                    LazyColumn(Modifier.fillMaxSize().then(mod)) {
+                        items(list.size) { i ->
+                            val t = list[i]
+                            Text(t.removePrefix("L").removeSuffix(";").replace('/', '.'), fontSize = 13.sp, fontFamily = FontFamily.Monospace,
+                                color = when (tab) { 0 -> Color(0xFF1E9E4A); 1 -> C.Red; else -> C.Text }, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
+                                modifier = Modifier.fillMaxWidth().clickable { open(t) }.padding(horizontal = 14.dp, vertical = 8.dp))
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun open(t: String) = Ui.task("正在反汇编…") {
+        val dir = FileOps.cacheDir("dexdiff")
+        val name = t.removePrefix("L").removeSuffix(";").substringAfterLast('/')
+        val fa = File(dir, "A_$name.smali"); val fb = File(dir, "B_$name.smali")
+        io {
+            fa.writeText(pa?.unitOf(t)?.smali(t) ?: "（A 中没有这个类）")
+            fb.writeText(pb?.unitOf(t)?.smali(t) ?: "（B 中没有这个类）")
+        }
+        Nav.push(CompareScreen(fa, fb))
     }
 }

@@ -200,6 +200,44 @@ object Elevated {
         }
     }
 
+    // ---- 提权写入 (受限目录里的删除 / 重命名 / 新建 / 写回 / 复制进去) ------------------------------------
+
+    private fun run(cmd: String, what: String, timeout: Long = 600) {
+        val r = exec(cmd, timeoutSec = timeout)
+        if (r.code != 0) throw IOException("$what 失败：" + r.err.ifEmpty { "退出码 ${r.code}" } +
+            if (r.err.contains("Read-only file system", true)) "\n（这个分区是只读挂载的，如 /system，需要 Root 并重新挂载为可写）" else "")
+    }
+
+    fun rm(paths: List<String>) = paths.forEach { run("rm -rf ${q(it)}", "删除 ${File(it).name}") }
+    fun mv(from: String, to: String) = run("mv ${q(from)} ${q(to)}", "重命名")
+    fun mkdir(path: String) = run("mkdir -p ${q(path)}", "新建文件夹")
+    fun touch(path: String) = run("touch ${q(path)}", "新建文件")
+
+    /** Copies normal (app-readable) files into a restricted folder. Staged on shared storage so the shell user can read them. */
+    fun copyIn(srcs: List<File>, dstDir: String, onFile: (String) -> Unit) {
+        for (f in srcs) {
+            onFile(f.name)
+            val src = stageReadable(f)
+            try { run("cp -R ${q(src.path)} ${q(dstDir.trimEnd('/') + "/" + f.name)}", "复制 ${f.name}", 3600) }
+            finally { if (src != f) src.deleteRecursively() }
+        }
+    }
+
+    /** Writes an edited private copy back over [target] (keeps the target's owner / mode where possible). */
+    fun writeBack(local: File, target: String) {
+        val src = stageReadable(local)
+        try { run("cat ${q(src.path)} > ${q(target)}", "写回 ${File(target).name}") } finally { if (src != local) src.delete() }
+    }
+
+    /** The shell user (Shizuku adb) cannot read YunKit's private dir; put a copy on shared storage first. */
+    private fun stageReadable(f: File): File {
+        if (!f.path.startsWith(YunKitApp.app.filesDir.parent ?: "/data/")) return f
+        val dir = File(android.os.Environment.getExternalStorageDirectory(), ".YunKitTmp").apply { mkdirs() }
+        val t = File(dir, System.nanoTime().toString() + "-" + f.name)
+        if (f.isDirectory) f.copyRecursively(t, true) else f.copyTo(t, true)
+        return t
+    }
+
     fun statusText(): String = buildString {
         appendLine("当前：${mode.label}")
         appendLine("Shizuku：" + when {

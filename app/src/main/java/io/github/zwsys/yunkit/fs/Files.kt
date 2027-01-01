@@ -184,6 +184,21 @@ object Prefs {
         get() = sp.getBoolean("wrap", false)
         set(v) { sp.edit().putBoolean("wrap", v).apply() }
 
+    /** Layout: false = MT-style single pane with the other peeking (default), true = both side by side. */
+    var split: Boolean
+        get() = sp.getBoolean("split", false)
+        set(v) { sp.edit().putBoolean("split", v).apply() }
+
+    var monoIcons: Boolean
+        get() = sp.getBoolean("monoIcons", false)
+        set(v) { sp.edit().putBoolean("monoIcons", v).apply() }
+
+    var home: String?
+        get() = sp.getString("home", null)
+        set(v) { sp.edit().putString("home", v).apply() }
+
+    fun getBool(k: String, def: Boolean) = sp.getBoolean(k, def)
+    fun putBool(k: String, v: Boolean) = sp.edit().putBoolean(k, v).apply()
     fun getInt(k: String, def: Int) = sp.getInt(k, def)
     fun putInt(k: String, v: Int) = sp.edit().putInt(k, v).apply()
     fun getFloat(k: String, def: Float) = sp.getFloat(k, def)

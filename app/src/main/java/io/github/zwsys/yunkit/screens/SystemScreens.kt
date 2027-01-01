@@ -235,3 +235,100 @@ object AppAdmin {
         }
     }
 }
+
+// ================================================================================================
+// 插件：/sdcard/YunKit/plugins 里的 shell 脚本，按扩展名出现在文件的「插件」菜单里
+// ================================================================================================
+
+object Plugins {
+    class Plugin(val file: File, val name: String, val desc: String, val exts: Set<String>, val elevated: Boolean) {
+        fun matches(f: File) = "*" in exts || (f.isDirectory && "dir" in exts) || (!f.isDirectory && io.github.zwsys.yunkit.fs.FileTypes.ext(f.name) in exts)
+    }
+
+    val dir: File get() = File(storageRoot, "YunKit/plugins")
+
+    fun all(): List<Plugin> = (dir.listFiles() ?: emptyArray()).filter { it.isFile && it.name.endsWith(".sh") }.sortedBy { it.name }.map { f ->
+        val head = try { f.bufferedReader().useLines { it.take(20).toList() } } catch (_: Exception) { emptyList() }
+        fun tag(k: String) = head.firstOrNull { it.trimStart().startsWith("# $k:") }?.substringAfter(":")?.trim()
+        Plugin(f, tag("name") ?: f.nameWithoutExtension, tag("desc") ?: "", (tag("ext") ?: "*").split(',', ' ').map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet(),
+            tag("root")?.lowercase() == "true")
+    }
+
+    fun forFile(f: File) = all().filter { it.matches(f) }
+
+    fun run(p: Plugin, target: File) {
+        if (p.elevated && !Elevated.ready) { Ui.confirm("需要 Shizuku / Root", "插件「${p.name}」声明要提权运行。", "去授权") { Nav.push(PrivScreen(null)) }; return }
+        Ui.confirm("运行插件「${p.name}」？", "${p.desc}\n\n脚本：${p.file.path}\n对象：${target.path}" + if (p.elevated) "\n\n以 ${Elevated.mode.label} 身份运行。只运行你信任的脚本。" else "\n\n只运行你信任的脚本。", "运行") {
+            Ui.task("正在运行 ${p.name}…") {
+                val (code, out) = io {
+                    if (p.elevated) {
+                        val r = Elevated.exec("YK_FILE=${Elevated.q(target.path)} YK_DIR=${Elevated.q(target.parent ?: "/")} sh ${Elevated.q(p.file.path)} ${Elevated.q(target.path)} 2>&1", timeoutSec = 1800)
+                        r.code to r.text
+                    } else {
+                        val pb = ProcessBuilder("sh", p.file.path, target.path).redirectErrorStream(true)
+                        pb.environment()["YK_FILE"] = target.path; pb.environment()["YK_DIR"] = target.parent ?: "/"
+                        target.parentFile?.let { pb.directory(it) }
+                        val pr = pb.start(); val t = pr.inputStream.bufferedReader().readText(); pr.waitFor() to t
+                    }
+                }
+                Ui.message(if (code == 0) "${p.name}：完成" else "${p.name}：退出码 $code", out.takeLast(6000).ifBlank { "（没有输出）" })
+            }
+        }
+    }
+
+    fun menu(target: File, refresh: () -> Unit) {
+        val l = forFile(target)
+        if (l.isEmpty()) { Ui.confirm("没有适用的插件", "把 .sh 脚本放进 ${dir.path} 就会出现在这里。要看示例吗？", "插件管理") { Nav.push(PluginsScreen()) }; return }
+        Ui.choose("插件", l.map { it.name + if (it.elevated) "（提权）" else "" } + "插件管理…") { i ->
+            if (i == l.size) Nav.push(PluginsScreen()) else { run(l[i], target); refresh() }
+        }
+    }
+
+    const val EXAMPLE = """#!/system/bin/sh
+# name: 显示文件信息
+# desc: 示例插件：打印文件的类型、大小和 MD5。复制这个文件改一改就是你的插件。
+# ext: *
+# root: false
+#
+# 可用变量：$1 / ${'$'}YK_FILE = 选中的文件，${'$'}YK_DIR = 所在文件夹。输出会显示在结果窗口里。
+echo "文件：$1"
+ls -la "$1"
+[ -f "$1" ] && md5sum "$1" 2>/dev/null
+"""
+}
+
+class PluginsScreen : Screen() {
+    private var list by androidx.compose.runtime.mutableStateOf(Plugins.all())
+    @Composable
+    override fun Content() {
+        Page("插件管理", Plugins.dir.path, large = true, actions = {
+            IconBtn(Ic.Plus, "新建示例插件", {
+                try {
+                    Plugins.dir.mkdirs()
+                    val f = io.github.zwsys.yunkit.fs.FileOps.unique(Plugins.dir, "示例-文件信息.sh"); f.writeText(Plugins.EXAMPLE)
+                    list = Plugins.all(); Ui.toast("已创建 ${f.name}")
+                } catch (e: Exception) { Ui.error(e) }
+            })
+            IconBtn(Ic.Folder, "打开插件文件夹", { Plugins.dir.mkdirs(); FileManagerScreen.locate(Plugins.dir) })
+        }) { mod ->
+            LazyColumn(Modifier.fillMaxSize().then(mod)) {
+                item {
+                    Text("插件就是放在上面文件夹里的 .sh 脚本。文件开头用注释声明：\n# name: 名称\n# desc: 说明\n# ext: apk,zip（* 表示所有文件，dir 表示文件夹）\n# root: true（需要 Shizuku / Root）\n在文件上长按 → 更多 → 插件 就能运行。",
+                        fontSize = 12.sp, color = C.Text2, modifier = Modifier.padding(16.dp))
+                }
+                if (list.isEmpty()) item { Centered("还没有插件", "点右上角 + 生成一个示例") }
+                items(list.size) { i ->
+                    val p = list[i]
+                    Column(Modifier.fillMaxWidth().clickable {
+                        Ui.choose(p.name, listOf("编辑脚本", "删除")) { k ->
+                            if (k == 0) Nav.push(TextEditorScreen.forFile(p.file)) else Ui.confirm("删除插件？", p.file.name, "删除", danger = true) { p.file.delete(); list = Plugins.all() }
+                        }
+                    }.padding(horizontal = 16.dp, vertical = 10.dp)) {
+                        Text(p.name + if (p.elevated) "（提权）" else "", fontSize = 15.sp, color = C.Text)
+                        Text((if (p.desc.isNotEmpty()) p.desc + " · " else "") + "适用：" + p.exts.joinToString(", "), fontSize = 12.sp, color = C.Text3)
+                    }
+                }
+            }
+        }
+    }
+}

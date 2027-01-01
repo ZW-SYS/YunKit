@@ -23,8 +23,8 @@ data class Conn(
         .put("user", user).put("pass", pass).put("path", path).put("tls", tls)
 
     companion object {
-        val TYPES = listOf("sftp" to "SFTP（SSH）", "ftp" to "FTP / FTPS", "webdav" to "WebDAV")
-        fun defPort(type: String, tls: Boolean) = when (type) { "sftp" -> 22; "ftp" -> 21; else -> if (tls) 443 else 80 }
+        val TYPES = listOf("sftp" to "SFTP（SSH）", "ftp" to "FTP / FTPS", "webdav" to "WebDAV", "smb" to "SMB（Windows 共享）")
+        fun defPort(type: String, tls: Boolean) = when (type) { "sftp" -> 22; "ftp" -> 21; "smb" -> 445; else -> if (tls) 443 else 80 }
         fun from(o: JSONObject) = Conn(o.getString("id"), o.getString("type"), o.optString("name"), o.getString("host"), o.getInt("port"),
             o.optString("user"), o.optString("pass"), o.optString("path", "/"), o.optBoolean("tls"))
 
@@ -54,6 +54,7 @@ interface RemoteFs : AutoCloseable {
             "sftp" -> SftpFs(c)
             "ftp" -> FtpFs(c)
             "webdav" -> WebDavFs(c)
+            "smb" -> SmbFs(c)
             else -> throw IOException("未知协议 ${c.type}")
         }
 
@@ -196,4 +197,63 @@ class WebDavFs(private val c: Conn) : RemoteFs {
     override fun rename(from: String, to: String) = exec(req(from).method("MOVE", null).header("Destination", url(to)).header("Overwrite", "F").build()).close()
     override fun close() {}
 
+}
+
+
+// ---- SMB / CIFS (smbj) --------------------------------------------------------------------------
+
+/** SMB2/3 share. [Conn.path] is /Share/sub/dir; the first segment is the share name. */
+class SmbFs(c: Conn) : RemoteFs {
+    private val client = com.hierynomus.smbj.SMBClient()
+    private val conn = client.connect(c.host, if (c.port > 0) c.port else 445)
+    private val session: com.hierynomus.smbj.session.Session
+    private val shares = HashMap<String, com.hierynomus.smbj.share.DiskShare>()
+
+    init {
+        val dom = if (c.user.contains('\\')) c.user.substringBefore('\\') else if (c.user.contains('/')) c.user.substringBefore('/') else ""
+        val user = c.user.substringAfterLast('\\').substringAfterLast('/')
+        val ac = if (user.isBlank()) com.hierynomus.smbj.auth.AuthenticationContext.anonymous()
+            else com.hierynomus.smbj.auth.AuthenticationContext(user, c.pass.toCharArray(), dom)
+        session = conn.authenticate(ac)
+    }
+
+    private fun share(name: String): com.hierynomus.smbj.share.DiskShare = shares.getOrPut(name) { session.connectShare(name) as com.hierynomus.smbj.share.DiskShare }
+    private fun split(path: String): Pair<String, String> {
+        val p = path.trim('/')
+        if (p.isEmpty()) return "" to ""
+        val i = p.indexOf('/')
+        return if (i < 0) p to "" else p.substring(0, i) to p.substring(i + 1).replace('/', '\\')
+    }
+
+    override fun list(path: String): List<RFile> {
+        val (sh, rel) = split(path)
+        if (sh.isEmpty()) throw IOException("请把共享名写进路径，如 /共享名 或 /共享名/子目录")
+        val d = share(sh)
+        return d.list(rel).filter { it.fileName != "." && it.fileName != ".." }.map {
+            val dir = com.hierynomus.msfscc.FileAttributes.FILE_ATTRIBUTE_DIRECTORY.value
+            val isDir = (it.fileAttributes and dir) != 0L
+            RFile(it.fileName, RemoteFs.join(path, it.fileName), isDir, it.endOfFile, it.lastWriteTime?.toEpochMillis() ?: 0L)
+        }
+    }
+    override fun read(path: String): InputStream {
+        val (sh, rel) = split(path)
+        val f = share(sh).openFile(rel, java.util.EnumSet.of(com.hierynomus.msdtyp.AccessMask.GENERIC_READ),
+            null, com.hierynomus.mssmb2.SMB2ShareAccess.ALL, com.hierynomus.mssmb2.SMB2CreateDisposition.FILE_OPEN, null)
+        return object : java.io.FilterInputStream(f.inputStream) { override fun close() { super.close(); f.close() } }
+    }
+    override fun write(path: String, input: InputStream, size: Long) {
+        val (sh, rel) = split(path)
+        val f = share(sh).openFile(rel, java.util.EnumSet.of(com.hierynomus.msdtyp.AccessMask.GENERIC_WRITE),
+            null, com.hierynomus.mssmb2.SMB2ShareAccess.ALL, com.hierynomus.mssmb2.SMB2CreateDisposition.FILE_OVERWRITE_IF, null)
+        f.use { it.outputStream.use { o -> input.copyTo(o, 1 shl 16) } }
+    }
+    override fun delete(x: RFile) { val (sh, rel) = split(x.path); if (x.isDir) share(sh).rmdir(rel, true) else share(sh).rm(rel) }
+    override fun mkdir(path: String) { val (sh, rel) = split(path); share(sh).mkdir(rel) }
+    override fun rename(from: String, to: String) {
+        val (sh, rel) = split(from); val (_, relTo) = split(to)
+        val f = share(sh).openFile(rel, java.util.EnumSet.of(com.hierynomus.msdtyp.AccessMask.GENERIC_ALL),
+            null, com.hierynomus.mssmb2.SMB2ShareAccess.ALL, com.hierynomus.mssmb2.SMB2CreateDisposition.FILE_OPEN, null)
+        f.use { it.rename(relTo, true) }
+    }
+    override fun close() { shares.values.forEach { try { it.close() } catch (_: Exception) {} }; try { session.close() } catch (_: Exception) {}; try { conn.close() } catch (_: Exception) {}; try { client.close() } catch (_: Exception) {} }
 }

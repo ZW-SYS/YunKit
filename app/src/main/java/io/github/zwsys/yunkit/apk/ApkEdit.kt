@@ -321,6 +321,66 @@ object ApkEdit {
         if (!out.isFile) throw IOException("回编译失败：没有生成输出文件")
     }
 
+    /** RES 混淆 / 资源保护：run APKEditor's Protector (renames resource dirs/files, confuses the table & manifest). */
+    fun protect(input: File, out: File, keepManifest: Boolean, confuseZip: Boolean, log: (String) -> Unit) = quiet(log) {
+        val o = com.reandroid.apkeditor.protect.ProtectorOptions()
+        o.inputFile = input; o.outputFile = out; o.force = true
+        o.skipManifest = keepManifest; o.confuse_zip = confuseZip
+        val p = com.reandroid.apkeditor.protect.Protector(o)
+        p.apkModule = ApkModule.loadApkFile(input)
+        log("开始混淆资源…")
+        p.runCommand()
+        log("完成")
+    }
+
+    /** 资源表浏览 / 编辑（ARSC 全量）：every type with its entry count. */
+    class ResType(val pkg: String, val type: String, val count: Int)
+    class ResRow(val resId: Int, val name: String, val config: String, val value: String, val complex: Boolean)
+
+    fun resTypes(f: File): List<ResType> = open(f) { m ->
+        if (!m.hasTableBlock()) return@open emptyList()
+        buildList {
+            for (pkg in m.tableBlock) for (st in pkg.listSpecTypePairs())
+                add(ResType(pkg.name, st.typeName, st.highestEntryCount))
+        }
+    }
+
+    /** All entries of one type, each config as its own row (so translations / densities are visible). */
+    fun resEntries(f: File, pkgName: String, type: String): List<ResRow> = open(f) { m ->
+        if (!m.hasTableBlock()) return@open emptyList()
+        buildList {
+            for (pkg in m.tableBlock) {
+                if (pkg.name != pkgName) continue
+                val sp = pkg.getSpecTypePair(type) ?: continue
+                for (r in sp.resources.asSequence()) {
+                    val name = r.name ?: "0x%08x".format(r.resourceId)
+                    var any = false
+                    for (e in r) {
+                        if (e == null || e.isNull) continue
+                        any = true
+                        val q = (e.resConfig?.qualifiers ?: "").ifEmpty { "(默认)" }
+                        add(ResRow(r.resourceId, name, q, if (e.isComplex) "（复合值，如样式 / 数组）" else (e.valueAsString ?: e.resValue?.let { "0x%08x".format(it.data) } ?: ""), e.isComplex))
+                    }
+                    if (!any) add(ResRow(r.resourceId, name, "(默认)", "", false))
+                }
+            }
+        }.sortedBy { it.resId }
+    }
+
+    fun setResValue(input: File, out: File, resId: Int, config: String, value: String) = open(input) { m ->
+        val t = m.tableBlock ?: throw IOException("没有 resources.arsc")
+        val r = t.getResource(resId) ?: throw IOException("找不到这个资源")
+        var done = false
+        for (e in r) {
+            if (e == null) continue
+            val q = (e.resConfig?.qualifiers ?: "").ifEmpty { "(默认)" }
+            if (q == config && !e.isComplex) { e.setValueAsString(value); done = true }
+        }
+        if (!done) throw IOException("没找到这个配置，或它是不能直接改的复合值")
+        t.refreshFull()
+        write(m, out)
+    }
+
     fun isDecompiledDir(d: File): Boolean = d.isDirectory && File(d, "AndroidManifest.xml").isFile &&
         (File(d, "resources").isDirectory || File(d, "smali").isDirectory || File(d, "root").isDirectory)
 

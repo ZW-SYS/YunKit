@@ -274,23 +274,66 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
     private var full by mutableStateOf(false)
     private var speed by mutableFloatStateOf(1f)
 
-    private fun ensurePlayer(): ExoPlayer = player ?: ExoPlayer.Builder(io.github.zwsys.yunkit.YunKitApp.app).build().also { p ->
+    private fun ensurePlayer(): ExoPlayer = player ?: buildPlayer().also { p ->
         player = p
         val start = files.indexOfFirst { it.path == f.path }.coerceAtLeast(0)
         p.setMediaItems(files.map { MediaItem.Builder().setUri(android.net.Uri.fromFile(it)).setMediaId(it.path).build() }, start,
             Prefs.getInt("vpos:" + f.path, 0).toLong())
-        p.addListener(object : Player.Listener {
-            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { title = mediaItem?.mediaId?.let { File(it).name } ?: name; err = null }
-            override fun onPlayerError(error: PlaybackException) {
-                err = "无法播放：" + when (error.errorCode) {
-                    PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> "本机解码器不支持这种视频编码"
-                    PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED, PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED -> "不支持这种封装格式（如 rmvb / wmv）或文件已损坏"
-                    else -> error.errorCodeName
-                }
-            }
-        })
+        p.addListener(listener)
         p.prepare(); p.playWhenReady = true
     }
+
+    private val listener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) { title = mediaItem?.mediaId?.let { File(it).name } ?: name; err = null }
+        override fun onPlayerError(error: PlaybackException) {
+            err = "无法播放：" + when (error.errorCode) {
+                PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
+                PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES, PlaybackException.ERROR_CODE_DECODING_FAILED -> "本机解码器解不了这个视频"
+                PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED, PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED -> "不支持这种封装格式（如 rmvb / wmv）或文件已损坏"
+                else -> error.errorCodeName
+            }
+        }
+    }
+
+    /** 解码方式：0 自动，1 硬件优先，2 仅硬件（强制硬解），3 软件优先. */
+    @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+    private fun buildPlayer(): ExoPlayer {
+        val ctx = io.github.zwsys.yunkit.YunKitApp.app
+        val mode = Prefs.getInt("video.dec", 0)
+        val sel = androidx.media3.exoplayer.mediacodec.MediaCodecSelector { mime, secure, tunnel ->
+            val l = androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunnel)
+            when (mode) {
+                1 -> l.sortedByDescending { it.hardwareAccelerated }
+                2 -> l.filter { it.hardwareAccelerated }.ifEmpty { l }
+                3 -> l.sortedBy { it.hardwareAccelerated }
+                else -> l
+            }
+        }
+        val rf = androidx.media3.exoplayer.DefaultRenderersFactory(ctx).setMediaCodecSelector(sel).setEnableDecoderFallback(true)
+        val ts = androidx.media3.exoplayer.trackselection.DefaultTrackSelector(ctx).apply {
+            parameters = buildUponParameters().setExceedRendererCapabilitiesIfNecessary(true).setExceedVideoConstraintsIfNecessary(true).build()
+        }
+        return ExoPlayer.Builder(ctx, rf).setTrackSelector(ts).build()
+    }
+
+    private fun decoderMenu() {
+        val modes = listOf("自动", "硬件优先", "仅硬件（强制硬解）", "软件优先")
+        val cur = Prefs.getInt("video.dec", 0)
+        Ui.choose("解码方式（当前：${modes[cur]}）", modes.map { "解码：$it" } + "解码器检测（看是哪一项不支持）") { i ->
+            if (i == modes.size) { player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) }; return@choose }
+            Prefs.putInt("video.dec", i)
+            val p = player ?: return@choose
+            val idx = p.currentMediaItemIndex; val pos = p.currentPosition
+            savePos(); p.release(); player = null; err = null
+            val np = buildPlayer(); player = np
+            np.setMediaItems(files.map { MediaItem.Builder().setUri(android.net.Uri.fromFile(it)).setMediaId(it.path).build() }, idx, pos)
+            np.addListener(listener); np.prepare(); np.playWhenReady = true
+            view?.player = np
+            Ui.toast("已切换为：${modes[i]}")
+        }
+    }
+
+    private var view: PlayerView? = null
 
     private fun savePos() {
         val p = player ?: return
@@ -301,7 +344,7 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
     }
 
     override fun onClose() {
-        savePos(); player?.release(); player = null
+        savePos(); player?.release(); player = null; view = null
         fullscreen(false)
     }
 
@@ -325,12 +368,14 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
                 IconBtn(Ic.Back, "返回", { Nav.pop() }, tint = Color.White)
                 Text(title, color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, modifier = Modifier.weight(1f))
                 Text("${speed}x", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { pickSpeed() }.padding(10.dp))
-                IconBtn(Ic.Open, "用其他应用打开", { player?.currentMediaItem?.mediaId?.let { MainActivity.openExternal(File(it)) } }, tint = Color.White)
+                Text("解码", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { decoderMenu() }.padding(10.dp))
+                IconBtn(Ic.Info, "解码器检测", { player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) } }, tint = Color.White)
             }
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 AndroidView(factory = { ctx ->
                     PlayerView(ctx).apply {
-                        this.player = p
+                        view = this
+                        this.player = player ?: p
                         setShowNextButton(files.size > 1); setShowPreviousButton(files.size > 1)
                         setShowSubtitleButton(true)
                         keepScreenOn = true
@@ -341,7 +386,11 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
                     Column(Modifier.background(Color.Black.copy(alpha = 0.75f), RoundedCornerShape(12.dp)).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(e, color = Color.White, fontSize = 14.sp)
                         Spacer(Modifier.height(10.dp))
-                        Text("用其他应用打开", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { p.currentMediaItem?.mediaId?.let { MainActivity.openExternal(File(it)) } }.padding(6.dp))
+                        Row {
+                            Text("解码器检测", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) } }.padding(6.dp))
+                            Text("换解码方式", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { decoderMenu() }.padding(6.dp))
+                            Text("其他应用", color = C.Blue, fontSize = 14.sp, modifier = Modifier.clickable { player?.currentMediaItem?.mediaId?.let { MainActivity.openExternal(File(it)) } }.padding(6.dp))
+                        }
                     }
                 }
             }
@@ -489,4 +538,73 @@ class AudioScreen(private val f: File, private val name: String = f.name) : Scre
             finally { release() }
         }
     } catch (_: Throwable) { null }
+}
+
+// ================================================================================================
+// 解码器检测
+// ================================================================================================
+
+class CodecCheckScreen(private val f: File) : Screen() {
+    private var report by mutableStateOf<io.github.zwsys.yunkit.media.CodecCheck.Report?>(null)
+    private var err by mutableStateOf<String?>(null)
+
+    @Composable
+    override fun Content() {
+        LaunchedEffect(Unit) { if (report == null) try { report = io { io.github.zwsys.yunkit.media.CodecCheck.analyze(f) } } catch (e: Throwable) { err = Ui.errText(e) } }
+        io.github.zwsys.yunkit.ui.Page("解码器检测", f.name) { mod ->
+            val r = report
+            when {
+                err != null -> Centered("检测失败", err)
+                r == null -> Loading("正在分析…")
+                else -> androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().then(mod)) {
+                    item {
+                        val bad = r.checks.any { it.ok == false }
+                        Column(Modifier.fillMaxWidth().padding(12.dp).clip(RoundedCornerShape(16.dp))
+                            .background(if (bad) C.Red.copy(alpha = 0.10f) else Color(0x1A34C759)).padding(14.dp)) {
+                            Text(if (bad) "有不支持的项目" else "看起来都支持", fontSize = 16.sp, color = if (bad) C.Red else Color(0xFF1E9E4A))
+                            Spacer(Modifier.height(4.dp))
+                            Text(r.verdict, fontSize = 13.sp, color = C.Text)
+                        }
+                        Text("时长 ${fmtTime(r.durationUs / 1000)} · 大小 ${FileOps.size(r.file.length())}", fontSize = 12.sp, color = C.Text3, modifier = Modifier.padding(horizontal = 16.dp))
+                    }
+                    items(r.checks.size) { i ->
+                        val c = r.checks[i]
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.Top) {
+                            Text(when (c.ok) { true -> "✓"; false -> "✗"; else -> "•" }, fontSize = 16.sp,
+                                color = when (c.ok) { true -> Color(0xFF1E9E4A); false -> C.Red; else -> C.Text3 }, modifier = Modifier.width(22.dp))
+                            Column(Modifier.weight(1f)) {
+                                Row { Text(c.item, fontSize = 14.sp, color = C.Text, modifier = Modifier.weight(1f)); Text(c.need, fontSize = 13.sp, color = C.Text2) }
+                                Text(c.detail, fontSize = 12.sp, color = if (c.ok == false) C.Red else C.Text3)
+                            }
+                        }
+                    }
+                    item {
+                        Text("本机可用的解码器", fontSize = 13.sp, color = C.Text2, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 4.dp))
+                        r.decoders.distinct().forEach { Text(it, fontSize = 12.sp, color = C.Text3, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)) }
+                        Text("怎么办：\n• 档次 / 位深、分辨率、帧率、码率不支持：硬件确实解不了，可以在播放器右上角「解码」里试「仅硬件」，不行就要软件解码（以后的可选插件）或转成 1080p / 8-bit。\n• 只有「系统综合判断」是 ✗、其他都 ✓：很可能是厂商声明保守，试试「仅硬件」。\n• 音频不支持：有画面没声音，可用其他播放器或把音轨转成 AAC。",
+                            fontSize = 12.sp, color = C.Text2, modifier = Modifier.padding(16.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+class DecodersScreen : Screen() {
+    private var list by mutableStateOf<List<Pair<String, String>>?>(null)
+    @Composable
+    override fun Content() {
+        LaunchedEffect(Unit) { list = io { io.github.zwsys.yunkit.media.CodecCheck.allDecoders() } }
+        io.github.zwsys.yunkit.ui.Page("本机解码器", list?.let { "${it.size} 项" }) { mod ->
+            val l = list
+            if (l == null) Loading() else androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().then(mod)) {
+                items(l.size) { i ->
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                        Text(l[i].first, fontSize = 14.sp, color = C.Text)
+                        Text(l[i].second, fontSize = 11.sp, color = C.Text3)
+                    }
+                }
+            }
+        }
+    }
 }

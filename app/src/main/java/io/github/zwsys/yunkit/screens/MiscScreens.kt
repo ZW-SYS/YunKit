@@ -2,6 +2,7 @@ package io.github.zwsys.yunkit.screens
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -256,17 +257,28 @@ class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
                     ArrowRow("提权终端", "Shizuku / Root 下的 sh", Ic.Code, trailingText = io.github.zwsys.yunkit.priv.Elevated.mode.label) {
                         if (io.github.zwsys.yunkit.priv.Elevated.ready) Nav.push(TerminalScreen((fm?.cur?.loc as? io.github.zwsys.yunkit.fs.Loc.Local)?.dir, elevated = true)) else Nav.push(PrivScreen(fm))
                     }
+                    ArrowRow("解码器检测", "选一个视频，看本机哪一项解不了", Ic.Video) {
+                        Nav.push(PickFileScreen("选择视频", accept = { FileTypes.kind(it.name) in setOf(io.github.zwsys.yunkit.fs.Kind.Video, io.github.zwsys.yunkit.fs.Kind.Audio) }) { Nav.push(CodecCheckScreen(it)) })
+                    }
+                    ArrowRow("本机解码器列表", "所有音视频解码器及最大分辨率", Ic.List) { Nav.push(DecodersScreen()) }
                     ArrowRow("运行中的进程", "内存占用、结束进程（需 Shizuku / Root）", Ic.List) { Nav.push(ProcessesScreen()) }
                 }
                 CardGroup("权限") {
-                    ArrowRow("Shizuku / Root 授权", "提权查看 /data 等受限目录（只读视图）", Ic.Key,
+                    ArrowRow("Shizuku / Root 授权", "提权查看 / 删除 / 重命名 / 写回受限目录", Ic.Key,
                         trailingText = io.github.zwsys.yunkit.priv.Elevated.mode.label) { Nav.push(PrivScreen(fm)) }
                 }
-                CardGroup("开发中") {
-                    listOf("ARSC 全量编辑器 / 资源 XML 编辑", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
-                        "网络存储（SFTP / SMB / WebDAV）", "提权写入（受限目录删除 / 重命名 / 写回）", "插件").forEach {
-                        ArrowRow(it, null, enabled = false, trailingText = "开发中") {}
+                CardGroup("逆向") {
+                    ArrowRow("Dex 对比", "两个 APK / DEX 的新增、删除、修改的类", Ic.Dex) {
+                        Nav.push(PickFileScreen("选择旧版（A）", accept = { FileTypes.ext(it.name) in setOf("apk", "dex", "jar") }) { a ->
+                            Nav.push(PickFileScreen("选择新版（B）", start = a.parentFile, accept = { FileTypes.ext(it.name) in setOf("apk", "dex", "jar") }) { b -> Nav.push(DexDiffScreen(a, b)) })
+                        })
                     }
+                    ArrowRow("资源表编辑（ARSC）", "浏览 / 修改所有资源值", Ic.Grid) { pickApk("选择 APK") { Nav.push(ArscEditScreen(it)) } }
+                    ArrowRow("RES 资源混淆", "重命名资源目录 / 文件，增加反编译难度", Ic.Key) { pickApk("选择 APK") { ApkActions.menu(it) } }
+                    ArrowRow("插件管理", "自己写的 shell 脚本，出现在文件菜单里", Ic.Plus) { Nav.push(PluginsScreen()) }
+                }
+                CardGroup("开发中") {
+                    ArrowRow("DEX 反混淆 / 字符串解密", null, enabled = false, trailingText = "开发中") {}
                 }
                 Spacer(Modifier.height(32.dp))
             }
@@ -412,6 +424,62 @@ class AboutScreen : Screen() {
                 }
                 Spacer(Modifier.height(40.dp))
             }
+        }
+    }
+}
+
+
+/** MT-style plain settings list. */
+class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
+    private var split by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.split)
+    private var mono by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.monoIcons)
+    private var hidden by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.showHidden)
+    private var dec by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.getInt("video.dec", 0))
+
+    @Composable
+    override fun Content() {
+        val P = io.github.zwsys.yunkit.fs.Prefs
+        Page("设置") { mod ->
+            Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
+                SetHeader("界面")
+                SetSwitch("左右双窗格并排", "关：MT 式单窗格，另一个窗格露边，左右滑动切换", split) { split = it; fm?.changeLayout(it) ?: run { P.split = it } }
+                SetSwitch("单色文件图标", "像 MT 一样只用灰色图标（APK 仍显示应用图标）", mono) { mono = it; P.monoIcons = it; fm?.panes?.forEach { p -> p.refresh() } }
+                SetHeader("文件")
+                SetSwitch("显示隐藏文件", "以 . 开头的文件和文件夹", hidden) { hidden = it; P.showHidden = it; fm?.panes?.forEach { p -> p.refresh() } }
+                SetItem("排序方式", listOf("名称", "时间", "大小", "类型")[P.sort]) {
+                    Ui.choose("排序方式", listOf("名称", "时间", "大小", "类型")) { s -> P.sort = s; fm?.panes?.forEach { p -> p.refresh() } }
+                }
+                SetItem("首页", P.home ?: "内部存储") { Ui.confirm("重置首页？", "在文件列表菜单里用「设为首页」可设置。", "重置") { P.home = null } }
+                SetHeader("媒体")
+                val modes = listOf("自动", "硬件优先", "仅硬件（强制硬解）", "软件优先")
+                SetItem("视频解码方式", modes[dec]) { Ui.choose("视频解码方式", modes) { i -> dec = i; P.putInt("video.dec", i) } }
+                SetItem("本机解码器", "查看所有音视频解码器") { Nav.push(DecodersScreen()) }
+                SetHeader("权限")
+                SetItem("Shizuku / Root 授权", io.github.zwsys.yunkit.priv.Elevated.mode.label) { Nav.push(PrivScreen(fm)) }
+                SetHeader("其他")
+                SetItem("关于云匣", "v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME) { Nav.push(AboutScreen()) }
+                Spacer(Modifier.height(32.dp))
+            }
+        }
+    }
+
+    @Composable private fun SetHeader(t: String) = androidx.compose.material3.Text(t, fontSize = 13.sp, color = io.github.zwsys.yunkit.ui.C.Blue,
+        modifier = Modifier.padding(start = 18.dp, top = 18.dp, bottom = 4.dp))
+
+    @Composable private fun SetItem(title: String, sub: String?, onClick: () -> Unit) {
+        Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp)) {
+            androidx.compose.material3.Text(title, fontSize = 16.sp, color = io.github.zwsys.yunkit.ui.C.Text)
+            if (sub != null) androidx.compose.material3.Text(sub, fontSize = 12.sp, color = io.github.zwsys.yunkit.ui.C.Text3)
+        }
+    }
+
+    @Composable private fun SetSwitch(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit) {
+        Row(Modifier.fillMaxWidth().clickable { set(!on) }.padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                androidx.compose.material3.Text(title, fontSize = 16.sp, color = io.github.zwsys.yunkit.ui.C.Text)
+                androidx.compose.material3.Text(sub, fontSize = 12.sp, color = io.github.zwsys.yunkit.ui.C.Text3)
+            }
+            top.yukonga.miuix.kmp.basic.Switch(on, set)
         }
     }
 }

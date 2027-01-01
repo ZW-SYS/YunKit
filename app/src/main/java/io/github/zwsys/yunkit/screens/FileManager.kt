@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -111,7 +114,16 @@ class Pane(val id: Int) {
     var navGen by mutableStateOf(0)
     var navDir = 1f
 
-    fun go(l: Loc) {
+    val back = ArrayList<Loc>()
+    val fwd = ArrayList<Loc>()
+    var histGen by mutableStateOf(0)
+
+    fun goBack(): Boolean { val l = back.removeLastOrNull() ?: return false; fwd += loc; go(l, record = false); return true }
+    fun goForward(): Boolean { val l = fwd.removeLastOrNull() ?: return false; back += loc; go(l, record = false); return true }
+
+    fun go(l: Loc, record: Boolean = true) {
+        if (record && l.display != loc.display) { back += loc; if (back.size > 100) back.removeAt(0); fwd.clear() }
+        histGen++
         navDir = if (l.display.length >= loc.display.length) 1f else -1f
         navGen++
         scrollMemory[loc.display] = list.firstVisibleItemIndex
@@ -175,6 +187,8 @@ class FileManagerScreen : Screen() {
 
     private var permOk by mutableStateOf(hasStorageAccess())
 
+    fun changeLayout(v: Boolean) { Prefs.split = v; split = v; Ui.scope.launch { peek.snapTo(active.toFloat()) } }
+
     override fun onResume() {
         val now = hasStorageAccess()
         if (now != permOk) permOk = now
@@ -191,97 +205,203 @@ class FileManagerScreen : Screen() {
         return false
     }
 
-    @Composable
-    override fun Content() {
-        LaunchedEffect(Unit) { if (!started) { started = true; panes.forEach { it.refresh() } } }
-        Column(Modifier.fillMaxSize().background(C.Bg)) {
-            Header()
-            PathBar()
-            if (!permOk) PermissionBanner()
-            // MT-style: both panes always side by side, at every width (phone portrait included).
-            // Tapping anywhere in a pane focuses it; tapping a row focuses that pane *and* acts on the row.
-            Row(Modifier.weight(1f).fillMaxWidth()) {
-                for (i in 0..1) {
-                    // Any touch inside a pane focuses it — a tap, a scroll or a fling (MT behaviour). The
-                    // listener runs on the Initial pass and never consumes, so the list still scrolls.
-                    val bg by androidx.compose.animation.animateColorAsState(if (i == active) C.Card else C.Bg, androidx.compose.animation.core.tween(220), label = "pbg")
-                    Box(Modifier.weight(1f).fillMaxHeight().background(bg)
-                        .pointerInput(i) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
-                                if (active != i) active = i
-                            }
-                        }) { PaneView(panes[i], i) }
-                    if (i == 0) Box(Modifier.width(0.8.dp).fillMaxHeight().background(C.Line))
-                }
-            }
-            if (cur.selecting) SelectionBar() else NormalBar()
-        }
+    private var drawer by mutableStateOf(false)
+    private var split by mutableStateOf(Prefs.split)
+    /** 0 = left pane in view, 1 = right pane in view (single-pane layout). */
+    private val peek = androidx.compose.animation.core.Animatable(0f)
+
+    private fun focus(i: Int) {
+        active = i
+        if (!split) Ui.scope.launch { peek.animateTo(i.toFloat(), io.github.zwsys.yunkit.ui.Motion.soft()) }
     }
 
     @Composable
-    private fun Header() {
-        Row(Modifier.fillMaxWidth().height(56.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (cur.selecting) {
-                IconBtn(Ic.Close, "退出多选", { cur.selected.clear() })
-                Text("已选 ${cur.selected.size} 项", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            } else {
-                Text("云匣", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-                IconBtn(Ic.Filter, "过滤", { showFilter = !showFilter; if (!showFilter) cur.filter = "" }, tint = if (showFilter) C.Blue else C.Text)
-                IconBtn(Ic.Search, "搜索", { searchHere() })
-                IconBtn(Ic.Bookmark, "书签", { bookmarks() })
-                IconBtn(Ic.More, "更多", { moreMenu() })
+    override fun Content() {
+        LaunchedEffect(Unit) { if (!started) { started = true; panes.forEach { it.refresh() } } }
+        LaunchedEffect(Unit) { peek.snapTo(active.toFloat()) }
+        Box(Modifier.fillMaxSize()) {
+            Column(Modifier.fillMaxSize().background(C.Bg)) {
+                TopBar()
+                if (!permOk) PermissionBanner()
+                if (split) SplitPanes() else PeekPanes()
+                if (cur.selecting) SelectionBar() else NormalBar()
             }
+            Drawer()
         }
-        if (showFilter) Column(Modifier.fillMaxWidth().background(C.Fill).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SmallField(cur.filter, { cur.filter = it }, if (cur.filterRegex) "正则过滤（不区分大小写）" else "按名称过滤", Modifier.weight(1f))
-                Spacer(Modifier.width(8.dp))
-                Chip("正则", cur.filterRegex) { cur.filterRegex = !cur.filterRegex }
+    }
+
+    /** Both panes side by side (the 1.0–1.2 layout), kept as an option. */
+    @Composable
+    private fun androidx.compose.foundation.layout.ColumnScope.SplitPanes() {
+        Row(Modifier.weight(1f).fillMaxWidth()) {
+            for (i in 0..1) {
+                val bg by androidx.compose.animation.animateColorAsState(if (i == active) C.Card else C.Bg, androidx.compose.animation.core.tween(220), label = "pbg")
+                Box(Modifier.weight(1f).fillMaxHeight().background(bg)
+                    .pointerInput(i) {
+                        awaitEachGesture {
+                            awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                            if (active != i) active = i
+                        }
+                    }) { PaneView(panes[i], i) }
+                if (i == 0) Box(Modifier.width(0.8.dp).fillMaxHeight().background(C.Line))
             }
         }
     }
 
     /**
-     * MT-style single path bar: the ACTIVE pane's path + its folder / file counts and the volume usage.
-     * Follows focus: tapping into the other pane (or navigating) updates it.
+     * MT-style: one pane fills the screen, the other peeks in from the side; swipe (or ⇄, or tap the
+     * peeking strip) to switch.
      */
     @Composable
-    private fun PathBar() {
-        val p = cur
-        val canUp = p.loc.parent() != null
-        Column(Modifier.fillMaxWidth().background(C.Card)) {
-            Row(Modifier.fillMaxWidth().padding(end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clickable(enabled = canUp) { p.up() }, contentAlignment = Alignment.Center) {
-                    Icon(Ic.Up, "上级目录", tint = if (canUp) C.Blue else C.Text3, modifier = Modifier.size(20.dp))
-                }
-                Column(Modifier.weight(1f).clickable { jumpTo(p) }.padding(vertical = 4.dp)) {
-                    androidx.compose.animation.AnimatedContent(p.loc.display, transitionSpec = {
-                        (androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(180)) + androidx.compose.animation.slideInVertically { it / 2 }) togetherWith
-                            (androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(120)) + androidx.compose.animation.slideOutVertically { -it / 2 })
-                    }, label = "path") { d ->
-                        Text(d, fontSize = 12.sp, lineHeight = 15.sp, color = C.Blue, maxLines = 1, fontWeight = FontWeight.Medium,
-                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
+    private fun androidx.compose.foundation.layout.ColumnScope.PeekPanes() {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().background(C.Card)) {
+            val w = constraints.maxWidth.toFloat()
+            val paneW = w * 0.88f
+            val travel = w * 2 * 0.88f - w
+            val drag = androidx.compose.foundation.gestures.rememberDraggableState { d ->
+                Ui.scope.launch { peek.snapTo((peek.value - d / travel).coerceIn(0f, 1f)) }
+            }
+            Row(Modifier.fillMaxHeight().wrapContentWidth(Alignment.Start, unbounded = true)
+                .graphicsLayer { translationX = -peek.value * travel }
+                .draggable(drag, androidx.compose.foundation.gestures.Orientation.Horizontal, onDragStopped = { v ->
+                    val target = when { v < -800f -> 1; v > 800f -> 0; else -> if (peek.value > 0.5f) 1 else 0 }
+                    active = target
+                    peek.animateTo(target.toFloat(), io.github.zwsys.yunkit.ui.Motion.soft(), initialVelocity = -v / travel)
+                })) {
+                for (i in 0..1) {
+                    Box(Modifier.width(with(androidx.compose.ui.platform.LocalDensity.current) { paneW.toDp() }).fillMaxHeight()
+                        .pointerInput(i) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                                if (active != i) focus(i)
+                            }
+                        }) {
+                        PaneView(panes[i], i)
+                        // dim the pane that is only peeking
+                        val dim = if (i == 0) peek.value else 1f - peek.value
+                        if (dim > 0.01f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.06f * dim)))
                     }
-                    val dirs = p.items.count { it.isDir }
-                    val files = p.items.size - dirs
-                    val info = buildString {
-                        append(if (p.loading && p.items.isEmpty()) "读取中…" else "文件夹:$dirs  文件:$files")
-                        if (p.storage.isNotEmpty()) append("  ").append(p.storage)
-                        if (p.elevatedView) append("  · ${Elevated.mode.label} 只读视图")
-                        if (p.selecting) append("  · 已选 ${p.selected.size}")
-                    }
-                    Text(info, fontSize = 10.sp, lineHeight = 13.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                androidx.compose.animation.AnimatedContent(active, transitionSpec = {
-                    val d = if (targetState > initialState) 1 else -1
-                    (androidx.compose.animation.slideInHorizontally(io.github.zwsys.yunkit.ui.Motion.bouncy()) { it * d } + androidx.compose.animation.fadeIn()) togetherWith
-                        (androidx.compose.animation.slideOutHorizontally(io.github.zwsys.yunkit.ui.Motion.soft()) { -it * d } + androidx.compose.animation.fadeOut())
-                }, label = "lr", modifier = Modifier.background(C.BlueSoft, androidx.compose.foundation.shape.RoundedCornerShape(6.dp))) { a ->
-                    Text(if (a == 0) "左栏" else "右栏", fontSize = 11.sp, color = C.Blue, modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp))
+                    if (i == 0) Box(Modifier.width(0.8.dp).fillMaxHeight().background(C.Line))
                 }
             }
+        }
+    }
+
+    /** MT-style top bar: ☰ · path + counts/storage · ⋮. Tap the path to type a new one. */
+    @Composable
+    private fun TopBar() {
+        val p = cur
+        Column(Modifier.fillMaxWidth().background(C.Card).statusBarsPaddingCompat()) {
+            Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (p.selecting) {
+                    IconBtn(Ic.Close, "退出多选", { p.selected.clear() })
+                    Text("已选 ${p.selected.size} 项", fontSize = 17.sp, color = C.Text, modifier = Modifier.weight(1f))
+                    IconBtn(Ic.SelectAll, "全选", { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }) })
+                } else {
+                    IconBtn(Ic.Menu, "菜单", { drawer = true })
+                    Column(Modifier.weight(1f).clickable { jumpTo(p) }.padding(vertical = 4.dp)) {
+                        androidx.compose.animation.AnimatedContent(p.loc.display, transitionSpec = {
+                            androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100))
+                        }, label = "path") { d ->
+                            Text(d, fontSize = 16.sp, lineHeight = 20.sp, color = C.Text, maxLines = 1, fontWeight = FontWeight.Medium,
+                                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState(Int.MAX_VALUE)))
+                        }
+                        val dirs = p.items.count { it.isDir }
+                        val files = p.items.size - dirs
+                        val info = buildString {
+                            append(if (p.loading && p.items.isEmpty()) "读取中…" else "文件夹:$dirs 文件:$files")
+                            if (p.storage.isNotEmpty()) append(" 储存:").append(p.storage)
+                            if (p.elevatedView) append(" · ${Elevated.mode.label}")
+                        }
+                        Text(info, fontSize = 11.sp, lineHeight = 14.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                    IconBtn(Ic.More, "更多", { moreMenu() })
+                }
+            }
+            if (showFilter) Row(Modifier.fillMaxWidth().background(C.Fill).padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                SmallField(cur.filter, { cur.filter = it }, if (cur.filterRegex) "正则过滤（不区分大小写）" else "按名称过滤", Modifier.weight(1f))
+                Spacer(Modifier.width(8.dp))
+                Chip("正则", cur.filterRegex) { cur.filterRegex = !cur.filterRegex }
+                IconBtn(Ic.Close, "关闭过滤", { showFilter = false; cur.filter = "" })
+            }
             Line()
+        }
+    }
+
+    @Composable
+    private fun Modifier.statusBarsPaddingCompat(): Modifier = this
+
+    /** Left drawer: 本地 (storage with usage bars) · 书签 · 工具 — MT's side menu. */
+    @Composable
+    private fun Drawer() {
+        val scrim by androidx.compose.animation.core.animateFloatAsState(if (drawer) 0.32f else 0f, androidx.compose.animation.core.tween(220), label = "scrim")
+        if (scrim > 0.001f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrim)).clickable(
+            interactionSource = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { drawer = false })
+        androidx.compose.animation.AnimatedVisibility(drawer,
+            enter = androidx.compose.animation.slideInHorizontally(io.github.zwsys.yunkit.ui.Motion.soft()) { -it },
+            exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(200)) { -it }) {
+            Column(Modifier.fillMaxHeight().fillMaxWidth(0.82f).background(C.Card).verticalScroll(rememberScrollState())) {
+                Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text("云匣", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = C.Text, modifier = Modifier.weight(1f))
+                    Text("v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME, fontSize = 12.sp, color = C.Text3)
+                }
+                DrawerHeader("本地")
+                listOfNotNull(File("/") to "根目录", storageRoot to "内部存储", Prefs.home?.let { File(it) }?.takeIf { it.isDirectory && it.path != storageRoot.path }?.let { it to "首页" })
+                    .forEach { (f, label) -> StorageRow(label, f) }
+                val bms = Prefs.bookmarks
+                if (bms.isNotEmpty()) {
+                    DrawerHeader("书签")
+                    bms.forEach { b -> DrawerItem(Ic.Bookmark, File(b).name.ifEmpty { b }, b) { drawer = false; cur.go(Loc.Local(File(b))) } }
+                }
+                DrawerHeader("工具")
+                DrawerItem(Ic.Apps, "已安装应用") { drawer = false; Nav.push(InstalledAppsScreen()) }
+                DrawerItem(Ic.Folder, "远程连接", "SFTP / FTP / WebDAV") { drawer = false; Nav.push(RemoteListScreen(this@FileManagerScreen)) }
+                DrawerItem(Ic.Html, "浏览器访问") { drawer = false; Nav.push(ShareScreen()) }
+                DrawerItem(Ic.Swap, "FTP 服务") { drawer = false; Nav.push(FtpServerScreen()) }
+                DrawerItem(Ic.Code, "终端") { drawer = false; Nav.push(TerminalScreen((cur.loc as? Loc.Local)?.dir)) }
+                DrawerItem(Ic.List, "运行中的进程") { drawer = false; Nav.push(ProcessesScreen()) }
+                DrawerItem(Ic.Video, "解码器检测") { drawer = false; Nav.push(DecodersScreen()) }
+                DrawerItem(Ic.Search, "搜索") { drawer = false; searchHere() }
+                DrawerItem(Ic.Plus, "插件管理") { drawer = false; Nav.push(PluginsScreen()) }
+                DrawerItem(Ic.More, "更多工具", "APK / Dex / 签名 / 压缩 / 哈希 / 数据库…") { drawer = false; Nav.push(ToolsScreen(this@FileManagerScreen)) }
+                DrawerItem(Ic.Settings, "设置") { drawer = false; Nav.push(SettingsScreen(this@FileManagerScreen)) }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+
+    @Composable
+    private fun DrawerHeader(t: String) = Text(t, fontSize = 13.sp, color = C.Blue, modifier = Modifier.padding(start = 18.dp, top = 14.dp, bottom = 4.dp))
+
+    @Composable
+    private fun DrawerItem(icon: androidx.compose.ui.graphics.vector.ImageVector, title: String, sub: String? = null, onClick: () -> Unit) {
+        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = C.Text2, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(18.dp))
+            Column(Modifier.weight(1f)) {
+                Text(title, fontSize = 15.sp, color = C.Text)
+                if (sub != null) Text(sub, fontSize = 11.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+
+    @Composable
+    private fun StorageRow(label: String, f: File) {
+        val (used, total) = androidx.compose.runtime.remember(f.path) {
+            try { val st = android.os.StatFs(f.path); val t = st.blockCountLong * st.blockSizeLong; (t - st.availableBlocksLong * st.blockSizeLong) to t } catch (_: Throwable) { 0L to 0L }
+        }
+        Row(Modifier.fillMaxWidth().clickable { drawer = false; cur.go(Loc.Local(f)) }.padding(horizontal = 18.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Ic.Phone, null, tint = C.Text2, modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(18.dp))
+            Column(Modifier.weight(1f)) {
+                Text(label, fontSize = 15.sp, color = C.Text)
+                if (total > 0) {
+                    Box(Modifier.padding(vertical = 4.dp).fillMaxWidth().height(3.dp).background(C.Fill, androidx.compose.foundation.shape.RoundedCornerShape(2.dp))) {
+                        Box(Modifier.fillMaxHeight().fillMaxWidth((used.toFloat() / total).coerceIn(0f, 1f)).background(C.Blue, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)))
+                    }
+                    Text("${FileOps.size(used)} 已用，${FileOps.size(total - used)} 可用", fontSize = 11.sp, color = C.Text3)
+                }
+            }
         }
     }
 
@@ -311,7 +431,7 @@ class FileManagerScreen : Screen() {
             // MT-style: no per-pane path bar any more — the single PathBar above shows the active pane.
             // A thin accent line marks which pane is active.
             val lineW by androidx.compose.animation.core.animateFloatAsState(if (index == active) 1f else 0f, io.github.zwsys.yunkit.ui.Motion.soft(), label = "acc")
-            Box(Modifier.fillMaxWidth().height(2.dp)) {
+            if (split) Box(Modifier.fillMaxWidth().height(2.dp)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(lineW.coerceIn(0f, 1f)).align(Alignment.Center).background(C.Blue))
             }
             val vis = p.visible()
@@ -364,25 +484,37 @@ class FileManagerScreen : Screen() {
                     },
                     onLongClick = { active = index; if (sel) p.selected.remove(n.name) else p.selected.add(n.name) },
                 )
-                .padding(horizontal = 8.dp, vertical = 7.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FileIcon(n.kind, if (n.kind == Kind.Apk) n.file else null, 24.dp, stamp = n.mtime xor n.size)
-            Spacer(Modifier.width(8.dp))
+            if (Prefs.monoIcons && n.kind != Kind.Apk) FileIcon(n.kind, null, 30.dp, tint = C.Text2)
+            else FileIcon(n.kind, if (n.kind == Kind.Apk) n.file else null, 30.dp, stamp = n.mtime xor n.size)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(n.name, fontSize = 13.sp, lineHeight = 16.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-                Text(sub, fontSize = 10.sp, lineHeight = 13.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(n.name, fontSize = 15.sp, lineHeight = 19.sp, color = if (n.name == p.highlight) C.Blue else C.Text, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                Text(sub, fontSize = 11.sp, lineHeight = 14.sp, color = C.Text3, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 
     @Composable
     private fun NormalBar() {
+        val p = cur
+        @Suppress("UNUSED_VARIABLE") val g = p.histGen
+        // MT: ‹ › + ⇄ ↑ — icons only, no labels.
         BottomBar {
-            BottomAction(Ic.Home, "主目录") { cur.go(Loc.Local(storageRoot)) }
-            BottomAction(Ic.Plus, "新建") { newItem() }
-            BottomAction(Ic.SelectAll, "全选") { cur.selected.addAll(cur.visible().map { it.name }); if (cur.items.isEmpty()) Ui.toast("当前目录为空") }
-            BottomAction(Ic.Settings, "工具") { Nav.push(ToolsScreen(this@FileManagerScreen)) }
+            BarIcon(Ic.Back, "后退", p.back.isNotEmpty()) { p.goBack() }
+            BarIcon(Ic.Chevron, "前进", p.fwd.isNotEmpty()) { p.goForward() }
+            BarIcon(Ic.Plus, "新建") { newItem() }
+            BarIcon(Ic.Swap, "切换窗格") { focus(1 - active) }
+            BarIcon(Ic.Up, "上一级", p.loc.parent() != null) { p.up() }
+        }
+    }
+
+    @Composable
+    private fun androidx.compose.foundation.layout.RowScope.BarIcon(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, enabled: Boolean = true, onClick: () -> Unit) {
+        Box(Modifier.weight(1f).height(48.dp).clickable(enabled = enabled, onClick = onClick), contentAlignment = Alignment.Center) {
+            Icon(icon, desc, tint = if (enabled) C.Text else C.Text3.copy(alpha = 0.5f), modifier = Modifier.size(22.dp))
         }
     }
 
@@ -391,9 +523,7 @@ class FileManagerScreen : Screen() {
         val p = cur
         BottomBar {
             run {
-                BottomAction(Ic.SelectAll, "全选") { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }) }
                 BottomAction(Ic.Invert, "反选") { val all = p.visible().map { it.name }; val now = p.selected.toSet(); p.selected.clear(); p.selected.addAll(all.filter { it !in now }) }
-                BottomAction(Ic.Filter, "按类型") { selectByType(p) }
                 BottomAction(Ic.Copy, "复制") { transfer(move = false) }
                 BottomAction(Ic.Move, "移动") { transfer(move = true) }
                 BottomAction(Ic.Delete, "删除") { deleteSelected() }
@@ -426,6 +556,16 @@ class FileManagerScreen : Screen() {
                     io { Elevated.copyOut(nodes.map { it.file!!.path }, d.dir) { Ui.progress(it) } }
                     src.selected.clear(); dst.refresh()
                     Ui.message("已复制", "${nodes.size} 项 → ${d.dir.path}", "定位") { reveal(d.dir, nodes.first().name) }
+                }
+            }
+            return
+        }
+        if (dst.elevatedView && src.loc is Loc.Local) {
+            val d = (dst.loc as Loc.Local).dir
+            Ui.confirm("复制 ${nodes.size} 项到受限目录（${Elevated.mode.label}）", d.path, "复制") {
+                Ui.task("正在复制…") {
+                    io { Elevated.copyIn(nodes.map { it.file!! }, d.path) { Ui.progress(it) }; if (move) nodes.forEach { FileOps.delete(it.file!!) } }
+                    src.selected.clear(); src.refresh(); dst.refresh(); Ui.toast("已复制")
                 }
             }
             return
@@ -465,9 +605,14 @@ class FileManagerScreen : Screen() {
 
     private fun deleteSelected() {
         val p = cur
-        if (p.elevatedView) { Ui.toast("提权视图为只读（可复制到另一窗格）"); return }
         val nodes = p.selectedNodes()
         if (nodes.isEmpty()) return
+        if (p.elevatedView) {
+            Ui.confirm("用 ${Elevated.mode.label} 删除 ${nodes.size} 项？", nodes.take(6).joinToString("\n") { it.file!!.path } + "\n\n受限目录里的文件删了可能影响系统或应用，无法恢复。", "删除", danger = true) {
+                Ui.task("正在删除…") { io { Elevated.rm(nodes.map { it.file!!.path }) }; p.selected.clear(); p.refresh() }
+            }
+            return
+        }
         Ui.confirm("删除 ${nodes.size} 项？", nodes.take(6).joinToString("\n") { it.name } + (if (nodes.size > 6) "\n…" else "") + "\n\n删除后无法恢复。", "删除", danger = true) {
             Ui.task("正在删除…") {
                 io {
@@ -486,9 +631,19 @@ class FileManagerScreen : Screen() {
         val nodes = p.selectedNodes()
         val one = nodes.singleOrNull()
         if (p.elevatedView) {
-            val eo = listOf("复制到另一窗格") + if (one != null && !one.isDir) listOf("打开只读副本") else emptyList()
-            Ui.choose("更多操作（${Elevated.mode.label} 只读视图）", eo) { i ->
-                if (i == 0) transfer(false) else open(p, one!!)
+            val eo = listOfNotNull("复制到另一窗格", if (one != null) "重命名" else null, "删除",
+                if (one != null && !one.isDir && FileTypes.isTextual(one.kind)) "编辑并写回" else null, if (one != null && !one.isDir) "打开副本" else null)
+            Ui.choose("更多操作（${Elevated.mode.label}）", eo) { i ->
+                when (eo[i]) {
+                    "复制到另一窗格" -> transfer(false)
+                    "重命名" -> rename(p, one!!)
+                    "删除" -> deleteSelected()
+                    "编辑并写回" -> Ui.task("正在读取…") {
+                        val f = io { Elevated.readToCache(one!!.file!!.path) }
+                        Nav.push(TextEditorScreen.forFile(f, one!!.name, one.file!!.path + "（保存时用 ${Elevated.mode.label} 写回）", onSaved = { edited -> io { Elevated.writeBack(edited, one.file!!.path) } }))
+                    }
+                    else -> open(p, one!!)
+                }
             }
             return
         }
@@ -501,7 +656,9 @@ class FileManagerScreen : Screen() {
             if (one != null && one.isDir && p.loc is Loc.Local) { add("Apktool 回编译"); add("AntiSplit：合并文件夹里的拆分 APK"); add("查找重复文件") }
             if (p.loc is Loc.Local && nodes.size > 1) add("批量重命名")
             if (p.loc is Loc.Local && compareTarget(nodes) != null) add("比较文件")
+            if (one != null && p.loc is Loc.Local) add("插件…")
             if (one != null && !one.isDir) add("十六进制编辑")
+            if (one != null && !one.isDir && p.loc is Loc.Local && FileTypes.kind(one.name) in setOf(Kind.Video, Kind.Audio)) add("解码器检测")
             if (one != null && p.loc is Loc.Local) { add("权限（chmod）"); add("在另一窗格创建符号链接") }
             if (one != null && !one.isDir && p.loc is Loc.Local) {
                 add("分割文件")
@@ -525,6 +682,8 @@ class FileManagerScreen : Screen() {
                 "查找重复文件" -> Nav.push(DuplicatesScreen(one!!.file!!))
                 "批量重命名" -> Nav.push(BatchRenameScreen((p.loc as Loc.Local).dir, nodes.map { it.file!! }) { p.selected.clear(); p.refresh() })
                 "比较文件" -> compareTarget(nodes)?.let { (x, y) -> Nav.push(CompareScreen(x, y)) }
+                "解码器检测" -> Nav.push(CodecCheckScreen(one!!.file!!))
+                "插件…" -> Plugins.menu(one!!.file!!) { p.refresh() }
                 "十六进制编辑" -> withLocal(p, one!!) { f, putBack -> Nav.push(HexScreen(f, one.name, putBack)) }
                 "权限（chmod）" -> FileExtras.chmod(one!!.file!!) { p.refresh() }
                 "在另一窗格创建符号链接" -> (other.loc as? Loc.Local)?.let { d -> FileExtras.symlink(one!!.file!!, d.dir) { other.refresh() } } ?: Ui.toast("另一窗格请停在普通文件夹")
@@ -561,7 +720,9 @@ class FileManagerScreen : Screen() {
         }
     }
 
-    private fun rename(p: Pane, n: Node) = if (p.elevatedView) Ui.toast("提权视图为只读") else Ui.input("重命名", n.name) { name ->
+    private fun rename(p: Pane, n: Node) = if (p.elevatedView) Ui.input("重命名（${Elevated.mode.label}）", n.name) { name ->
+        Ui.task("正在重命名…") { io { Elevated.mv(n.file!!.path, File(n.file!!.parentFile, FileOps.validName(name)).path) }; p.selected.clear(); p.refresh() }
+    } else Ui.input("重命名", n.name) { name ->
         Ui.task("正在重命名…") {
             io { when (val l = p.loc) { is Loc.Local -> FileOps.rename(n.file!!, name); is Loc.InZip -> Vfs.renameInZip(l, n, name) } }
             p.selected.clear(); p.refresh()
@@ -607,7 +768,15 @@ class FileManagerScreen : Screen() {
 
     private fun newItem() {
         val p = cur
-        if (p.elevatedView) { Ui.toast("提权视图为只读"); return }
+        if (p.elevatedView) {
+            val d = (p.loc as Loc.Local).dir
+            Ui.choose("新建（${Elevated.mode.label}）", listOf("新建文件夹", "新建空文件")) { i ->
+                Ui.input(if (i == 0) "新建文件夹" else "新建空文件", if (i == 0) "新建文件夹" else "新建文件.txt") { name ->
+                    Ui.task("正在创建…") { io { val t = File(d, FileOps.validName(name)).path; if (i == 0) Elevated.mkdir(t) else Elevated.touch(t) }; p.refresh() }
+                }
+            }
+            return
+        }
         val l = p.loc
         // MT-style: 新建文本文件 opens the editor on a blank document that saves into the current folder.
         val opts = if (l is Loc.Local) listOf("新建文件夹", "新建文本文件", "新建空文件") else listOf("新建文件夹", "新建空文件")
@@ -664,19 +833,30 @@ class FileManagerScreen : Screen() {
 
     private fun moreMenu() {
         val sorts = listOf("名称", "时间", "大小", "类型")
-        val opts = listOf("刷新", if (Prefs.showHidden) "隐藏隐藏文件" else "显示隐藏文件", "排序：${sorts[Prefs.sort]}", "两个窗格打开同一目录",
-            "交换左右窗格", "提权查看当前目录（Shizuku / Root）", "关于云匣", "在此打开终端", "远程连接（SFTP / FTP / WebDAV）")
-        Ui.choose("更多", opts) { i ->
-            when (i) {
-                0 -> cur.refresh()
-                1 -> { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } }
-                2 -> Ui.choose("排序方式", sorts) { s -> Prefs.sort = s; panes.forEach { it.refresh() } }
-                3 -> other.go(cur.loc)
-                4 -> { val a = panes[0].loc; val b = panes[1].loc; panes[0].go(b); panes[1].go(a) }
-                5 -> if (cur.loc is Loc.Local) { val p = cur; ElevateUi.authorize { p.forceElevated = true; p.refresh() } } else Ui.toast("压缩包内无需提权")
-                6 -> Nav.push(AboutScreen())
-                7 -> Nav.push(TerminalScreen((cur.loc as? Loc.Local)?.dir))
-                8 -> Nav.push(RemoteListScreen(this))
+        val p = cur
+        val curPath = (p.loc as? Loc.Local)?.dir?.path
+        val opts = listOf("刷新", "搜索", "全选", "过滤", "按类型选择", "排序方式（${sorts[Prefs.sort]}）", "打开终端",
+            if (Prefs.showHidden) "不显示隐藏文件" else "显示隐藏文件",
+            if (curPath != null && curPath in Prefs.bookmarks) "移除书签" else "添加书签", "书签…", "设为首页", "另一窗格打开同一目录", "交换窗口",
+            "提权查看（Shizuku / Root）", "设置", "关于云匣")
+        Ui.choose("菜单", opts) { i ->
+            when (opts[i]) {
+                "刷新" -> p.refresh()
+                "搜索" -> searchHere()
+                "全选" -> { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }); if (p.items.isEmpty()) Ui.toast("当前目录为空") }
+                "过滤" -> showFilter = true
+                "按类型选择" -> selectByType(p)
+                "打开终端" -> Nav.push(TerminalScreen((p.loc as? Loc.Local)?.dir))
+                "不显示隐藏文件", "显示隐藏文件" -> { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } }
+                "添加书签", "移除书签" -> curPath?.let { val a = Prefs.toggleBookmark(it); Ui.toast(if (a) "已添加书签" else "已移除书签") } ?: Ui.toast("压缩包内不能加书签")
+                "书签…" -> bookmarks()
+                "设为首页" -> curPath?.let { Prefs.home = it; Ui.toast("已设为首页") }
+                "另一窗格打开同一目录" -> other.go(p.loc)
+                "交换窗口" -> { val a = panes[0].loc; val b = panes[1].loc; panes[0].go(b); panes[1].go(a) }
+                "提权查看（Shizuku / Root）" -> if (p.loc is Loc.Local) ElevateUi.authorize { p.forceElevated = true; p.refresh() } else Ui.toast("压缩包内无需提权")
+                "设置" -> Nav.push(SettingsScreen(this))
+                "关于云匣" -> Nav.push(AboutScreen())
+                else -> Ui.choose("排序方式", sorts) { s -> Prefs.sort = s; panes.forEach { it.refresh() } }
             }
         }
     }

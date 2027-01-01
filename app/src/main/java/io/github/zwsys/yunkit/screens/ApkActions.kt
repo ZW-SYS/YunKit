@@ -78,6 +78,7 @@ object ApkActions {
         "AndroidManifest.xml" to Ic.FileCode, "翻译模式（resources.arsc）" to Ic.Text, "Dex 编辑" to Ic.Dex,
         "反编译为 Java" to Ic.Java, "Apktool 反编译" to Ic.Extract, "注入 Toast" to Ic.Info,
         "签名" to Ic.Key, "校验签名" to Ic.Check, "Zipalign 对齐" to Ic.Align,
+        "资源表 ARSC" to Ic.Grid, "RES 混淆" to Ic.Key,
     )
 
     @Composable
@@ -137,8 +138,29 @@ object ApkActions {
             "签名" -> Nav.push(SignScreen(f))
             "校验签名" -> ApkTools.verify(f)
             "Zipalign 对齐" -> ApkTools.zipalign(f)
+            "资源表 ARSC" -> Nav.push(ArscEditScreen(f))
+            "RES 混淆" -> protect(f)
             "安装" -> io.github.zwsys.yunkit.MainActivity.install(f)
         }
+    }
+
+    private fun protect(f: File) {
+        Ui.dialog.value = {
+            var keepManifest by androidx.compose.runtime.remember { mutableStateOf(true) }
+            var zip by androidx.compose.runtime.remember { mutableStateOf(false) }
+            io.github.zwsys.yunkit.ui.MxDialog("RES 资源混淆", "重命名资源目录 / 文件、混淆资源表，增加反编译难度。只对你自己的 APK 用，别拿去改别人的包。") {
+            io.github.zwsys.yunkit.ui.CheckRow("保留 AndroidManifest（更稳，推荐）", keepManifest) { keepManifest = it }
+            io.github.zwsys.yunkit.ui.CheckRow("混淆 ZIP 结构（更强，可能有兼容问题）", zip) { zip = it }
+            io.github.zwsys.yunkit.ui.DialogButtons("开始混淆") {
+                Ui.dismiss()
+                Ui.task("正在混淆…") {
+                    val out = outFile(f, "protected")
+                    val km = keepManifest; val z = zip
+                    io { ApkEdit.protect(f, out, km, z) { Ui.progress(it) } }
+                    done("混淆完成", out, "签名后即可安装。注意：混淆过的包仍可被静态分析，只是更麻烦。")
+                }
+            }
+        } }
     }
 
     private fun splitMenu(f: File, browse: ((File) -> Unit)?) {
@@ -526,6 +548,72 @@ class TranslateScreen(f0: File, private val locale: String) : Screen() {
             f = out
             list = io { ApkEdit.strings(out, locale) }
             ApkActions.done("译文已写入", out, "语言：$locale，共 ${snapshot.size} 条。继续修改会在这个输出的基础上另存新文件。")
+        }
+    }
+}
+
+// ================================================================================================
+// ARSC 资源表编辑器（全量）
+// ================================================================================================
+
+class ArscEditScreen(private val f: File) : Screen() {
+    private var types by androidx.compose.runtime.mutableStateOf<List<ApkEdit.ResType>?>(null)
+    private var err by androidx.compose.runtime.mutableStateOf<String?>(null)
+    private var work = f
+
+    @androidx.compose.runtime.Composable
+    override fun Content() {
+        androidx.compose.runtime.LaunchedEffect(work) { try { types = io { ApkEdit.resTypes(work) } } catch (e: Throwable) { err = Ui.errText(e) } }
+        io.github.zwsys.yunkit.ui.Page("资源表（ARSC）", work.name) { mod ->
+            val t = types
+            when {
+                err != null -> Centered("打不开资源表", err)
+                t == null -> Loading()
+                t.isEmpty() -> Centered("这个 APK 没有 resources.arsc")
+                else -> androidx.compose.foundation.lazy.LazyColumn(androidx.compose.ui.Modifier.fillMaxSize().then(mod)) {
+                    items(t.size) { i ->
+                        val rt = t[i]
+                        io.github.zwsys.yunkit.ui.ArrowRow("${rt.type}", "${rt.pkg} · ${rt.count} 条") { Nav.push(TypeScreen(rt.pkg, rt.type)) }
+                    }
+                }
+            }
+        }
+    }
+
+    inner class TypeScreen(private val pkg: String, private val type: String) : Screen() {
+        private var rows by androidx.compose.runtime.mutableStateOf<List<ApkEdit.ResRow>?>(null)
+        private var q by androidx.compose.runtime.mutableStateOf("")
+        private suspend fun load() { rows = io { ApkEdit.resEntries(work, pkg, type) } }
+        @androidx.compose.runtime.Composable
+        override fun Content() {
+            androidx.compose.runtime.LaunchedEffect(Unit) { try { load() } catch (e: Throwable) { Ui.error(e) } }
+            io.github.zwsys.yunkit.ui.Page(type, pkg) { mod ->
+                androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxWidth().background(C.Fill)) { SmallField(q, { q = it }, "过滤资源名") }
+                val r = rows?.filter { q.isEmpty() || it.name.contains(q, true) }
+                if (r == null) Loading() else androidx.compose.foundation.lazy.LazyColumn(androidx.compose.ui.Modifier.fillMaxSize().then(mod)) {
+                    items(r.size) { i ->
+                        val row = r[i]
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.fillMaxWidth().clickable { edit(row) }.padding(horizontal = 16.dp, vertical = 9.dp)) {
+                            androidx.compose.foundation.layout.Row {
+                                Text("@$type/${row.name}", fontSize = 14.sp, color = C.Text, modifier = androidx.compose.ui.Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+                                Text(row.config, fontSize = 11.sp, color = C.Blue)
+                            }
+                            Text("0x%08X  ·  %s".format(row.resId, row.value), fontSize = 11.sp, color = C.Text3, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+            }
+        }
+        private fun edit(row: ApkEdit.ResRow) {
+            if (row.complex) { Ui.message("复合值", "@$type/${row.name} 是样式 / 数组 / 插件等复合值，暂不支持在这里直接改。可用「翻译模式」或 Apktool。"); return }
+            Ui.input("@$type/${row.name}（${row.config}）", row.value, "新的值") { v ->
+                Ui.task("正在保存…") {
+                    val out = ApkActions.outFile(f, "arsc")
+                    io { ApkEdit.setResValue(work, out, row.resId, row.config, v) }
+                    work = out; load()
+                    Ui.message("已写入新 APK", "输出：${out.path}\n未签名，安装前需签名。", "签名") { ApkActions.signDefault(out) }
+                }
+            }
         }
     }
 }

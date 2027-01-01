@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.2.0"
+        versionCode = 9
+        versionName = "1.3.0"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -105,6 +105,7 @@ dependencies {
     implementation("com.github.mwiede:jsch:0.2.21")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.apache.ftpserver:ftpserver-core:1.2.1")
+    implementation("com.hierynomus:smbj:0.13.0")
 
     // Shizuku (Apache-2.0): elevated shell for browsing restricted dirs, only after the user authorises it.
     implementation("dev.rikka.shizuku:api:13.1.5")
