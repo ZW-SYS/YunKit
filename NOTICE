@@ -1,0 +1,41 @@
+YunKit（云匣）
+Copyright (C) 2026-2027 张云安（ZW-SYS）<cranecloud@hotmail.com>
+Licensed under the GNU General Public License v3.0 (see LICENSE).
+
+======================================================================
+参考与致谢 / Acknowledgements
+======================================================================
+
+OpenManager — https://github.com/uamo11/OpenManager
+  GPL-3.0, by uamo11 and contributors.
+  Starting with YunKit 1.1.0 the APK function menu (quick edit, clone,
+  components, manifest, translation mode, AntiSplit, apktool-style
+  decompile/build, toast injection) follows OpenManager's feature set and
+  workflow. YunKit's implementation and UI (Jetpack Compose + Miuix) are
+  written separately; no OpenManager source files are included.
+
+Material Files — https://github.com/zhanghai/MaterialFiles
+  GPL-3.0, Copyright (C) Hai Zhang. The file manager OpenManager is built on.
+
+======================================================================
+Bundled third-party components
+======================================================================
+
+REAndroid APKEditor 1.4.8 (includes ARSCLib) — Apache License 2.0
+  https://github.com/REAndroid/APKEditor
+  Shipped as app/libs/apkeditor-1.4.8-yunkit.jar: the official release jar
+  with the ANTLR tool, jcommander, and android.* / org.xmlpull / javax
+  annotation stub classes removed (provided elsewhere or by the platform).
+  That jar also contains JesusFreke smali/baksmali/dexlib2 2.5.2 (BSD-3-Clause)
+  and Android framework resource tables used for resource encoding.
+
+smali / baksmali / dexlib2 3.0.9 — BSD-3-Clause (Google; originally JesusFreke)
+jadx-core / jadx-dex-input 1.5.6 — Apache License 2.0 (skylot)
+apksig — Apache License 2.0 (The Android Open Source Project)
+Miuix — Apache License 2.0 (compose-miuix-ui)
+Shizuku API — Apache License 2.0 (RikkaApps)
+Jetpack Compose, AndroidX, Kotlin coroutines — Apache License 2.0
+Guava — Apache License 2.0; ANTLR 3 runtime — BSD
+
+YunKit contains no app-specific cracking scripts and no donation or
+advertising entry points.

@@ -90,15 +90,23 @@ object FileOps {
     }
 
     fun copy(src: File, dstDir: File, onFile: (String) -> Unit = {}): File {
-        if (src.isDirectory && dstDir.canonicalPath.startsWith(src.canonicalPath + "/") || dstDir.canonicalPath == src.canonicalPath)
+        if (src.isDirectory && (dstDir.canonicalPath == src.canonicalPath || dstDir.canonicalPath.startsWith(src.canonicalPath + "/")))
             throw IOException("不能把文件夹复制到它自身里面")
         val target = unique(dstDir, src.name)
         copyInto(src, target, onFile)
         return target
     }
 
+    private fun isLink(f: File) = try { java.nio.file.Files.isSymbolicLink(f.toPath()) } catch (_: Throwable) { false }
+
     private fun copyInto(src: File, target: File, onFile: (String) -> Unit) {
         if (Thread.currentThread().isInterrupted) throw InterruptedException()
+        // Symlinks are recreated as links (a link to a parent folder used to recurse forever).
+        if (isLink(src)) {
+            onFile(src.name)
+            try { android.system.Os.symlink(android.system.Os.readlink(src.path), target.path); return } catch (_: Throwable) {}
+            if (src.isDirectory) return // cannot recreate the link here (FUSE/sdcard): skip rather than loop
+        }
         if (src.isDirectory) {
             if (!target.mkdirs() && !target.isDirectory) throw IOException("无法创建 ${target.path}")
             src.listFiles()?.forEach { copyInto(it, File(target, it.name), onFile) }
@@ -111,7 +119,7 @@ object FileOps {
 
     fun move(src: File, dstDir: File, onFile: (String) -> Unit = {}): File {
         if (src.parentFile?.canonicalPath == dstDir.canonicalPath) return src
-        if (src.isDirectory && dstDir.canonicalPath.startsWith(src.canonicalPath + "/")) throw IOException("不能把文件夹移动到它自身里面")
+        if (src.isDirectory && (dstDir.canonicalPath == src.canonicalPath || dstDir.canonicalPath.startsWith(src.canonicalPath + "/"))) throw IOException("不能把文件夹移动到它自身里面")
         val target = unique(dstDir, src.name)
         onFile(src.name)
         if (src.renameTo(target)) return target
@@ -127,12 +135,20 @@ object FileOps {
 
     fun rename(f: File, newName: String): File {
         val t = File(f.parentFile, validName(newName))
+        if (t.name == f.name) return f
+        // /sdcard is case-insensitive: "a.txt" → "A.txt" must not be refused as "already exists".
+        if (t.name.equals(f.name, ignoreCase = true)) {
+            val tmp = File(f.parentFile, ".yk-rename-" + System.nanoTime())
+            if (!f.renameTo(tmp)) throw IOException("重命名失败")
+            if (!tmp.renameTo(t)) { tmp.renameTo(f); throw IOException("重命名失败") }
+            return t
+        }
         if (t.exists()) throw IOException("已存在同名文件：${t.name}")
         if (!f.renameTo(t)) throw IOException("重命名失败")
         return t
     }
 
-    fun dirSize(f: File): Long = if (f.isDirectory) f.listFiles()?.sumOf { dirSize(it) } ?: 0 else f.length()
+    fun dirSize(f: File): Long = if (f.isDirectory && !isLink(f)) f.listFiles()?.sumOf { dirSize(it) } ?: 0 else if (isLink(f)) 0 else f.length()
 
     fun hash(f: File, algo: String): String {
         val md = MessageDigest.getInstance(algo)

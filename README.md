@@ -5,23 +5,36 @@
 - 维护者：**张云安（ZW-SYS）**
 - 联系邮箱：cranecloud@hotmail.com
 - 许可证：**GPL-3.0**（见 [LICENSE](LICENSE)）
-- 包名：`io.github.zwsys.yunkit` · 版本 1.0.2（versionCode 3）· Android 8.0（API 26）及以上
+- 包名：`io.github.zwsys.yunkit` · 版本 1.1.0（versionCode 7）· Android 8.0（API 26）及以上
 
-云匣是一个从零编写的「同类工具」：功能方向参考了 MT 管理器这类工具，但**所有代码均为原创**，没有使用 MT 管理器的任何代码；繁重的逆向工作交给成熟的开源库完成（见下方致谢）。云匣只提供通用的文件与逆向工具，**不包含任何针对特定应用的破解脚本**，请只在你有权处理的文件上使用。
+云匣是一个从零编写的「同类工具」：功能方向参考了 MT 管理器这类工具，1.1.0 起又参照开源的 [OpenManager](https://github.com/uamo11/OpenManager)（GPL-3.0，基于 Hai Zhang 的 Material Files）补齐 APK 功能；云匣的界面与代码是自己写的，没有使用 MT 管理器的任何代码，也没有拷贝 OpenManager 的源文件（致谢见 [NOTICE](NOTICE)）；繁重的逆向工作交给成熟的开源库完成（见下方致谢）。云匣只提供通用的文件与逆向工具，**不包含任何针对特定应用的破解脚本**，请只在你有权处理的文件上使用。
 
 ## 下载与安装
 
 发布形式：**维护者签名的 APK，下载即可安装；自行编译的可自签。**
 
-本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.0.2-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
+本仓库的构建脚本只产出 **未签名、已 zipalign** 的 APK（`out/YunKit-1.1.0-unsigned-aligned.apk`），校验值见 `out/SHA256.txt`。自行编译后用你自己的密钥签名即可安装，例如：
 
 ```bash
-apksigner sign --ks 你的密钥库.jks --out YunKit-1.0.2.apk out/YunKit-1.0.2-unsigned-aligned.apk
+apksigner sign --ks 你的密钥库.jks --out YunKit-1.1.0.apk out/YunKit-1.1.0-unsigned-aligned.apk
 ```
 
 首次打开时请授予「所有文件访问权限」（Android 11+），否则只能浏览应用自己的目录。云匣不申请网络权限；1.0.1 起声明 `QUERY_ALL_PACKAGES`，仅用于「工具 → 已安装应用」列出本机应用。1.0.2 起可选用 Shizuku / Root 提权查看受限目录，只在你手动授权后使用。
 
 更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 1.1.0 新增：APK 功能菜单（参照 OpenManager）
+点一个 APK（或在「已安装应用」里选「APK 功能…」）：
+- **快速编辑**：应用名（资源字符串会把所有语言一起改）、包名、版本号 / 版本名、最低 / 目标 SDK、可调试、extractNativeLibs —— 不用反编译，直接改二进制清单和资源表
+- **克隆 APK**：换包名生成分身（自动补全相对类名，改 provider authorities、自定义权限、taskAffinity），可和原应用同时安装
+- **查看组件**：Activity / 服务 / 广播接收器 / 内容提供器 / 别名 / 权限，标出是否导出、是否禁用、启动入口和 intent action
+- **AndroidManifest.xml**：解码时把资源 ID 还原成 `@string/app_name` 这样的名字；可以直接编辑，保存时重新编码进一个新 APK（XML 写错会报错、不写文件）
+- **翻译模式**：resources.arsc 里的字符串逐条显示「原文 / 译文」，可选已有语言或新增语言，只看未翻译、用原文填充，写入后得到新 APK
+- **AntiSplit**：把 `.apks / .xapk / .apkm` 或一个装着拆分 APK 的文件夹合并成一个可直接安装的 APK
+- **Apktool 反编译 / 回编译**：资源转 XML、代码转 smali 输出到 `*_src` 文件夹；改完后对文件夹用「更多 → Apktool 回编译」
+- **注入 Toast**：启动 Activity 打开时弹一条你写的提示（smali 注入一个小类 + 一行调用），也能移除
+- 反编译为 Java、签名 / 校验签名、Zipalign、安装
+- 所有修改都另存为 **新的未签名 APK**（原文件不动），完成后可一键「用默认密钥签名」或「定位」
 
 ## 功能清单（1.0.2）
 
@@ -65,7 +78,7 @@ Arsc++ / AXML 深度编辑、XML 翻译 / 翻译模式、RES 资源混淆、DEX 
 ## 编译
 
 ```bash
-./scripts/build.sh            # 一键构建：out/YunKit-1.0.2-unsigned-aligned.apk + out/SHA256.txt
+./scripts/build.sh            # 一键构建：out/YunKit-1.1.0-unsigned-aligned.apk + out/SHA256.txt
 ./scripts/test-engines.sh     # 在电脑上测试 ZIP/对齐、smali 往返、jadx、apksig 签名、AXML 解码
 ```
 

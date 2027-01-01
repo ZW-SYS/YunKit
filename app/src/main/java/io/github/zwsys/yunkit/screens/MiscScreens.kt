@@ -254,6 +254,17 @@ class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
                     ArrowRow("APK 优化（Zipalign 对齐）", "4 字节对齐，.so 按 4096 页对齐", Ic.Align) { pickApk("选择要对齐的 APK / ZIP") { ApkTools.zipalign(it) } }
                     ArrowRow("APK 信息", "包名、版本、权限、签名证书", Ic.Info) { pickApk("选择 APK") { Nav.push(ApkInfoScreen(it)) } }
                     ArrowRow("签名校验", "用 apksig 校验 APK 签名", Ic.Check) { pickApk("选择 APK") { ApkTools.verify(it) } }
+                    ArrowRow("APK 快速编辑", "应用名、包名、版本、SDK，不用反编译", Ic.Edit) { pickApk("选择 APK") { Nav.push(QuickEditScreen(it, clone = false)) } }
+                    ArrowRow("克隆 APK", "换包名生成分身，可与原应用并存", Ic.Copy) { pickApk("选择 APK") { Nav.push(QuickEditScreen(it, clone = true)) } }
+                    ArrowRow("翻译模式", "resources.arsc 字符串逐条翻译", Ic.Text) { pickApk("选择 APK") { TranslateScreen.open(it) } }
+                    ArrowRow("AntiSplit 合并", ".apks / .xapk / .apkm 合并为单个 APK", Ic.Archive) {
+                        Nav.push(PickFileScreen("选择拆分包", accept = { FileTypes.ext(it.name) in ApkActions.SPLIT_EXTS }) { ApkActions.antiSplit(it) })
+                    }
+                    ArrowRow("Apktool 反编译", "资源转 XML、代码转 smali，输出到文件夹", Ic.Extract) { pickApk("选择 APK") { ApkActions.decompile(it) } }
+                    ArrowRow("Apktool 回编译", "选择反编译文件夹打包成 APK", Ic.Archive) {
+                        Nav.push(PickFileScreen("选择反编译文件夹", accept = { false }, pickDir = true) { ApkActions.rebuild(it) })
+                    }
+                    ArrowRow("注入 Toast", "启动时弹出一条提示（smali 注入）", Ic.Info) { pickApk("选择 APK") { ApkActions.toast(it) } }
                     ArrowRow("Dex 编辑器", "Smali 浏览、搜索、编辑、回编译", Ic.Dex) { pickDex() }
                     ArrowRow("Smali 转 Java", "在 Dex 编辑器中选类 →「查看 Java（jadx）」", Ic.Java) { pickDex() }
                     ArrowRow("已安装应用", "列出本机应用，查看信息、提取 APK", Ic.Apps) { Nav.push(InstalledAppsScreen()) }
@@ -274,7 +285,7 @@ class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
                         trailingText = io.github.zwsys.yunkit.priv.Elevated.mode.label) { Nav.push(PrivScreen(fm)) }
                 }
                 CardGroup("开发中") {
-                    listOf("Arsc++ / AXML 深度编辑", "XML 翻译 / 翻译模式", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
+                    listOf("ARSC 全量编辑器 / 资源 XML 编辑", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
                         "十六进制编辑（保存）", "网络存储（SFTP / SMB / WebDAV）", "提权写入（受限目录删除 / 重命名 / 写回）", "插件").forEach {
                         ArrowRow(it, null, enabled = false, trailingText = "开发中") {}
                     }
@@ -362,9 +373,10 @@ class InstalledAppsScreen : Screen() {
 
     private fun menu(a: App) {
         val src = File(a.ai.sourceDir ?: "")
-        val opts = listOf("APK 信息", "提取 APK…（选择保存位置）", "提取 APK 到 YunKit/apks", "复制包名")
+        val opts = listOf("APK 信息", "提取 APK…（选择保存位置）", "提取 APK 到 YunKit/apks", "复制包名", "APK 功能…（组件、清单、克隆…）")
         Ui.choose(a.label, opts) { i ->
             when (i) {
+                4 -> ApkActions.menu(src)
                 0 -> Nav.push(ApkInfoScreen(src))
                 1 -> {
                     val def = File(storageRoot, "YunKit/apks").apply { mkdirs() }
@@ -385,13 +397,18 @@ class AboutScreen : Screen() {
     override fun Content() {
         Page("关于云匣", subtitle = "YunKit ${BuildConfig.VERSION_NAME}（${BuildConfig.VERSION_CODE}）", large = true) { mod ->
             Column(Modifier.fillMaxSize().then(mod).verticalScroll(rememberScrollState())) {
-                Text("开源的文件管理器与 APK 逆向工具箱。全部代码原创，核心能力来自下列开源库。", fontSize = 14.sp, color = C.Text2,
+                Text("开源的文件管理器与 APK 逆向工具箱。界面与代码为云匣自写，核心能力来自下列开源项目。", fontSize = 14.sp, color = C.Text2,
                     modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp))
                 CardGroup("项目") {
                     KV("维护者", "张云安（ZW-SYS）")
                     KV("联系邮箱", "cranecloud@hotmail.com")
                     KV("许可证", "GNU GPL-3.0")
                     KV("包名", BuildConfig.APPLICATION_ID, mono = true)
+                }
+                CardGroup("参考与致谢") {
+                    KV("OpenManager", "GPL-3.0 · uamo11（1.1.0 起的 APK 功能菜单参照其设计）")
+                    KV("Material Files", "GPL-3.0 · Hai Zhang（OpenManager 的基础）")
+                    KV("APKEditor / ARSCLib", "Apache-2.0 · REAndroid（清单 / 资源表编辑、AntiSplit、反编译 / 回编译引擎）")
                 }
                 CardGroup("开源库致谢") {
                     KV("smali / baksmali", "BSD-3-Clause · Google（原作者 JesusFreke）")

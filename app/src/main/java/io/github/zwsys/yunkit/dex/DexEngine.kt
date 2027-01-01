@@ -143,7 +143,7 @@ class DexProject(val source: File, val units: List<DexUnit>, val inArchive: Bool
     val dirty get() = units.any { it.dirty }
 
     /** Write changes back. For an archive the edited dex entries are replaced (the APK then needs re-signing). */
-    fun save(work: File, onStep: (String) -> Unit = {}) {
+    fun save(work: File, backup: Boolean = true, onStep: (String) -> Unit = {}) {
         work.mkdirs()
         if (!inArchive) {
             val u = units.single()
@@ -151,7 +151,7 @@ class DexProject(val source: File, val units: List<DexUnit>, val inArchive: Bool
             onStep("编译 ${u.name}")
             u.build(tmp)
             val bak = File(source.parentFile, source.name + ".bak")
-            if (!bak.exists()) source.copyTo(bak)
+            if (backup && !bak.exists()) source.copyTo(bak)
             tmp.copyTo(source, overwrite = true)
             tmp.delete()
         } else {
@@ -168,7 +168,7 @@ class DexProject(val source: File, val units: List<DexUnit>, val inArchive: Bool
             // Old v1 signature files no longer match after editing; drop them so the APK is clearly "unsigned".
             ZipWriter.rewrite(source, tmp, remove = { isSigFile(it) }, adds = adds)
             val bak = File(source.parentFile, source.name + ".bak")
-            if (!bak.exists()) source.copyTo(bak)
+            if (backup && !bak.exists()) source.copyTo(bak)
             tmp.copyTo(source, overwrite = true); tmp.delete()
             adds.forEach { it.src?.delete() }
         }

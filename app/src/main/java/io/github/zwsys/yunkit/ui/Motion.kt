@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.animation.core.VisibilityThreshold
 import kotlinx.coroutines.delay
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -50,7 +52,12 @@ object Motion {
     fun <T> bouncy() = spring<T>(dampingRatio = 0.72f, stiffness = 520f)
 }
 
-/** Page transitions for the whole back stack: push slides in from the right, pop slides back. */
+/**
+ * Page transitions for the whole back stack, HyperOS-style: the new page slides in over the full width
+ * while the old one drifts a quarter to the left and dims; back does the exact reverse, and the page
+ * being closed stays ON TOP while it slides away (1.0.5 drew it underneath, so "back" looked like a cut).
+ * Critically damped springs (no overshoot) that settle on the pixel, so nothing wobbles or drags a tail.
+ */
 @Composable
 fun NavHost() {
     val top = Nav.stack.lastOrNull() ?: return
@@ -58,11 +65,13 @@ fun NavHost() {
         targetState = top,
         transitionSpec = {
             val fwd = Nav.forward
-            val enter = slideInHorizontally(spring(dampingRatio = 0.92f, stiffness = 380f)) { w -> if (fwd) w / 3 else -w / 6 } +
-                fadeIn(tween(200)) + (if (fwd) scaleIn(spring(0.92f, 380f), initialScale = 0.985f) else fadeIn(tween(1)))
-            val exit = slideOutHorizontally(spring(dampingRatio = 0.92f, stiffness = 380f)) { w -> if (fwd) -w / 6 else w / 3 } +
-                fadeOut(tween(170))
-            ContentTransform(enter, exit, targetContentZIndex = if (fwd) 1f else 0f)
+            val slide = spring(dampingRatio = 1f, stiffness = 520f, visibilityThreshold = IntOffset.VisibilityThreshold)
+            val fade = spring<Float>(dampingRatio = 1f, stiffness = 520f)
+            val enter = if (fwd) slideInHorizontally(slide) { w -> w }
+                        else slideInHorizontally(slide) { w -> -w / 4 } + fadeIn(fade, initialAlpha = 0.6f)
+            val exit = if (fwd) slideOutHorizontally(slide) { w -> -w / 4 } + fadeOut(fade, targetAlpha = 0.6f)
+                       else slideOutHorizontally(slide) { w -> w }
+            ContentTransform(enter, exit, targetContentZIndex = if (fwd) 1f else -1f, sizeTransform = null)
         },
         label = "nav",
     ) { s -> key(s) { s.Content() } }

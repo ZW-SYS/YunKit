@@ -4,8 +4,8 @@
 # Never touches any keystore.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VER=1.0.5
-VCODE=6
+VER=1.1.0
+VCODE=7
 [ -f /workspace/work/tools/env.sh ] && source /workspace/work/tools/env.sh
 : "${ANDROID_SDK_ROOT:?set ANDROID_SDK_ROOT}"
 BT="$ANDROID_SDK_ROOT/build-tools/35.0.0"

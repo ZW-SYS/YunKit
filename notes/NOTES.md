@@ -18,7 +18,7 @@
 - 内存：`org.gradle.jvmargs=-Xmx3400m`，`workers.max=2`（沙箱约 7 GB 内存、2 核）
 - 一次完整构建约 3–4 分钟；沙箱单条命令有 120 s 限制，所以用 `setsid nohup … &` 后台跑再轮询日志
 
-`build.sh` 的检查项：构建产物必须存在；去掉任何 `META-INF/*.SF|RSA|EC|MANIFEST.MF`；`zipalign -p 4` 后 `zipalign -c` 校验；`apksigner verify` 必须**失败**（即未签名）；`aapt2 dump badging` 必须是 `io.github.zwsys.yunkit` / versionCode 3 / versionName 1.0.2（脚本顶部 `VER` / `VCODE`，改版本时与 app/build.gradle.kts 一起改）、有 `MANAGE_EXTERNAL_STORAGE`、**没有** `INTERNET`、启动 Activity 为 `io.github.zwsys.yunkit.MainActivity`、minSdk 26、targetSdk 35、不可调试；最后写 `out/SHA256.txt`（sha256 + 字节数）。脚本从不读写任何密钥库。
+`build.sh` 的检查项：构建产物必须存在；去掉任何 `META-INF/*.SF|RSA|EC|MANIFEST.MF`；`zipalign -p 4` 后 `zipalign -c` 校验；`apksigner verify` 必须**失败**（即未签名）；`aapt2 dump badging` 必须是 `io.github.zwsys.yunkit` / 脚本顶部 `VER` / `VCODE` 指定的版本（1.1.0 = versionCode 7；脚本顶部 `VER` / `VCODE`，改版本时与 app/build.gradle.kts 一起改）、有 `MANAGE_EXTERNAL_STORAGE`、**没有** `INTERNET`、启动 Activity 为 `io.github.zwsys.yunkit.MainActivity`、minSdk 26、targetSdk 35、不可调试；最后写 `out/SHA256.txt`（sha256 + 字节数）。脚本从不读写任何密钥库。
 
 ### 为什么关闭了 R8 / 开启 multidex
 jadx-core、smali（ANTLR）、Guava 体量大且大量依赖反射 / ServiceLoader（jadx 插件、`clst/core.jcst` 资源）。R8 在 3.4 GB 堆里跑这么多库风险高，规则也难保证正确，所以 release 关闭 `isMinifyEnabled` / `isShrinkResources`，`multiDexEnabled = true`（方法数远超 64K，产物是 classes.dex…classes5.dex）。APK 约 11 MB。
@@ -125,3 +125,14 @@ Arsc++ / AXML 深度编辑、XML 翻译、RES 混淆、DEX 对抗、十六进制
 - screens/：PdfScreen（PdfRenderer 单线程渲染、LRU 96MB、按 25% 档位重渲）、HtmlScreen（+Markdown 转换）、OfficeScreens（DocScreen/SlidesScreen/SheetScreen）、ReaderScreen（Prefs rd* 存字号/行距/主题/位置）。
 - 测试：app/src/test/.../DocsTest.kt 用 /tmp/ds 样例（pandoc 生成 docx/odt/rtf/epub、python-pptx、openpyxl、POI test-data 的 doc/ppt），结果写 /tmp/docs-test.txt；testImplementation kxml2。
 - 同样**未在真机上运行**。旧 .xls/.et/.ods、.mobi/.umd、加密 PDF 不支持内置预览（给外部打开 / 文本打开）。
+
+## 1.1.0 改动（versionCode 7）—— 融合 OpenManager 第一阶段
+路线图与功能差距清单：notes/ROADMAP.md。参考源码：/workspace/work/OpenManager（v3.8.41）。OpenManager 各源文件头写着 "All Rights Reserved"（与仓库 GPL-3.0 许可矛盾），所以**只参考功能与做法，不拷贝任何源文件**；引擎用和它相同的开源库 REAndroid APKEditor。
+- **依赖**：`app/libs/apkeditor-1.4.8-yunkit.jar` = 官方 APKEditor-1.4.8.jar（github.com/REAndroid/APKEditor/releases，sha256 026906af…c20f）删掉 `org/antlr/**`、`antlr/**`、`com/beust/**`（与 antlr-runtime 3.5.2 重复 / 用不到）、`android/**`、`org/xmlpull/**`、`javax/annotation/**`（平台自带，留着会与 android.jar 冲突）。`frameworks/android/android-23…36.apk` 必须**全部保留**：InternalFrameworks 的「最接近版本」查找只剩一个时会找不到（No resource found for version: 0）。jar 自带 org.jf smali 2.5.2，与我们的 com.android.tools.smali 3.0.9 包名不同，不冲突。主机测试需要 `app/testlibs/apkeditor-android-stubs.jar`（被删的 android.* 桩，仅 testImplementation）。APK 体积约 +4.5 MB。
+- **apk/ApkEdit.kt**（不依赖 Android，可主机测）：basic / quickEdit（应用名是资源引用时改该资源的所有配置值）/ renamePackage（先 ensureFullClassNames，再改 package、provider authorities、以旧包名开头的自定义 permission 及其引用、taskAffinity）/ clone（APKEditor 自带 Cloner 是「未实现」桩，所以自己写）/ components / manifestXml（先加载资源表 → @string/… 名字）/ saveManifest（`AndroidManifestBlock.setApkFile(module)` + `parse(XmlPullParser)` 重新编码，解析器由 `ApkEdit.XmlParsers.factory` 注入：设备上 `android.util.Xml.newPullParser()`，测试里 kxml2）/ strings · saveStrings（ResourceEntry.getOrCreate(ResConfig.parse(locale)).setValueAsString）/ antiSplit（Merger）/ decompile（Decompiler，type=xml）/ build（Builder）。所有写出都先删 META-INF 签名文件和签名块，写临时文件再改名。APKEditor 的日志通过覆写 CommandExecutor.logMessage/logWarn/logError 转给进度条（不动 System.out）。
+- **dex/ToastInject.kt**：在启动 Activity 的 onCreate 里 `invoke-super …onCreate` 之后插一行 `invoke-static/range {p0 .. p0}, Lyunkit/ToastHook;->show(Landroid/content/Context;)V`（/range 形式不受 4 位寄存器限制，也不用新寄存器）；没有 onCreate 就补一个。ToastHook 是一个 `.registers 3` 的小类，消息里非 ASCII 全部转成 \uXXXX。重复注入只保留一处调用，可移除。`DexProject.save` 新增 `backup` 参数（放在 onStep 前面，避免旧调用的尾随 lambda 错绑）。
+- **screens/ApkActions.kt**：APK 功能菜单、QuickEditScreen（快速编辑 / 克隆，可「完成后用默认密钥签名」）、ComponentsScreen、TranslateScreen（第二次保存以上次输出为基础，避免丢前面的译文）。输出规则：原文件同目录 `名字_edited/clone/manifest/translated/toast/merged.apk`；目录不可写（/data/app 的 base.apk）时写到 `内部存储/YunKit/out`。
+- **转场**：NavHost 改为整屏滑入 + 旧页左移 1/4 并降到 0.6 透明度，返回时 `targetContentZIndex = -1` 让正在关闭的页留在上面；临界阻尼弹簧 stiffness 520 + IntOffset.VisibilityThreshold。
+- **bug 修复**：FileOps.copyInto 遇符号链接用 Os.readlink/Os.symlink 重建（失败且是目录则跳过）；dirSize 不跟随链接；rename 只改大小写时经临时名中转；move 禁止移动到自身（dstDir == src）。MessageDialog 支持多个 extra 按钮。
+- **测试**：app/src/test/.../ApkEditTest.kt（5 项，全部通过）：快速编辑 + 克隆（签名后 SDK apksigner 通过、aapt2 包名为 .clone）、组件与清单（加 VIBRATE 权限往返、坏 XML 报错不写文件）、翻译模式（ja 写入后可读回）、AntiSplit（只含 base 的 .apks）+ 反编译 / 改一个 smali / 回编译、Toast 注入 / 重复注入 / 移除（d8 能重新读入注入后的 dex）。**未用真实多 split 的 .apks 测过 AntiSplit**。
+- 依然**未在真机上运行**；重点看：大 APK 反编译的内存与耗时（APKEditor 在设备上跑 baksmali）、android.util.Xml 解析器对清单编码是否与 kxml2 一致、默认密钥签名后安装。

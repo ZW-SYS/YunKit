@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.1.0"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -42,6 +42,8 @@ android {
             "META-INF/versions/**",
             "DebugProbesKt.bin",
         )
+        // Version files shipped by both smali 3.0.9 and APKEditor's bundled org.jf smali 2.5.2 (display only).
+        resources.pickFirsts += setOf("smali.properties", "baksmali.properties")
     }
 
     buildTypes {
@@ -100,4 +102,10 @@ dependencies {
     implementation("io.github.skylot:jadx-core:1.5.6")
     implementation("io.github.skylot:jadx-dex-input:1.5.6")
     implementation("com.android.tools.build:apksig:9.5.1")
+
+    // REAndroid APKEditor 1.4.8 (Apache-2.0; bundles ARSCLib + its own org.jf smali 2.5.2): AXML/ARSC editing,
+    // AntiSplit merge, apktool-style decompile/build. Repacked without ANTLR/jcommander (provided above /
+    // not needed) and without the android.* / xmlpull stubs (the platform has them). See notes/NOTES.md.
+    implementation(files("libs/apkeditor-1.4.8-yunkit.jar"))
+    testImplementation(files("testlibs/apkeditor-android-stubs.jar"))
 }

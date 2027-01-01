@@ -185,9 +185,9 @@ class ApkInfoScreen(private val f: File) : Screen() {
                 perms.forEach { Text(it, fontSize = 13.sp, modifier = Modifier.padding(horizontal = 16.dp, vertical = 3.dp)) }
             }
             CardGroup("操作") {
-                ArrowRow("查看 AndroidManifest.xml", "二进制 XML 只读解码", Ic.FileCode) {
-                    Nav.push(readOnlyText("AndroidManifest.xml", f.name, Lang.Xml) { io { Axml.decode(ZipIndex.read(f).readBytes("AndroidManifest.xml")) } })
-                }
+                ArrowRow("APK 功能…", "快速编辑、克隆、组件、翻译、反编译、注入 Toast", Ic.Apps) { ApkActions.menu(f) }
+                ArrowRow("AndroidManifest.xml", "解析资源名，可编辑后写入新 APK", Ic.FileCode) { ApkActions.manifest(f) }
+                ArrowRow("查看组件", "Activity / 服务 / 广播 / 提供器", Ic.List) { Nav.push(ComponentsScreen(f)) }
                 ArrowRow("Dex 编辑", "${i.dexCount} 个 dex", Ic.Dex) { DexClassesScreen.openApk(f) }
                 ArrowRow("签名", "V1 / V2 / V3", Ic.Key) { Nav.push(SignScreen(f)) }
                 ArrowRow("Zipalign 对齐", null, Ic.Align) { ApkTools.zipalign(f) }

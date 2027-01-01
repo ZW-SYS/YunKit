@@ -302,6 +302,10 @@ fun MessageDialog(title: String, text: String, extra: List<Pair<String, () -> Un
         }
         if (extra.isEmpty()) DialogButtons("好", cancel = null) { Ui.dismiss() }
         else {
+            // More than one action: the extra ones sit full-width above the usual 好 / primary pair.
+            extra.drop(1).reversed().forEach { (label, act) ->
+                TextButton(label, { Ui.dismiss(); act() }, modifier = Modifier.fillMaxWidth().padding(top = 10.dp))
+            }
             val e = extra.first()
             DialogButtons(e.first, cancel = "好") { Ui.dismiss(); e.second() }
         }

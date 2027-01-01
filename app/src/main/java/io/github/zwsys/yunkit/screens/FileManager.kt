@@ -498,6 +498,7 @@ class FileManagerScreen : Screen() {
             if (p.loc is Loc.InZip) add("解压到另一窗格")
             if (one != null && !one.isDir) add("用文本编辑器打开")
             if (one != null && one.isDir && p.loc is Loc.Local) add("添加到书签")
+            if (one != null && one.isDir && p.loc is Loc.Local) { add("Apktool 回编译"); add("AntiSplit：合并文件夹里的拆分 APK") }
         }
         Ui.choose("更多操作", opts) { i ->
             when (opts[i]) {
@@ -507,6 +508,8 @@ class FileManagerScreen : Screen() {
                 "解压到另一窗格" -> transfer(false)
                 "用文本编辑器打开" -> withLocal(p, one!!) { f, putBack -> Opener.text(f, one.name, putBack) }
                 "添加到书签" -> { Prefs.toggleBookmark(one!!.file!!.path); Ui.toast("已添加书签") }
+                "Apktool 回编译" -> ApkActions.rebuild(one!!.file!!)
+                "AntiSplit：合并文件夹里的拆分 APK" -> ApkActions.antiSplit(one!!.file!!)
             }
         }
     }
@@ -674,6 +677,8 @@ class FileManagerScreen : Screen() {
             }
             return
         }
+        // .apks / .xapk / .apkm: offer AntiSplit first (browsing stays one tap away).
+        if (l is Loc.Local && FileTypes.ext(n.name) in ApkActions.SPLIT_EXTS) { ApkActions.menu(n.file!!) { file -> p.go(Loc.InZip(file, "", l)) }; return }
         if (l is Loc.Local && FileTypes.kind(n.name) == Kind.Archive && FileTypes.isBrowsableArchive(n.name)) { p.go(Loc.InZip(n.file!!, "", l)); return }
         withLocal(p, n) { f, putBack ->
             Opener.open(f, n.name, putBack, browse = { file -> p.go(Loc.InZip(file, "", p.loc)) })
@@ -799,18 +804,6 @@ object Opener {
         }
     }
 
-    fun apkMenu(f: File, browse: ((File) -> Unit)?) {
-        val opts = listOfNotNull("APK 信息", if (browse != null) "浏览内容" else null, "Dex 编辑", "签名", "Zipalign 对齐", "安装")
-        Ui.choose(f.name, opts) { i ->
-            when (opts[i]) {
-                "APK 信息" -> Nav.push(ApkInfoScreen(f))
-                "浏览内容" -> browse?.invoke(f)
-                "Dex 编辑" -> DexClassesScreen.openApk(f)
-                "签名" -> Nav.push(SignScreen(f))
-                "Zipalign 对齐" -> ApkTools.zipalign(f)
-                "安装" -> io.github.zwsys.yunkit.MainActivity.install(f)
-            }
-        }
-    }
+    fun apkMenu(f: File, browse: ((File) -> Unit)?) = ApkActions.menu(f, browse)
 }
 
