@@ -59,6 +59,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         private var current: WeakReference<MainActivity>? = null
         private fun act(): MainActivity? = current?.get()
+        /** The live activity, for screens that need window control (video fullscreen, orientation). */
+        fun activity(): MainActivity? = act()
 
         fun requestStorage() {
             val a = act() ?: return

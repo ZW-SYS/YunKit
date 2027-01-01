@@ -494,24 +494,57 @@ class FileManagerScreen : Screen() {
         }
         val opts = buildList {
             if (one != null) { add("重命名"); add("属性") }
-            if (p.loc is Loc.Local && nodes.isNotEmpty()) add("压缩为 ZIP")
+            if (p.loc is Loc.Local && nodes.isNotEmpty()) { add("压缩为 ZIP"); add("压缩为 tar.gz") }
             if (p.loc is Loc.InZip) add("解压到另一窗格")
             if (one != null && !one.isDir) add("用文本编辑器打开")
             if (one != null && one.isDir && p.loc is Loc.Local) add("添加到书签")
-            if (one != null && one.isDir && p.loc is Loc.Local) { add("Apktool 回编译"); add("AntiSplit：合并文件夹里的拆分 APK") }
+            if (one != null && one.isDir && p.loc is Loc.Local) { add("Apktool 回编译"); add("AntiSplit：合并文件夹里的拆分 APK"); add("查找重复文件") }
+            if (p.loc is Loc.Local && nodes.size > 1) add("批量重命名")
+            if (p.loc is Loc.Local && compareTarget(nodes) != null) add("比较文件")
+            if (one != null && !one.isDir) add("十六进制编辑")
+            if (one != null && p.loc is Loc.Local) { add("权限（chmod）"); add("在另一窗格创建符号链接") }
+            if (one != null && !one.isDir && p.loc is Loc.Local) {
+                add("分割文件")
+                if (FileExtras.isFirstPart(one.name)) add("合并分卷")
+            }
         }
         Ui.choose("更多操作", opts) { i ->
             when (opts[i]) {
                 "重命名" -> rename(p, one!!)
                 "属性" -> properties(p, one!!)
                 "压缩为 ZIP" -> zipSelected(p, nodes)
+                "压缩为 tar.gz" -> {
+                    val dir = (p.loc as Loc.Local).dir
+                    Ui.input("压缩为", (if (nodes.size == 1) nodes[0].name else dir.name) + ".tar.gz") { n ->
+                        Ui.task("正在压缩…") { io { io.github.zwsys.yunkit.fs.Archives.tarGz(nodes.map { it.file!! }, FileOps.unique(dir, FileOps.validName(n))) { Ui.progress(it) } }; p.selected.clear(); p.refresh() }
+                    }
+                }
                 "解压到另一窗格" -> transfer(false)
                 "用文本编辑器打开" -> withLocal(p, one!!) { f, putBack -> Opener.text(f, one.name, putBack) }
                 "添加到书签" -> { Prefs.toggleBookmark(one!!.file!!.path); Ui.toast("已添加书签") }
+                "查找重复文件" -> Nav.push(DuplicatesScreen(one!!.file!!))
+                "批量重命名" -> Nav.push(BatchRenameScreen((p.loc as Loc.Local).dir, nodes.map { it.file!! }) { p.selected.clear(); p.refresh() })
+                "比较文件" -> compareTarget(nodes)?.let { (x, y) -> Nav.push(CompareScreen(x, y)) }
+                "十六进制编辑" -> withLocal(p, one!!) { f, putBack -> Nav.push(HexScreen(f, one.name, putBack)) }
+                "权限（chmod）" -> FileExtras.chmod(one!!.file!!) { p.refresh() }
+                "在另一窗格创建符号链接" -> (other.loc as? Loc.Local)?.let { d -> FileExtras.symlink(one!!.file!!, d.dir) { other.refresh() } } ?: Ui.toast("另一窗格请停在普通文件夹")
+                "分割文件" -> FileExtras.split(one!!.file!!) { p.refresh() }
+                "合并分卷" -> FileExtras.merge(one!!.file!!) { p.refresh() }
                 "Apktool 回编译" -> ApkActions.rebuild(one!!.file!!)
                 "AntiSplit：合并文件夹里的拆分 APK" -> ApkActions.antiSplit(one!!.file!!)
             }
         }
+    }
+
+    /** Two selected files in this pane, or one here + one selected in the other pane. */
+    private fun compareTarget(nodes: List<Node>): Pair<File, File>? {
+        val files = nodes.filter { !it.isDir }.mapNotNull { it.file }
+        if (files.size == 2 && nodes.size == 2) return files[0] to files[1]
+        if (files.size == 1 && nodes.size == 1 && other.loc is Loc.Local) {
+            val o = other.selectedNodes().filter { !it.isDir }.mapNotNull { it.file }
+            if (o.size == 1) return files[0] to o[0]
+        }
+        return null
     }
 
     private fun zipSelected(p: Pane, nodes: List<Node>) {
@@ -632,7 +665,7 @@ class FileManagerScreen : Screen() {
     private fun moreMenu() {
         val sorts = listOf("名称", "时间", "大小", "类型")
         val opts = listOf("刷新", if (Prefs.showHidden) "隐藏隐藏文件" else "显示隐藏文件", "排序：${sorts[Prefs.sort]}", "两个窗格打开同一目录",
-            "交换左右窗格", "提权查看当前目录（Shizuku / Root）", "关于云匣")
+            "交换左右窗格", "提权查看当前目录（Shizuku / Root）", "关于云匣", "在此打开终端", "远程连接（SFTP / FTP / WebDAV）")
         Ui.choose("更多", opts) { i ->
             when (i) {
                 0 -> cur.refresh()
@@ -642,6 +675,8 @@ class FileManagerScreen : Screen() {
                 4 -> { val a = panes[0].loc; val b = panes[1].loc; panes[0].go(b); panes[1].go(a) }
                 5 -> if (cur.loc is Loc.Local) { val p = cur; ElevateUi.authorize { p.forceElevated = true; p.refresh() } } else Ui.toast("压缩包内无需提权")
                 6 -> Nav.push(AboutScreen())
+                7 -> Nav.push(TerminalScreen((cur.loc as? Loc.Local)?.dir))
+                8 -> Nav.push(RemoteListScreen(this))
             }
         }
     }
@@ -707,9 +742,13 @@ class FileManagerScreen : Screen() {
 /** Decides what to do with a file by type. Shared by the file manager and search results. */
 object Opener {
     fun open(f: File, name: String = f.name, putBack: (suspend (File) -> Unit)? = null, browse: ((File) -> Unit)? = null) {
+        if (FileTypes.ext(name) in Sqlite.EXTS || (FileTypes.kind(name) == Kind.Other && Sqlite.isSqlite(f))) {
+            if (Sqlite.isSqlite(f)) { Nav.push(SqliteScreen(f, name, putBack)); return }
+        }
         when (FileTypes.kind(name)) {
             Kind.Apk -> apkMenu(f, browse)
             Kind.Archive -> when {
+                io.github.zwsys.yunkit.fs.Archives.supported(name) -> archive(f, name)
                 !FileTypes.isBrowsableArchive(name) -> other(f, name, putBack)
                 browse != null -> browse(f)
                 else -> Ui.toast("请在文件管理中打开压缩包")
@@ -729,11 +768,40 @@ object Opener {
                 else -> text(f, name, putBack)
             }
             Kind.Code -> text(f, name, putBack)
-            Kind.Video, Kind.Audio, Kind.Font -> Ui.choose(name, listOf("用其他应用打开", "作为文本打开")) { i ->
+            Kind.Video -> Nav.push(VideoScreen(f, name))
+            Kind.Audio -> Nav.push(AudioScreen(f, name))
+            Kind.Font -> Ui.choose(name, listOf("用其他应用打开", "作为文本打开")) { i ->
                 if (i == 0) io.github.zwsys.yunkit.MainActivity.openExternal(f) else text(f, name, putBack)
             }
             Kind.Keystore -> Ui.message("密钥库", "可在「工具 → APK 签名」中选择此文件作为签名密钥库。")
             else -> other(f, name, putBack)
+        }
+    }
+
+    /** 7z / tar / gz / bz2 / xz: look inside, extract here or into a folder. */
+    fun archive(f: File, name: String) {
+        val A = io.github.zwsys.yunkit.fs.Archives
+        val dir = f.parentFile?.takeIf { it.canWrite() } ?: File(storageRoot, "YunKit/out")
+        val sub = FileOps.unique(dir, A.baseName(name))
+        val opts = listOf("解压到 ${sub.name}/", "解压到当前文件夹", "查看内容", "用其他应用打开")
+        Ui.choose(name, opts) { i ->
+            when (i) {
+                0, 1 -> {
+                    val dest = if (i == 0) sub else dir
+                    val go: (CharArray?) -> Unit = { pw ->
+                        Ui.task("正在解压…") {
+                            val n = io { A.extract(f, dest, pw) { Ui.progress(it) } }
+                            Ui.message("解压完成", "$n 个文件 → ${dest.path}", "定位") { FileManagerScreen.locate(dest) }
+                        }
+                    }
+                    go(null)
+                }
+                2 -> Ui.task("正在读取…") {
+                    val l = io { A.list(f) }
+                    Ui.message("${name}（${l.size} 个文件）", l.take(300).joinToString("\n") { (n, s) -> if (s >= 0) "$n  ${FileOps.size(s)}" else n } + if (l.size > 300) "\n…" else "")
+                }
+                3 -> io.github.zwsys.yunkit.MainActivity.openExternal(f)
+            }
         }
     }
 
@@ -794,12 +862,15 @@ object Opener {
     }
 
     private fun other(f: File, name: String, putBack: (suspend (File) -> Unit)?) {
-        Ui.choose(name, listOf("作为文本打开", "作为图片打开", "作为压缩包浏览", "用其他应用打开")) { i ->
+        Ui.choose(name, listOf("作为文本打开", "作为图片打开", "作为视频打开", "作为音频打开", "十六进制查看 / 编辑", "作为压缩包浏览", "用其他应用打开")) { i ->
             when (i) {
                 0 -> text(f, name, putBack)
                 1 -> Nav.push(ImageScreen(f, name))
-                2 -> Ui.toast("请把文件扩展名改为 .zip 后在文件管理中打开")
-                3 -> io.github.zwsys.yunkit.MainActivity.openExternal(f)
+                2 -> Nav.push(VideoScreen(f, name))
+                3 -> Nav.push(AudioScreen(f, name))
+                4 -> Nav.push(HexScreen(f, name, putBack))
+                5 -> Ui.toast("请把文件扩展名改为 .zip 后在文件管理中打开")
+                6 -> io.github.zwsys.yunkit.MainActivity.openExternal(f)
             }
         }
     }

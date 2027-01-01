@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.2.0"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -89,6 +89,22 @@ dependencies {
     implementation("top.yukonga.miuix.kmp:miuix-ui-android:0.9.4")
     implementation("top.yukonga.miuix.kmp:miuix-preference-android:0.9.4")
     implementation("top.yukonga.miuix.kmp:miuix-icons-android:0.9.4")
+
+    // Media (Apache-2.0): built-in video player and background music. Local files only.
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-ui:1.11.1")
+    implementation("androidx.media3:media3-session:1.11.1")
+
+    // 7z / tar / gz / bz2 / xz extraction (Apache-2.0 / public domain), pure Java.
+    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.tukaani:xz:1.10")
+
+    // Network (1.2.0): FTP client (Apache-2.0), SFTP (JSch mwiede fork, BSD), WebDAV over OkHttp (Apache-2.0),
+    // FTP server (Apache FtpServer, Apache-2.0).
+    implementation("commons-net:commons-net:3.11.1")
+    implementation("com.github.mwiede:jsch:0.2.21")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("org.apache.ftpserver:ftpserver-core:1.2.1")
 
     // Shizuku (Apache-2.0): elevated shell for browsing restricted dirs, only after the user authorises it.
     implementation("dev.rikka.shizuku:api:13.1.5")

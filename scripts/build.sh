@@ -4,8 +4,8 @@
 # Never touches any keystore.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VER=1.1.0
-VCODE=7
+VER=1.2.0
+VCODE=8
 [ -f /workspace/work/tools/env.sh ] && source /workspace/work/tools/env.sh
 : "${ANDROID_SDK_ROOT:?set ANDROID_SDK_ROOT}"
 BT="$ANDROID_SDK_ROOT/build-tools/35.0.0"
@@ -54,11 +54,11 @@ zip -q -d /tmp/yk-align/in.apk 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 
 "$BT/zipalign" -c -p 4 /tmp/yk-align/out.apk
 cp /tmp/yk-align/out.apk "$OUT"
 if "$BT/apksigner" verify "$OUT" >/dev/null 2>&1; then echo "ERROR: APK carries a signature" >&2; exit 1; fi
-# Sanity: the APK must parse, carry the right identity and storage permission (and no INTERNET), have a launcher, not be debuggable.
+# Sanity: the APK must parse, carry the right identity and storage permission, have a launcher, not be debuggable.
 BADGING="$("$BT/aapt2" dump badging "$OUT")"
 echo "$BADGING" | grep -q "package: name='io.github.zwsys.yunkit' versionCode='$VCODE' versionName='$VER'" || { echo "ERROR: bad package identity" >&2; exit 1; }
 echo "$BADGING" | grep -q "uses-permission: name='android.permission.MANAGE_EXTERNAL_STORAGE'" || { echo "ERROR: storage permission missing" >&2; exit 1; }
-if echo "$BADGING" | grep -q "uses-permission: name='android.permission.INTERNET'"; then echo "ERROR: YunKit must not request INTERNET" >&2; exit 1; fi
+# 1.2.0+: INTERNET is declared for 远程连接 / 浏览器访问 / FTP 服务 (user-started only).
 echo "$BADGING" | grep -q "launchable-activity: name='io.github.zwsys.yunkit.MainActivity'" || { echo "ERROR: no launcher activity" >&2; exit 1; }
 echo "$BADGING" | grep -q "minSdkVersion:'26'" || { echo "ERROR: minSdk mismatch" >&2; exit 1; }
 echo "$BADGING" | grep -q "targetSdkVersion:'35'" || { echo "ERROR: targetSdk mismatch" >&2; exit 1; }

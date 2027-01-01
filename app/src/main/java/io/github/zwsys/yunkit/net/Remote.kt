@@ -1,0 +1,199 @@
+package io.github.zwsys.yunkit.net
+
+import io.github.zwsys.yunkit.fs.Prefs
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
+
+/** One remote entry. [path] is absolute on the server ("/a/b.txt"). */
+class RFile(val name: String, val path: String, val isDir: Boolean, val size: Long, val mtime: Long)
+
+/** A saved connection (密码只存在云匣私有目录，不备份、不上传). */
+data class Conn(
+    val id: String, val type: String, val name: String, val host: String, val port: Int,
+    val user: String, val pass: String, val path: String = "/", val tls: Boolean = false,
+) {
+    val title get() = name.ifBlank { "$user@$host" }
+    fun json() = JSONObject().put("id", id).put("type", type).put("name", name).put("host", host).put("port", port)
+        .put("user", user).put("pass", pass).put("path", path).put("tls", tls)
+
+    companion object {
+        val TYPES = listOf("sftp" to "SFTP（SSH）", "ftp" to "FTP / FTPS", "webdav" to "WebDAV")
+        fun defPort(type: String, tls: Boolean) = when (type) { "sftp" -> 22; "ftp" -> 21; else -> if (tls) 443 else 80 }
+        fun from(o: JSONObject) = Conn(o.getString("id"), o.getString("type"), o.optString("name"), o.getString("host"), o.getInt("port"),
+            o.optString("user"), o.optString("pass"), o.optString("path", "/"), o.optBoolean("tls"))
+
+        var all: List<Conn>
+            get() = try { JSONArray(Prefs.getString("remote.conns") ?: "[]").let { a -> (0 until a.length()).map { from(a.getJSONObject(it)) } } } catch (_: Exception) { emptyList() }
+            set(v) = Prefs.putString("remote.conns", JSONArray().apply { v.forEach { put(it.json()) } }.toString())
+    }
+}
+
+/** What every remote protocol offers to the browser screen. Calls block; run them off the main thread. */
+interface RemoteFs : AutoCloseable {
+    fun list(path: String): List<RFile>
+    fun read(path: String): InputStream
+    fun write(path: String, input: InputStream, size: Long)
+    fun delete(f: RFile)
+    fun mkdir(path: String)
+    fun rename(from: String, to: String)
+
+    fun download(f: RFile, dst: File, onBytes: (Long) -> Unit = {}) {
+        read(f.path).use { i -> dst.outputStream().use { o -> copy(i, o, onBytes) } }
+    }
+
+    fun upload(src: File, path: String) = src.inputStream().use { write(path, it, src.length()) }
+
+    companion object {
+        fun open(c: Conn): RemoteFs = when (c.type) {
+            "sftp" -> SftpFs(c)
+            "ftp" -> FtpFs(c)
+            "webdav" -> WebDavFs(c)
+            else -> throw IOException("未知协议 ${c.type}")
+        }
+
+        fun copy(i: InputStream, o: OutputStream, onBytes: (Long) -> Unit) {
+            val buf = ByteArray(1 shl 16); var t = 0L; var last = 0L
+            while (true) {
+                if (Thread.currentThread().isInterrupted) throw InterruptedException()
+                val n = i.read(buf); if (n < 0) break
+                o.write(buf, 0, n); t += n
+                if (t - last > 256 * 1024) { onBytes(t); last = t }
+            }
+            onBytes(t)
+        }
+
+        fun join(dir: String, name: String) = (if (dir.endsWith("/")) dir else "$dir/") + name
+        fun parent(p: String): String = p.trimEnd('/').substringBeforeLast('/', "").ifEmpty { "/" }
+    }
+}
+
+// ---- SFTP (JSch, mwiede fork) -------------------------------------------------------------------
+
+class SftpFs(c: Conn) : RemoteFs {
+    private val session: com.jcraft.jsch.Session
+    private val ch: com.jcraft.jsch.ChannelSftp
+
+    init {
+        val j = com.jcraft.jsch.JSch()
+        session = j.getSession(c.user, c.host, c.port).apply {
+            setPassword(c.pass)
+            // First-use trust (like most mobile SFTP clients); the fingerprint is shown in the connection title.
+            setConfig("StrictHostKeyChecking", "no")
+            setConfig("PreferredAuthentications", "password,keyboard-interactive")
+            connect(15000)
+        }
+        ch = (session.openChannel("sftp") as com.jcraft.jsch.ChannelSftp).apply { connect(15000) }
+    }
+
+    override fun list(path: String): List<RFile> {
+        @Suppress("UNCHECKED_CAST")
+        val v = ch.ls(path) as java.util.Vector<com.jcraft.jsch.ChannelSftp.LsEntry>
+        return v.filter { it.filename != "." && it.filename != ".." }.map {
+            RFile(it.filename, RemoteFs.join(path, it.filename), it.attrs.isDir, it.attrs.size, it.attrs.mTime * 1000L)
+        }
+    }
+    override fun read(path: String): InputStream = ch.get(path)
+    override fun write(path: String, input: InputStream, size: Long) = ch.put(input, path)
+    override fun delete(f: RFile) { if (f.isDir) rmrf(f.path) else ch.rm(f.path) }
+    private fun rmrf(p: String) { list(p).forEach { if (it.isDir) rmrf(it.path) else ch.rm(it.path) }; ch.rmdir(p) }
+    override fun mkdir(path: String) = ch.mkdir(path)
+    override fun rename(from: String, to: String) = ch.rename(from, to)
+    override fun close() { try { ch.disconnect() } catch (_: Exception) {}; try { session.disconnect() } catch (_: Exception) {} }
+}
+
+// ---- FTP / FTPS (Apache Commons Net) ------------------------------------------------------------
+
+class FtpFs(c: Conn) : RemoteFs {
+    private val f: org.apache.commons.net.ftp.FTPClient = if (c.tls) org.apache.commons.net.ftp.FTPSClient(false) else org.apache.commons.net.ftp.FTPClient()
+
+    init {
+        f.controlEncoding = "UTF-8"
+        f.connectTimeout = 15000
+        f.connect(c.host, c.port)
+        if (!org.apache.commons.net.ftp.FTPReply.isPositiveCompletion(f.replyCode)) { f.disconnect(); throw IOException("FTP 服务器拒绝连接：${f.replyString}") }
+        if (!f.login(c.user.ifEmpty { "anonymous" }, c.pass.ifEmpty { "yunkit@" })) throw IOException("登录失败：${f.replyString.trim()}")
+        (f as? org.apache.commons.net.ftp.FTPSClient)?.run { execPBSZ(0); execPROT("P") }
+        f.enterLocalPassiveMode()
+        f.setFileType(org.apache.commons.net.ftp.FTP.BINARY_FILE_TYPE)
+        try { f.sendCommand("OPTS UTF8 ON") } catch (_: Exception) {}
+    }
+
+    private fun ok(b: Boolean, what: String) { if (!b) throw IOException("$what 失败：${f.replyString.trim()}") }
+
+    override fun list(path: String): List<RFile> = f.listFiles(path).filter { it.name != "." && it.name != ".." }.map {
+        RFile(it.name, RemoteFs.join(path, it.name), it.isDirectory, it.size, it.timestamp?.timeInMillis ?: 0L)
+    }
+    override fun read(path: String): InputStream {
+        val s = f.retrieveFileStream(path) ?: throw IOException("下载失败：${f.replyString.trim()}")
+        return object : java.io.FilterInputStream(s) { override fun close() { super.close(); f.completePendingCommand() } }
+    }
+    override fun write(path: String, input: InputStream, size: Long) = ok(f.storeFile(path, input), "上传")
+    override fun delete(x: RFile) { if (x.isDir) { list(x.path).forEach { delete(it) }; ok(f.removeDirectory(x.path), "删除文件夹") } else ok(f.deleteFile(x.path), "删除") }
+    override fun mkdir(path: String) = ok(f.makeDirectory(path), "新建文件夹")
+    override fun rename(from: String, to: String) = ok(f.rename(from, to), "重命名")
+    override fun close() { try { f.logout() } catch (_: Exception) {}; try { f.disconnect() } catch (_: Exception) {} }
+}
+
+// ---- WebDAV (OkHttp; PROPFIND / MKCOL / MOVE / PUT / DELETE) -------------------------------------
+
+class WebDavFs(private val c: Conn) : RemoteFs {
+    private val http = okhttp3.OkHttpClient.Builder()
+        .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS).readTimeout(60, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
+    private val base = (if (c.tls) "https://" else "http://") + c.host + ":" + c.port
+    private val auth = okhttp3.Credentials.basic(c.user, c.pass, Charsets.UTF_8)
+
+    private fun url(path: String) = base + path.split('/').joinToString("/") { java.net.URLEncoder.encode(it, "UTF-8").replace("+", "%20") }
+    private fun req(path: String) = okhttp3.Request.Builder().url(url(path)).header("Authorization", auth)
+    private fun exec(r: okhttp3.Request): okhttp3.Response {
+        val resp = http.newCall(r).execute()
+        if (!resp.isSuccessful && resp.code != 207) { val m = "${resp.code} ${resp.message}"; resp.close(); throw IOException("WebDAV 请求失败：$m") }
+        return resp
+    }
+
+    override fun list(path: String): List<RFile> {
+        val dir = if (path.endsWith("/")) path else "$path/"
+        val body = """<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:resourcetype/><d:getcontentlength/><d:getlastmodified/></d:prop></d:propfind>"""
+        val xml = exec(req(dir).header("Depth", "1").method("PROPFIND", body.toRequestBody("application/xml; charset=utf-8".toMediaType())).build()).use { it.body!!.string() }
+        val p = org.xmlpull.v1.XmlPullParserFactory.newInstance().apply { isNamespaceAware = true }.newPullParser()
+        p.setInput(java.io.StringReader(xml))
+        val out = ArrayList<RFile>()
+        var href = ""; var isDir = false; var size = 0L; var mtime = 0L; var text = StringBuilder()
+        while (p.next() != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+            when (p.eventType) {
+                org.xmlpull.v1.XmlPullParser.START_TAG -> { text = StringBuilder(); when (p.name) { "response" -> { href = ""; isDir = false; size = 0; mtime = 0 }; "collection" -> isDir = true } }
+                org.xmlpull.v1.XmlPullParser.TEXT -> text.append(p.text)
+                org.xmlpull.v1.XmlPullParser.END_TAG -> when (p.name) {
+                    "href" -> href = java.net.URLDecoder.decode(text.toString().trim(), "UTF-8").let { h -> if (h.startsWith("http")) java.net.URI(h).path else h }
+                    "getcontentlength" -> size = text.toString().trim().toLongOrNull() ?: 0
+                    "getlastmodified" -> mtime = try { java.text.SimpleDateFormat("EEE, dd MMM yyyy HH:mm:ss zzz", java.util.Locale.US).parse(text.toString().trim())?.time ?: 0 } catch (_: Exception) { 0 }
+                    "response" -> {
+                        val h = href.trimEnd('/')
+                        if (h.isNotEmpty() && h != dir.trimEnd('/')) out += RFile(h.substringAfterLast('/'), h, isDir, size, mtime)
+                    }
+                }
+            }
+        }
+        return out
+    }
+    override fun read(path: String): InputStream = exec(req(path).get().build()).body!!.byteStream()
+    override fun write(path: String, input: InputStream, size: Long) {
+        val b = object : okhttp3.RequestBody() {
+            override fun contentType() = "application/octet-stream".toMediaType()
+            override fun contentLength() = size
+            override fun writeTo(sink: okio.BufferedSink) { input.copyTo(sink.outputStream(), 1 shl 16) }
+        }
+        exec(req(path).put(b).build()).close()
+    }
+    override fun delete(f: RFile) = exec(req(f.path).delete().build()).close()
+    override fun mkdir(path: String) = exec(req(path).method("MKCOL", null).build()).close()
+    override fun rename(from: String, to: String) = exec(req(from).method("MOVE", null).header("Destination", url(to)).header("Overwrite", "F").build()).close()
+    override fun close() {}
+
+}

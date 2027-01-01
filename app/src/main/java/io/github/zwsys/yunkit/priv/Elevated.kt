@@ -104,6 +104,13 @@ object Elevated {
         Mode.None -> throw IOException("未授权 Shizuku / Root")
     }
 
+    /** An interactive elevated `sh` (terminal). */
+    fun interactive(): Process = when (mode) {
+        Mode.Shizuku -> start("sh")
+        Mode.Root -> ProcessBuilder("su").redirectErrorStream(true).start()
+        Mode.None -> throw IOException("未授权 Shizuku / Root")
+    }
+
     /** Runs [cmd] in the elevated shell; stdout either collected or streamed to [sink]. Blocking. */
     fun exec(cmd: String, sink: java.io.OutputStream? = null, timeoutSec: Long = 120): Result {
         val p = start(cmd)

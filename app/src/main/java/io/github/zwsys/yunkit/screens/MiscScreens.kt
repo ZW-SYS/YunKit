@@ -66,49 +66,6 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /** Image viewer: decoded with sampling to the screen size, pinch to zoom, drag to pan. */
-class ImageScreen(private val f: File, private val name: String = f.name) : Screen() {
-    private var bmp by mutableStateOf<Bitmap?>(null)
-    private var err by mutableStateOf<String?>(null)
-    private var info by mutableStateOf("")
-
-    @Composable
-    override fun Content() {
-        var scale by androidx.compose.runtime.remember { mutableFloatStateOf(1f) }
-        var offset by androidx.compose.runtime.remember { mutableStateOf(Offset.Zero) }
-        LaunchedEffect(Unit) {
-            if (bmp != null) return@LaunchedEffect
-            try {
-                val r = io {
-                    val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeFile(f.path, o)
-                    if (o.outWidth <= 0) throw java.io.IOException("无法解码此图片")
-                    var s = 1
-                    while (o.outWidth / s > 4096 || o.outHeight / s > 4096) s *= 2
-                    val b = BitmapFactory.decodeFile(f.path, BitmapFactory.Options().apply { inSampleSize = s }) ?: throw java.io.IOException("无法解码此图片")
-                    Triple(b, o.outWidth, o.outHeight)
-                }
-                bmp = r.first; info = "${r.second} × ${r.third} · ${FileOps.size(f.length())}"
-            } catch (e: Throwable) { err = Ui.errText(e) }
-        }
-        Column(Modifier.fillMaxSize().background(C.Bg)) {
-            TopBar(name, info) { IconBtn(Ic.Close, "重置缩放", { scale = 1f; offset = Offset.Zero }) }
-            Line()
-            Box(Modifier.fillMaxSize().background(C.Fill).pointerInput(Unit) {
-                detectTransformGestures { _, pan, zoom, _ -> scale = (scale * zoom).coerceIn(0.5f, 12f); offset += pan }
-            }, contentAlignment = Alignment.Center) {
-                val b = bmp
-                when {
-                    err != null -> Centered("无法显示", err)
-                    b == null -> Loading()
-                    else -> Image(b.asImageBitmap(), name, modifier = Modifier.fillMaxSize().graphicsLayer {
-                        scaleX = scale; scaleY = scale; translationX = offset.x; translationY = offset.y
-                    })
-                }
-            }
-        }
-    }
-}
-
 /** Recursive name search (substring or regex), optionally also inside small text files. */
 class SearchScreen(private val root: File, private val reveal: (File) -> Unit) : Screen() {
     private var q by mutableStateOf("")
@@ -275,10 +232,31 @@ class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
                     ArrowRow("打开文件编辑", "选择已有的文本 / 代码文件", Ic.FileText) {
                         Nav.push(PickFileScreen("选择要编辑的文件", accept = { true }) { f -> Opener.text(f, f.name, null) })
                     }
+                    ArrowRow("查找重复文件", "按大小 + 哈希找出内容相同的文件", Ic.Copy) {
+                        Nav.push(PickFileScreen("选择要扫描的文件夹", accept = { false }, pickDir = true) { Nav.push(DuplicatesScreen(it)) })
+                    }
+                    ArrowRow("SQLite 数据库", "浏览表、改单元格、执行 SQL", Ic.Grid) {
+                        Nav.push(PickFileScreen("选择数据库", accept = { FileTypes.ext(it.name) in Sqlite.EXTS || !it.name.contains('.') }) { Nav.push(SqliteScreen(it)) })
+                    }
+                    ArrowRow("十六进制编辑", "任意文件按字节查看、搜索、修改", Ic.Code) {
+                        Nav.push(PickFileScreen("选择文件", accept = { true }) { Nav.push(HexScreen(it)) })
+                    }
                     ArrowRow("搜索", "在内部存储中按名称 / 正则 / 内容搜索", Ic.Search) {
                         Nav.push(SearchScreen(storageRoot) { dir -> if (fm != null) { Nav.pop(); fm.cur.go(io.github.zwsys.yunkit.fs.Loc.Local(dir)) } })
                     }
                     if (fm != null) ArrowRow("书签", "常用目录与已收藏的文件夹", Ic.Bookmark) { Nav.pop(); fm.bookmarks() }
+                }
+                CardGroup("网络") {
+                    ArrowRow("远程连接", "SFTP / FTP / WebDAV 浏览、下载、上传", Ic.Folder) { Nav.push(RemoteListScreen(fm)) }
+                    ArrowRow("浏览器访问", "电脑浏览器管理手机文件（同一 Wi-Fi）", Ic.Html) { Nav.push(ShareScreen()) }
+                    ArrowRow("FTP 服务", "手机作为 FTP 服务器", Ic.Swap) { Nav.push(FtpServerScreen()) }
+                }
+                CardGroup("系统") {
+                    ArrowRow("终端", "应用权限的 sh，可执行命令", Ic.Code) { Nav.push(TerminalScreen((fm?.cur?.loc as? io.github.zwsys.yunkit.fs.Loc.Local)?.dir)) }
+                    ArrowRow("提权终端", "Shizuku / Root 下的 sh", Ic.Code, trailingText = io.github.zwsys.yunkit.priv.Elevated.mode.label) {
+                        if (io.github.zwsys.yunkit.priv.Elevated.ready) Nav.push(TerminalScreen((fm?.cur?.loc as? io.github.zwsys.yunkit.fs.Loc.Local)?.dir, elevated = true)) else Nav.push(PrivScreen(fm))
+                    }
+                    ArrowRow("运行中的进程", "内存占用、结束进程（需 Shizuku / Root）", Ic.List) { Nav.push(ProcessesScreen()) }
                 }
                 CardGroup("权限") {
                     ArrowRow("Shizuku / Root 授权", "提权查看 /data 等受限目录（只读视图）", Ic.Key,
@@ -286,7 +264,7 @@ class ToolsScreen(private val fm: FileManagerScreen? = null) : Screen() {
                 }
                 CardGroup("开发中") {
                     listOf("ARSC 全量编辑器 / 资源 XML 编辑", "RES 资源混淆", "DEX 对抗 / 反混淆 / 字符串解密", "Dex 对比",
-                        "十六进制编辑（保存）", "网络存储（SFTP / SMB / WebDAV）", "提权写入（受限目录删除 / 重命名 / 写回）", "插件").forEach {
+                        "网络存储（SFTP / SMB / WebDAV）", "提权写入（受限目录删除 / 重命名 / 写回）", "插件").forEach {
                         ArrowRow(it, null, enabled = false, trailingText = "开发中") {}
                     }
                 }
@@ -314,7 +292,7 @@ class InstalledAppsScreen : Screen() {
 
     @Composable
     override fun Content() {
-        LaunchedEffect(Unit) {
+        LaunchedEffect(all == null) {
             if (all != null) return@LaunchedEffect
             try {
                 all = io {
@@ -373,10 +351,17 @@ class InstalledAppsScreen : Screen() {
 
     private fun menu(a: App) {
         val src = File(a.ai.sourceDir ?: "")
-        val opts = listOf("APK 信息", "提取 APK…（选择保存位置）", "提取 APK 到 YunKit/apks", "复制包名", "APK 功能…（组件、清单、克隆…）")
+        val opts = listOf("APK 信息", "提取 APK…（选择保存位置）", "提取 APK 到 YunKit/apks", "复制包名", "APK 功能…（组件、清单、克隆…）",
+            "管理（强制停止 / 停用 / 卸载，需 Shizuku 或 Root）", "打开应用", "系统应用详情页")
         Ui.choose(a.label, opts) { i ->
             when (i) {
                 4 -> ApkActions.menu(src)
+                5 -> AppAdmin.menu(a.label, a.pkg, a.ai.enabled) { all = null }
+                6 -> io.github.zwsys.yunkit.YunKitApp.app.packageManager.getLaunchIntentForPackage(a.pkg)?.let {
+                    it.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK); io.github.zwsys.yunkit.YunKitApp.app.startActivity(it)
+                } ?: Ui.toast("这个应用没有启动入口")
+                7 -> io.github.zwsys.yunkit.YunKitApp.app.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + a.pkg)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                 0 -> Nav.push(ApkInfoScreen(src))
                 1 -> {
                     val def = File(storageRoot, "YunKit/apks").apply { mkdirs() }

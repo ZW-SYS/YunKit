@@ -36,6 +36,13 @@ Miuix — Apache License 2.0 (compose-miuix-ui)
 Shizuku API — Apache License 2.0 (RikkaApps)
 Jetpack Compose, AndroidX, Kotlin coroutines — Apache License 2.0
 Guava — Apache License 2.0; ANTLR 3 runtime — BSD
+AndroidX Media3 (ExoPlayer, UI, Session) 1.11.1 — Apache License 2.0
+Apache Commons Compress 1.27.1, Commons IO, Commons Lang — Apache License 2.0
+XZ for Java 1.10 — public domain (BSD Zero Clause)
+Apache Commons Net 3.11.1 — Apache License 2.0
+JSch 0.2.21 (mwiede fork) — BSD-style license (JCraft, Inc.)
+OkHttp 4.12.0 / Okio — Apache License 2.0
+Apache FtpServer 1.2.1, Apache MINA — Apache License 2.0; SLF4J API — MIT
 
 YunKit contains no app-specific cracking scripts and no donation or
 advertising entry points.

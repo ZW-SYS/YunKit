@@ -25,6 +25,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.size
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -65,15 +67,58 @@ import java.io.File
 object ApkActions {
     val SPLIT_EXTS = setOf("apks", "xapk", "apkm")
 
+    /** MT-style: an info card (icon, name, version, package, size) with 查看 / 功能 / 安装 underneath. */
     fun menu(f: File, browse: ((File) -> Unit)? = null) {
         if (FileTypes.ext(f.name) in SPLIT_EXTS) { splitMenu(f, browse); return }
-        val opts = listOfNotNull(
-            "APK 信息", if (browse != null) "浏览内容" else null,
-            "快速编辑", "克隆 APK", "查看组件", "AndroidManifest.xml", "翻译模式（resources.arsc）",
-            "Dex 编辑", "反编译为 Java", "Apktool 反编译", "注入 Toast",
-            "签名", "校验签名", "Zipalign 对齐", "安装",
-        )
-        Ui.choose(f.name, opts) { i -> run(f, opts[i], browse) }
+        Ui.dialog.value = { ApkDialog(f, browse) }
+    }
+
+    private val FEATURES = listOf(
+        "快速编辑" to Ic.Edit, "克隆 APK" to Ic.Copy, "查看组件" to Ic.List,
+        "AndroidManifest.xml" to Ic.FileCode, "翻译模式（resources.arsc）" to Ic.Text, "Dex 编辑" to Ic.Dex,
+        "反编译为 Java" to Ic.Java, "Apktool 反编译" to Ic.Extract, "注入 Toast" to Ic.Info,
+        "签名" to Ic.Key, "校验签名" to Ic.Check, "Zipalign 对齐" to Ic.Align,
+    )
+
+    @Composable
+    private fun ApkDialog(f: File, browse: ((File) -> Unit)?) {
+        var b by androidx.compose.runtime.remember { mutableStateOf<ApkEdit.Basic?>(null) }
+        var showAll by androidx.compose.runtime.remember { mutableStateOf(false) }
+        LaunchedEffect(f.path) { b = try { io { ApkEdit.basic(f) } } catch (_: Throwable) { null } }
+        io.github.zwsys.yunkit.ui.MxDialog(b?.label?.ifEmpty { null } ?: f.name) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                io.github.zwsys.yunkit.ui.FileIcon(io.github.zwsys.yunkit.fs.Kind.Apk, f, 52.dp)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    val x = b
+                    Text(x?.packageName ?: "正在读取…", fontSize = 13.sp, color = C.Text, fontFamily = FontFamily.Monospace, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (x != null) Text("版本 ${x.versionName}（${x.versionCode}）· SDK ${x.minSdk}–${x.targetSdk}", fontSize = 12.sp, color = C.Text2)
+                    Text(FileOps.size(f.length()) + (x?.let { " · ${it.dexCount} 个 dex" } ?: "") + (if (x?.split != null) " · 拆分包" else ""), fontSize = 12.sp, color = C.Text3)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            // 3 × N grid of feature tiles (collapsed to the first 6 until 「更多」).
+            val list = if (showAll) FEATURES else FEATURES.take(6)
+            list.chunked(3).forEach { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    row.forEach { (label, icon) ->
+                        Column(Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).clickable { Ui.dismiss(); run(f, label, browse) }.padding(vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            androidx.compose.material3.Icon(icon, null, tint = C.Blue, modifier = Modifier.size(24.dp))
+                            Text(label.substringBefore("（").replace("AndroidManifest.xml", "清单"), fontSize = 12.sp, color = C.Text, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                        }
+                    }
+                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            if (!showAll) Text("更多功能 ▾", fontSize = 13.sp, color = C.Blue, modifier = Modifier.align(Alignment.CenterHorizontally).clickable { showAll = true }.padding(8.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 10.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                top.yukonga.miuix.kmp.basic.TextButton("信息", { Ui.dismiss(); Nav.push(ApkInfoScreen(f)) }, modifier = Modifier.weight(1f))
+                if (browse != null) top.yukonga.miuix.kmp.basic.TextButton("查看", { Ui.dismiss(); browse(f) }, modifier = Modifier.weight(1f))
+                top.yukonga.miuix.kmp.basic.TextButton("安装", { Ui.dismiss(); io.github.zwsys.yunkit.MainActivity.install(f) }, modifier = Modifier.weight(1f),
+                    colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.textButtonColorsPrimary())
+            }
+        }
     }
 
     private fun run(f: File, what: String, browse: ((File) -> Unit)?) {
