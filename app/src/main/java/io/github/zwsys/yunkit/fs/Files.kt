@@ -263,13 +263,24 @@ object Prefs {
         if (dir == null) return sort
         val rows = folderSorts.mapNotNull { r -> r.split('\t').takeIf { it.size == 3 }?.let { Triple(it[0], it[1].toIntOrNull() ?: 0, it[2].toIntOrNull() ?: 1) } }
         rows.firstOrNull { it.first == dir }?.let { return it.second }
-        return rows.filter { it.third == 2 && (dir.startsWith(it.first.trimEnd('/') + "/")) }.maxByOrNull { it.first.length }?.second ?: sort
+        rows.filter { it.third == 2 && (dir.startsWith(it.first.trimEnd('/') + "/")) }.maxByOrNull { it.first.length }?.let { return it.second }
+        if (smartSort) {
+            // 1.4.0 default (user's wish): the storage root itself by name, everything inside its folders by time (newest first)
+            val root = android.os.Environment.getExternalStorageDirectory().path.trimEnd('/')
+            return if (dir.trimEnd('/').startsWith("$root/")) 1 else 0
+        }
+        return sort
     }
+    /** 智能排序: storage root by name, sub-folders by modified time. On by default; choosing 「所有文件夹」 turns it off. */
+    var smartSort: Boolean
+        get() = sp.getBoolean("smartSort", true)
+        set(v) { sp.edit().putBoolean("smartSort", v).apply() }
     /** scope 0 = all folders (global), 1 = this folder, 2 = this folder and its subfolders. */
     fun setSort(dir: String?, s: Int, scope: Int) {
         val rest = folderSorts.filterNot { it.substringBefore('\t') == dir }
         if (scope == 0 || dir == null) {
             sort = s
+            smartSort = false
             // "all" overrides folder settings, like OpenManager
             folderSorts = emptyList()
         } else folderSorts = rest + "$dir\t$s\t$scope"

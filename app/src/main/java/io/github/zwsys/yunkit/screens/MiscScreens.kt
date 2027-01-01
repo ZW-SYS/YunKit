@@ -331,6 +331,9 @@ class AboutScreen : Screen() {
                     io.github.zwsys.yunkit.ui.ArrowRow("GitHub 仓库", "github.com/ZW-SYS/YunKit", Ic.Globe) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit") }
                     io.github.zwsys.yunkit.ui.ArrowRow("更新记录", "所有版本的发布说明", Ic.List) { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS/YunKit/releases") }
                 }
+                CardGroup("作者的其他软件") {
+                    AuthorApps.list.forEach { a -> io.github.zwsys.yunkit.ui.ArrowRow(a.name, a.desc, Ic.Star) { io.github.zwsys.yunkit.MainActivity.openUrl(a.url) } }
+                }
                 CardGroup("项目") {
                     KV("维护者", "张云安（ZW-SYS）")
                     KV("联系邮箱", "cranecloud@hotmail.com")
@@ -366,6 +369,21 @@ class AboutScreen : Screen() {
 }
 
 
+/** 推荐作者（张云安 / ZW-SYS）的其他开源软件，点开是 GitHub 仓库。 */
+object AuthorApps {
+    class App(val name: String, val desc: String, val url: String)
+    val list = listOf(
+        App("云梭 YunSuo", "安卓多线程下载器，免费 32 线程", "https://github.com/ZW-SYS/YunSuo"),
+        App("YunHub", "开源的 GitHub 安卓客户端", "https://github.com/ZW-SYS/YunHub"),
+        App("Daphne", "Shizuku 管理器（融合 Shizuku-Next / Dhizuku / 冻结）", "https://github.com/ZW-SYS/Daphne"),
+        App("阅读 Max", "legado-with-MD3 二次开发的阅读", "https://github.com/ZW-SYS/legado-with-MD3-Max"),
+        App("Deekseep-Custom", "适配 DeepSeek 安卓版的 LSPosed 模块", "https://github.com/ZW-SYS/Deekseep-Custom"),
+        App("Kokoro-82M-Android-Plus", "离线语音合成，加了历史记录、深色模式", "https://github.com/ZW-SYS/Kokoro-82M-Android-Plus"),
+        App("云安 OS（SereneCloud OS）", "基于 Debian 的 Linux 桌面系统", "https://github.com/ZW-SYS/SereneCloud-OS"),
+        App("qwen3-tts-on-termux", "在安卓 ZeroTermux 里跑 Qwen3-TTS（实验）", "https://github.com/ZW-SYS/qwen3-tts-on-termux"),
+    )
+}
+
 /** MT-style plain settings list. */
 class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
     private var split by mutableStateOf(io.github.zwsys.yunkit.fs.Prefs.split)
@@ -390,8 +408,10 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
                 SetSwitch("单色文件图标", "像 MT 一样只用灰色图标（APK 仍显示应用图标）", mono) { mono = it; P.monoIcons = it; fm?.panes?.forEach { p -> p.refresh() } }
                 SetHeader("文件")
                 SetSwitch("显示隐藏文件", "以 . 开头的文件和文件夹", hidden) { hidden = it; P.showHidden = it; fm?.panes?.forEach { p -> p.refresh() } }
-                SetItem("排序方式", listOf("名称", "时间", "大小", "类型")[P.sort]) {
-                    Ui.choose("排序方式", listOf("名称", "时间", "大小", "类型")) { s -> P.sort = s; fm?.panes?.forEach { p -> p.refresh() } }
+                var smart by androidx.compose.runtime.remember { mutableStateOf(P.smartSort) }
+                SetSwitch("智能排序", "内部存储根目录按名称，进到文件夹里按修改时间（新的在前）", smart) { smart = it; P.smartSort = it; fm?.panes?.forEach { p -> p.refresh() } }
+                SetItem("排序方式", if (smart) "智能排序（已开启）" else listOf("名称", "时间", "大小", "类型")[P.sort]) {
+                    Ui.choose("排序方式（所有文件夹）", listOf("名称", "时间", "大小", "类型")) { s -> P.sort = s; P.smartSort = false; smart = false; fm?.panes?.forEach { p -> p.refresh() } }
                 }
                 SetItem("主页（底栏 ⌂）", P.home ?: "内部存储") { Ui.confirm("重置主页？", "在文件列表右上角菜单里用「设为主页」可设置。", "重置") { P.home = null } }
                 SetHeader("媒体")
@@ -404,6 +424,9 @@ class SettingsScreen(private val fm: FileManagerScreen?) : Screen() {
                 var auto by androidx.compose.runtime.remember { mutableStateOf(P.autoUpdateCheck) }
                 SetSwitch("自动检查更新", "每天打开云匣时看一次 GitHub 上有没有新版本", auto) { auto = it; P.autoUpdateCheck = it }
                 SetItem("立即检查更新", "当前 v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME) { io.github.zwsys.yunkit.net.Updater.checkNow() }
+                SetHeader("作者的其他软件")
+                AuthorApps.list.forEach { a -> SetItem(a.name, a.desc) { io.github.zwsys.yunkit.MainActivity.openUrl(a.url) } }
+                SetItem("全部开源项目", "github.com/ZW-SYS") { io.github.zwsys.yunkit.MainActivity.openUrl("https://github.com/ZW-SYS?tab=repositories") }
                 SetHeader("其他")
                 SetItem("关于云匣", "v" + io.github.zwsys.yunkit.BuildConfig.VERSION_NAME) { Nav.push(AboutScreen()) }
                 Spacer(Modifier.height(32.dp))

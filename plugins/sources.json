@@ -1,12 +1,62 @@
 {
  "note": "云匣插件仓库的来源：作者在 GitHub 公开发布的 MT 插件（.mtp）。云匣只链接原作者的下载地址，不转存。想加入或移除，请提 Issue / PR。",
  "sources": [
-  {"repo": "guobao2333/MT-Plugin"},
-  {"repo": "bilieebiliee1-design/AI-Text-Assistant-Plugin"},
-  {"repo": "bilieebiliee1-design/SOPreviewer"},
-  {"repo": "binx6/A-ZipCheck-Plugin"},
-  {"repo": "kggzs/MT_Plugin"},
-  {"repo": "Mldlf/MT-Microsoft-Translation-Plugin"},
-  {"repo": "zuqiuxiaojiang/mtp"}
+  {
+   "repo": "guobao2333/MT-Plugin"
+  },
+  {
+   "repo": "bilieebiliee1-design/AI-Text-Assistant-Plugin"
+  },
+  {
+   "repo": "bilieebiliee1-design/SOPreviewer"
+  },
+  {
+   "repo": "binx6/A-ZipCheck-Plugin"
+  },
+  {
+   "repo": "kggzs/MT_Plugin"
+  },
+  {
+   "repo": "Mldlf/MT-Microsoft-Translation-Plugin"
+  },
+  {
+   "repo": "zuqiuxiaojiang/mtp"
+  },
+  {
+   "repo": "Artchen520/MTexpander"
+  },
+  {
+   "repo": "Gascy37/emoji_reader"
+  },
+  {
+   "repo": "director4168/MT-DeepseekPlugin"
+  },
+  {
+   "repo": "ilker-binzet/TranslateKit"
+  },
+  {
+   "repo": "sswz666/mt-AndroidManifest-editor"
+  },
+  {
+   "repo": "1007944735/MtPluginTest"
+  },
+  {
+   "repo": "Chengxuan-Li/MTPlugin"
+  },
+  {
+   "repo": "L-JINBIN/MT-Translation-Plugin"
+  },
+  {
+   "repo": "1hyql/MT-AIedit"
+  },
+  {
+   "repo": "Zfkirke0109/MT-Safety-Clean"
+  },
+  {
+   "repo": "jinge9108/MT_Plugin"
+  },
+  {
+   "repo": "developer-krushna/EncryptionDecryptionAlgorithms"
+  }
  ]
 }

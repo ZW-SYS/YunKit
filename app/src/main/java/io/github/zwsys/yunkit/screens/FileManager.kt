@@ -1133,7 +1133,7 @@ class FileManagerScreen : Screen() {
         val dir = (p.loc as? Loc.Local)?.dir?.path
         val sorts = listOf("名称", "修改时间", "大小", "类型")
         var pick by mutableStateOf(Prefs.sortFor(dir))
-        var scope by mutableStateOf(if (dir != null && Prefs.folderSorts.any { it.substringBefore('\t') == dir }) Prefs.folderSorts.first { it.substringBefore('\t') == dir }.split('\t')[2].toInt() else 0)
+        var scope by mutableStateOf(if (dir != null && Prefs.folderSorts.any { it.substringBefore('\t') == dir }) Prefs.folderSorts.first { it.substringBefore('\t') == dir }.split('\t')[2].toInt() else if (Prefs.smartSort) 1 else 0)
         var thumbs by mutableStateOf(Prefs.thumbs)
         Ui.dialog.value = {
             io.github.zwsys.yunkit.ui.MxDialog("排序与视图", dir) {
@@ -1145,6 +1145,7 @@ class FileManagerScreen : Screen() {
                     Chip("此文件夹和子文件夹", scope == 2) { scope = 2 }
                     Chip("所有文件夹", scope == 0) { scope = 0 }
                 }
+                if (Prefs.smartSort) Text("现在是智能排序：根目录按名称、文件夹里按时间。选「所有文件夹」会关掉它。", fontSize = 11.sp, color = C.Text3)
                 Text("视图", fontSize = 13.sp, color = C.Text3, modifier = Modifier.padding(top = 6.dp))
                 Row(Modifier.padding(vertical = 6.dp)) { Chip("图片 / 视频缩略图", thumbs) { thumbs = !thumbs } }
                 io.github.zwsys.yunkit.ui.DialogButtons("确定") {

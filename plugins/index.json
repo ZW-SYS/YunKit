@@ -65,6 +65,97 @@
    "repo": "binx6/A-ZipCheck-Plugin",
    "url": "https://raw.githubusercontent.com/binx6/A-ZipCheck-Plugin/main/Zip%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C.mtp",
    "home": "https://github.com/binx6/A-ZipCheck-Plugin"
+  },
+  {
+   "id": "com.artchen520.expander",
+   "name": "代码修补",
+   "description": "IDEA 风格的安卓代码修补工具：缩写一键展开（自定义分组+按文件类型生效）；框选批量注释（对齐缩进列，注释符跟随文件类型）；环绕包裹（自定义模板库）；顶部编辑菜单分组开关面板。项目地址：https://github.com/Artchen520/MTexpander",
+   "versionName": "v4.5.2",
+   "versionCode": 8,
+   "sdk": 3,
+   "size": 137960,
+   "author": "Artchen520",
+   "repo": "Artchen520/MTexpander",
+   "url": "https://github.com/Artchen520/MTexpander/releases/download/v4.5.2/v4.5.2.mtp",
+   "home": "https://github.com/Artchen520/MTexpander"
+  },
+  {
+   "id": "emoji.gascy.plugin",
+   "name": "emoji阅读器🤔",
+   "description": "AI修改文本增加emoji、也能进行文本翻译。\n\n开发者: 核の星彩_\n技术支持者: 梦依依OvO",
+   "versionName": "V13",
+   "versionCode": 13,
+   "sdk": 2,
+   "size": 2332282,
+   "author": "Gascy37",
+   "repo": "Gascy37/emoji_reader",
+   "url": "https://github.com/Gascy37/emoji_reader/releases/download/emoji13/emoji.V13.mtp",
+   "home": "https://github.com/Gascy37/emoji_reader"
+  },
+  {
+   "id": "mt.plugin.translatekit",
+   "name": "TranslateKit",
+   "description": "使用 Gemini、OpenAI、Claude、OpenRouter 或任意兼容 OpenAI 的端点翻译 Android 字符串",
+   "versionName": "0.6.1",
+   "versionCode": 15,
+   "sdk": 3,
+   "size": 227849,
+   "author": "ilker-binzet",
+   "repo": "ilker-binzet/TranslateKit",
+   "url": "https://github.com/ilker-binzet/TranslateKit/releases/download/v0.6.1/TranslateKit-v0.6.1.mtp",
+   "home": "https://github.com/ilker-binzet/TranslateKit"
+  },
+  {
+   "id": "com.example.manifesteditor",
+   "name": "Manifest 可视化编辑器",
+   "description": "在文本编辑器中查看 AndroidManifest.xml 时，通过「编辑」菜单打开可视化面板：查看应用信息、SDK 版本、组件列表，集中管理权限（中文说明、一键删除、快捷添加常用权限、定位到原文），修改后一键写回编辑器。",
+   "versionName": "v1.4",
+   "versionCode": 5,
+   "sdk": 3,
+   "size": 144296,
+   "author": "sswz666",
+   "repo": "sswz666/mt-AndroidManifest-editor",
+   "url": "https://github.com/sswz666/mt-AndroidManifest-editor/releases/download/v1.4/MTManifestEditor-v1.4.mtp",
+   "home": "https://github.com/sswz666/mt-AndroidManifest-editor"
+  },
+  {
+   "id": "com.tec.aiedit",
+   "name": "AI文本编辑",
+   "description": "在 MT 文本编辑器中调用任意常见 AI 接口，让 AI 帮你编辑文件",
+   "versionName": "v1.3.10",
+   "versionCode": 24,
+   "sdk": 3,
+   "size": 310612,
+   "author": "1hyql",
+   "repo": "1hyql/MT-AIedit",
+   "url": "https://github.com/1hyql/MT-AIedit/releases/download/v1.3.10/com.tec.aiedit.mtp",
+   "home": "https://github.com/1hyql/MT-AIedit"
+  },
+  {
+   "id": "mt.safety.scanner",
+   "name": "Plugin Safety Scanner / 插件安全扫描",
+   "description": "Scans the MT Manager plugins installed on this device and reports what each one is able to do, checks them and the files MT Manager can read against ClamAV-format malware signatures you load, then lets you quarantine or remove the malicious ones with a tap. Open this plugin's settings screen to scan. / 扫描本机已安装的 MT 管理器插件，报告每个插件的实际能力，用您导入的 ClamAV 格式特征库检查插件及 MT 管理器可读取的文件，并可一键隔离或删除恶意插件。打开本插件设置页即开始扫描。",
+   "versionName": "v2.1",
+   "versionCode": 3,
+   "sdk": 3,
+   "size": 105203,
+   "author": "Zfkirke0109",
+   "repo": "Zfkirke0109/MT-Safety-Clean",
+   "url": "https://raw.githubusercontent.com/Zfkirke0109/MT-Safety-Clean/main/dist/mt-safety-scanner.mtp",
+   "home": "https://github.com/Zfkirke0109/MT-Safety-Clean"
+  },
+  {
+   "id": "com.kggzs.cn.mt",
+   "name": "AI 智能编程助手",
+   "description": "一款基于 AI 的智能编程助手插件，为 MT 管理器提供代码智能分析、优化建议和问题诊断服务。深度融合 DeepSeek AI 模型，支持全文分析和选中代码快速诊断。同时集成编码/解码、哈希计算、时间戳转换等实用开发工具，全方位提升移动端编程效率。",
+   "versionName": "v2.0",
+   "versionCode": 2,
+   "sdk": 3,
+   "size": 65269,
+   "author": "jinge9108",
+   "repo": "jinge9108/MT_Plugin",
+   "url": "https://github.com/jinge9108/MT_Plugin/releases/download/v2.0.3/com.kggzs.cn.mt.mtp",
+   "home": "https://github.com/jinge9108/MT_Plugin"
   }
  ]
 }

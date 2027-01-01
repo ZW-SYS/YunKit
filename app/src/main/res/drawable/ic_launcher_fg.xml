@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 云匣 1.4.0 icon: a white cloud holding a storage box. 108×108 adaptive foreground (safe zone 66). -->
+<!-- YunKit mark: an open box (匣) with a small chevron — "a toolbox for files". 108dp canvas, safe zone 66dp. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:pathData="M34,74 L76,74 A10,10 0 0 0 76,54 A16,16 0 0 0 46,46 A12,12 0 0 0 34,74 Z"/>
-    <path android:fillColor="#2A74F5" android:pathData="M45,56 h20 a2,2 0 0 1 2,2 v3 h-24 v-3 a2,2 0 0 1 2,-2 z"/>
-    <path android:fillColor="#2A74F5" android:pathData="M44.5,62.5 h21 v6.5 a2.5,2.5 0 0 1 -2.5,2.5 h-16 a2.5,2.5 0 0 1 -2.5,-2.5 z"/>
-    <path android:fillColor="#FFFFFF" android:pathData="M53.2,64 h3.6 a1.2,1.2 0 0 1 0,2.4 h-3.6 a1.2,1.2 0 0 1 0,-2.4 z"/>
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:fillColor="#00000000"
+        android:pathData="M34,44 L74,44 L74,72 L34,72 Z M34,44 L40,35 L68,35 L74,44 M48,54 L43,58.5 L48,63 M60,54 L65,58.5 L60,63" />
 </vector>
