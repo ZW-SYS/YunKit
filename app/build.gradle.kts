@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 13
-        versionName = "1.5.0"
+        versionCode = 14
+        versionName = "1.5.1"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -47,6 +47,16 @@ android {
         resources.pickFirsts += setOf("smali.properties", "baksmali.properties")
         // 1.5.0: rclone ships as lib/<abi>/librclone.so; it must be extracted to nativeLibraryDir so it can be executed.
         jniLibs.useLegacyPackaging = true
+    }
+
+    // 1.5.1: one APK per CPU type, so each phone only carries its own rclone (the universal APK was 86 MB)
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = false
+        }
     }
 
     buildTypes {

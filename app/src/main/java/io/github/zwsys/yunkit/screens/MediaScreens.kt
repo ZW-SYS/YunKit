@@ -306,11 +306,16 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
     }
 
     /** Same-name subtitles next to the video (movie.srt, movie.zh.ass …) plus the ones loaded by hand. */
+    /** Subtitle files per folder, listed once (a folder can hold hundreds of videos). */
+    private val subDirCache = HashMap<String, List<File>>()
+
     private fun subsFor(v: File): List<File> {
         val base = v.nameWithoutExtension
-        val auto = (v.parentFile?.listFiles() ?: emptyArray()).filter { s ->
-            io.github.zwsys.yunkit.fs.FileTypes.ext(s.name) in SUB_EXTS && (s.nameWithoutExtension == base || s.name.startsWith("$base."))
+        val dir = v.parentFile
+        val subs = if (dir == null) emptyList() else subDirCache.getOrPut(dir.path) {
+            (dir.list() ?: emptyArray()).filter { io.github.zwsys.yunkit.fs.FileTypes.ext(it) in SUB_EXTS }.map { File(dir, it) }
         }
+        val auto = subs.filter { s -> s.nameWithoutExtension == base || s.name.startsWith("$base.") }
         return (auto + extraSubs[v.path].orEmpty()).distinctBy { it.path }
     }
 

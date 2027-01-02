@@ -28,19 +28,26 @@ object Updater {
         return false
     }
 
+    /** Which APK this phone needs: 64-bit ARM (almost every phone since 2017) or 32-bit ARM. */
+    val abiTag: String get() = if (android.os.Build.SUPPORTED_ABIS.any { it == "arm64-v8a" || it == "x86_64" }) "arm64" else "armv7"
+
     fun fetch(): Release {
         try {
             val j = JSONObject(Http.get("https://api.github.com/repos/$REPO/releases/latest", mapOf("Accept" to "application/vnd.github+json")))
             val assets = j.optJSONArray("assets")
-            var url: String? = null; var size = 0L
+            var url: String? = null; var size = 0L; var best = -1
+            // 1.5.1+: one APK per CPU type (…-arm64-signed.apk / …-armv7-signed.apk); pick the one for this phone
             if (assets != null) for (i in 0 until assets.length()) {
-                val a = assets.getJSONObject(i)
-                if (a.optString("name").endsWith(".apk")) { url = a.optString("browser_download_url"); size = a.optLong("size"); if (a.optString("name").contains("signed") && !a.optString("name").contains("unsigned")) break }
+                val a = assets.getJSONObject(i); val n = a.optString("name")
+                if (!n.endsWith(".apk")) continue
+                val score = (if (n.contains("signed") && !n.contains("unsigned")) 1 else 0) + when { n.contains(abiTag) -> 4; n.contains("arm64") || n.contains("armv7") -> -8; else -> 0 }
+                if (score > best) { best = score; url = a.optString("browser_download_url"); size = a.optLong("size") }
             }
             return Release(j.optString("tag_name").removePrefix("v"), j.optString("body"), url, j.optString("html_url", PAGE), size)
         } catch (e: Throwable) {
             val j = JSONObject(Http.getGh("https://raw.githubusercontent.com/$REPO/main/update.json"))
-            return Release(j.optString("version"), j.optString("notes"), j.optString("apk").ifBlank { null }, j.optString("page", PAGE), j.optLong("size"))
+            val apk = (if (abiTag == "armv7") j.optString("apk_armv7") else "").ifBlank { j.optString("apk") }
+            return Release(j.optString("version"), j.optString("notes"), apk.ifBlank { null }, j.optString("page", PAGE), j.optLong("size"))
         }
     }
 

@@ -1137,7 +1137,7 @@ Shizuku（adb 权限）读不了 /data/data，这个功能需要 Root。	AppScre
 只支持 ARM 64 位 / 32 位 CPU	CloudScreens.kt
 还没有网盘。点右上角 + 添加：选类型，按提示填；需要网页登录的会自动打开浏览器，登录完回到云匣就好。	CloudScreens.kt
 我的网盘	CloudScreens.kt
-70 多种存储	CloudScreens.kt
+20 多种常用网盘和存储	CloudScreens.kt
 本地文件夹自动同步到网盘 / NAS	CloudScreens.kt
 由 rclone ⟦0⟧ 提供（MIT 许可，rclone.org）。账号令牌只保存在云匣私有目录。	CloudScreens.kt
 浏览	CloudScreens.kt
@@ -1146,13 +1146,10 @@ Shizuku（adb 权限）读不了 /data/data，这个功能需要 Root。	AppScre
 删除网盘「⟦0⟧」？	CloudScreens.kt
 只删除云匣里的配置，网盘上的文件不受影响。	CloudScreens.kt
 选择类型	CloudScreens.kt
-其他类型（手动输入 rclone 类型名）	CloudScreens.kt
 给它起个名字	CloudScreens.kt
 只能用字母、数字、中文、- 和 _	CloudScreens.kt
 正在开始…	CloudScreens.kt
 已添加	CloudScreens.kt
-rclone 类型名	CloudScreens.kt
-如 koofr、sharefile、zoho…（见 rclone.org/overview）	CloudScreens.kt
 （空）	CloudScreens.kt
 必填	CloudScreens.kt
 可以留空	CloudScreens.kt

@@ -1131,7 +1131,7 @@ Shizuku（adb 权限）读不了 /data/data，这个功能需要 Root。	Shizuku
 只支持 ARM 64 位 / 32 位 CPU	ARM 64-bit / 32-bit CPUs only
 还没有网盘。点右上角 + 添加：选类型，按提示填；需要网页登录的会自动打开浏览器，登录完回到云匣就好。	No cloud drives yet. Tap + at the top right to add one: pick a type and follow the prompts; if web sign-in is needed, a browser opens automatically—just come back to YunKit when done.
 我的网盘	My cloud drives
-70 多种存储	70+ storage types
+20 多种常用网盘和存储	20+ popular cloud drives and storage services
 本地文件夹自动同步到网盘 / NAS	Auto-sync local folders to cloud drives / NAS
 由 rclone ⟦0⟧ 提供（MIT 许可，rclone.org）。账号令牌只保存在云匣私有目录。	Powered by rclone ⟦0⟧ (MIT license, rclone.org). Account tokens are kept only in YunKit's private folder.
 浏览	Browse
@@ -1140,13 +1140,10 @@ Shizuku（adb 权限）读不了 /data/data，这个功能需要 Root。	Shizuku
 删除网盘「⟦0⟧」？	Delete cloud drive "⟦0⟧"?
 只删除云匣里的配置，网盘上的文件不受影响。	Only removes the config in YunKit; files on the cloud drive aren't affected.
 选择类型	Select type
-其他类型（手动输入 rclone 类型名）	Other type (enter rclone type name)
 给它起个名字	Give it a name
 只能用字母、数字、中文、- 和 _	Letters, numbers, Chinese, - and _ only
 正在开始…	Starting…
 已添加	Added
-rclone 类型名	rclone type name
-如 koofr、sharefile、zoho…（见 rclone.org/overview）	e.g. koofr, sharefile, zoho… (see rclone.org/overview)
 （空）	(empty)
 必填	Required
 可以留空	Optional

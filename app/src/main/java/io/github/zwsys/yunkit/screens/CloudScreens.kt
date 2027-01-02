@@ -83,7 +83,7 @@ class CloudScreen(private val fm: FileManagerScreen?) : Screen() {
                         }
                     }
                     CardGroup {
-                        ArrowRow("添加网盘", "70 多种存储", Ic.Plus) { add() }
+                        ArrowRow("添加网盘", "20 多种常用网盘和存储", Ic.Plus) { add() }
                         ArrowRow("定时同步", "本地文件夹自动同步到网盘 / NAS", Ic.Refresh) { Nav.push(SyncListScreen()) }
                     }
                     var rv by remember { mutableStateOf("") }
@@ -107,7 +107,7 @@ class CloudScreen(private val fm: FileManagerScreen?) : Screen() {
 
     private fun add() {
         val types = Rclone.TYPES
-        Ui.choose("选择类型", types.map { it.second + if (it.third.isNotEmpty()) " · " + it.third else "" } + "其他类型（手动输入 rclone 类型名）") { i ->
+        Ui.choose("选择类型", types.map { it.second + if (it.third.isNotEmpty()) " · " + it.third else "" }) { i ->
             val pickName = { type: String, label: String ->
                 Ui.input("给它起个名字", label.replace(Regex("[^A-Za-z0-9\u4e00-\u9fa5_-]"), "").ifEmpty { type }, "只能用字母、数字、中文、- 和 _") { n ->
                     val name = n.trim().replace(Regex("[^A-Za-z0-9\u4e00-\u9fa5_-]"), "_")
@@ -118,8 +118,7 @@ class CloudScreen(private val fm: FileManagerScreen?) : Screen() {
                     }
                 }
             }
-            if (i < types.size) pickName(types[i].first, types[i].second)
-            else Ui.input("rclone 类型名", "", "如 koofr、sharefile、zoho…（见 rclone.org/overview）") { t -> if (t.isNotBlank()) pickName(t.trim(), t.trim()) }
+            pickName(types[i].first, types[i].second)
         }
     }
 

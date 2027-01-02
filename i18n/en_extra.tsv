@@ -948,3 +948,4 @@ AES-256-GCM 加密。密码忘了谁都打不开，请记牢。	AES-256-GCM encr
 密码已修改	Password changed
 .dex：⟦0⟧ 个类	.dex: ⟦0⟧ classes
 由 rclone ⟦0⟧ 提供（MIT 许可，rclone.org）。账号令牌只保存在云匣私有目录。	Powered by rclone ⟦0⟧ (MIT license, rclone.org). Account tokens are kept only in YunKit's private folder.
+20 多种常用网盘和存储	20+ popular cloud drives and storage services

@@ -9,7 +9,7 @@ An open-source Android file manager and APK reverse-engineering toolbox. The UI 
 - Maintainer: **Zhang Yun'an (ZW-SYS)**
 - Contact: cranecloud@hotmail.com
 - Licence: **GPL-3.0** (see [LICENSE](LICENSE))
-- Package: `io.github.zwsys.yunkit` · version 1.5.0 (versionCode 13) · Android 8.0 (API 26) and later
+- Package: `io.github.zwsys.yunkit` · version 1.5.1 (versionCode 14) · Android 8.0 (API 26) and later
 
 YunKit is written from scratch. Its feature set takes MT Manager-style tools as a reference, and since 1.1.0 also the open-source [OpenManager](https://github.com/uamo11/OpenManager) (GPL-3.0, based on Hai Zhang's Material Files). YunKit's UI and code are its own: it uses no MT Manager code and copies no OpenManager source files (credits in [NOTICE](NOTICE)). The heavy reverse-engineering work is done by mature open-source libraries. YunKit only provides general file and reverse-engineering tools and **contains no cracking scripts for any specific app**; only use it on files you have the right to handle.
 
@@ -20,7 +20,7 @@ Get the signed APK from [Releases](https://github.com/ZW-SYS/YunKit/releases) an
 Building from source (`scripts/build.sh`) produces an **unsigned, zipaligned** APK; sign it with your own key:
 
 ```bash
-apksigner sign --ks your.jks --out YunKit-1.5.0.apk out/YunKit-1.5.0-unsigned-aligned.apk
+apksigner sign --ks your.jks --out YunKit-1.5.1.apk out/YunKit-1.5.1-arm64-unsigned-aligned.apk
 ```
 
 On first launch, grant "All files access" (Android 11+). Network access is only used by features you open yourself (plugin store, update check, remote connections, browser access, FTP server, LocalSend). No analytics, no ads, no donations.
