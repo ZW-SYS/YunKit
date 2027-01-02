@@ -79,6 +79,8 @@ object ApkActions {
         "反编译为 Java" to Ic.Java, "Apktool 反编译" to Ic.Extract, "注入 Toast" to Ic.Info,
         "签名" to Ic.Key, "校验签名" to Ic.Check, "Zipalign 对齐" to Ic.Align,
         "资源表 ARSC" to Ic.Grid, "RES 混淆" to Ic.Key,
+        "XML 编辑" to Ic.FileCode, "XML 搜索" to Ic.Search, "资源查询" to Ic.Search,
+        "Dex 工具" to Ic.Dex, "跟踪器扫描" to Ic.Eye, "计算哈希" to Ic.Check,
     )
 
     @Composable
@@ -140,6 +142,12 @@ object ApkActions {
             "Zipalign 对齐" -> ApkTools.zipalign(f)
             "资源表 ARSC" -> Nav.push(ArscEditScreen(f))
             "RES 混淆" -> protect(f)
+            "XML 编辑" -> Nav.push(XmlListScreen(f))
+            "XML 搜索" -> Nav.push(XmlSearchScreen(f))
+            "资源查询" -> Nav.push(ArscQueryScreen(f))
+            "Dex 工具" -> DexToolsUi.menu(f)
+            "跟踪器扫描" -> Nav.push(TrackerScreen(f.name, listOf(f)))
+            "计算哈希" -> Nav.push(HashScreen(f))
             "安装" -> io.github.zwsys.yunkit.MainActivity.install(f)
         }
     }
@@ -164,8 +172,8 @@ object ApkActions {
     }
 
     private fun splitMenu(f: File, browse: ((File) -> Unit)?) {
-        val opts = listOfNotNull("AntiSplit：合并为单个 APK", if (browse != null) "浏览内容" else null)
-        Ui.choose(f.name, opts) { i -> if (opts[i].startsWith("AntiSplit")) antiSplit(f) else browse?.invoke(f) }
+        val opts = listOfNotNull("直接安装（所有拆分一起装）", "AntiSplit：合并为单个 APK", if (browse != null) "浏览内容" else null)
+        Ui.choose(f.name, opts) { i -> when { opts[i].startsWith("直接安装") -> io.github.zwsys.yunkit.apps.Installer.start(f); opts[i].startsWith("AntiSplit") -> antiSplit(f); else -> browse?.invoke(f) } }
     }
 
     // ---- output helpers ---------------------------------------------------------------------------

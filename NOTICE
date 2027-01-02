@@ -45,6 +45,16 @@ OkHttp 4.12.0 / Okio — Apache License 2.0
 Apache FtpServer 1.2.1, Apache MINA — Apache License 2.0; SLF4J API — MIT
 smbj 0.13.0, asn-one — Apache License 2.0; MBassador — MIT; Bouncy Castle — MIT-style (Bouncy Castle License)
 
+rclone 1.76.1 — MIT License (Nick Craig-Wood and contributors, https://rclone.org), built from source by
+  scripts/build-rclone.sh and shipped as lib/<abi>/librclone.so; YunKit adds one file (yunkit_dns.go) for DNS on Android.
+  rclone's own dependencies are under their respective licenses (see rclone's go.mod / COPYING).
+AndroidX WorkManager 2.10.1, AndroidX Print 1.1.0 — Apache License 2.0
+
+1.5.0 features inspired by (ideas only, no code copied): Amaze File Manager (GPL-3.0), Fossify File Manager
+(GPL-3.0), App Manager by Muntashir Akon (GPL-3.0+), LibChecker, Exodus Privacy, SAI, Round Sync (GPL-3.0),
+Anemo, Ghost Commander, Universal Android Debloater. Tracker signatures and the debloat list were compiled
+by YunKit itself.
+
 YunKit contains no app-specific cracking scripts and no donation or
 advertising entry points.
 

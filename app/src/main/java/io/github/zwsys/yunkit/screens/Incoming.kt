@@ -42,8 +42,14 @@ object Incoming {
         }
     }
 
-    fun save(uris: List<Uri>, text: String?, subject: String?) {
+    fun save(uris: List<Uri>, text: String?, subject: String?, ask: Boolean = true) {
         if (uris.isEmpty() && text.isNullOrEmpty()) return
+        // 1.5.0: a shared link → offer the download manager
+        val link = text?.trim()?.let { t -> Regex("https?://\\S+").find(t)?.value }
+        if (uris.isEmpty() && link != null && ask) {
+            Ui.choose("分享来的链接", listOf("用下载管理下载", "保存为文本文件")) { i -> if (i == 0) DownloadsScreen.newDownload(link) else save(uris, text, subject, ask = false) }
+            return
+        }
         val start = File(storageRoot, "Download").takeIf { it.isDirectory } ?: storageRoot
         val what = if (uris.isNotEmpty()) "${uris.size} 个文件" else "一段文字"
         Nav.push(PickFileScreen("保存到云匣：选择文件夹（$what）", start, { it.isDirectory }, pickDir = true) { dir ->

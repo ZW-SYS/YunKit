@@ -25,6 +25,8 @@ import io.github.zwsys.yunkit.ui.Ui
 import io.github.zwsys.yunkit.ui.YunKitTheme
 import java.io.File
 import java.lang.ref.WeakReference
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,6 +37,31 @@ class MainActivity : ComponentActivity() {
         setContent { YunKitTheme { Root() } }
         if (savedInstanceState == null) handleIntent(intent)
         io.github.zwsys.yunkit.net.Updater.autoCheck()
+        io.github.zwsys.yunkit.screens.AppLock.onStart(cold = savedInstanceState == null)
+        Thread { io.github.zwsys.yunkit.fs.Trash.purgeOld() }.start()
+    }
+
+    private var started = false
+    override fun onStart() {
+        super.onStart()
+        if (started) io.github.zwsys.yunkit.screens.AppLock.onStart(cold = false)
+        started = true
+    }
+
+    override fun onStop() {
+        super.onStop()
+        io.github.zwsys.yunkit.screens.AppLock.onStop()
+        if (!isChangingConfigurations) io.github.zwsys.yunkit.screens.VideoScreen.current?.onAppStop()
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        io.github.zwsys.yunkit.screens.VideoScreen.current?.onAppUserLeave()
+    }
+
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        inPip = isInPictureInPictureMode
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -46,6 +73,8 @@ class MainActivity : ComponentActivity() {
     /** VIEW from another app → open in 云匣; SEND / SEND_MULTIPLE → 保存到云匣. */
     private fun handleIntent(i: Intent?) {
         i ?: return
+        i.getStringExtra(io.github.zwsys.yunkit.screens.Shortcuts.EXTRA)?.let { io.github.zwsys.yunkit.screens.Shortcuts.handle(it); return }
+        if (i.getStringExtra("open") == "downloads") { Nav.push(io.github.zwsys.yunkit.screens.DownloadsScreen()); return }
         when (i.action) {
             Intent.ACTION_VIEW -> i.data?.let { io.github.zwsys.yunkit.screens.Incoming.view(it) }
             Intent.ACTION_SEND -> {
@@ -80,11 +109,14 @@ class MainActivity : ComponentActivity() {
             }
             io.github.zwsys.yunkit.ui.DialogHost()
             Ui.busy.value?.let { BusyOverlay(it, Ui.busyProgress.value) }
+            io.github.zwsys.yunkit.screens.LockOverlay()
         }
     }
 
     companion object {
         private var current: WeakReference<MainActivity>? = null
+        /** True while the activity shows as a picture-in-picture window (video). */
+        var inPip by androidx.compose.runtime.mutableStateOf(false)
         private fun act(): MainActivity? = current?.get()
         /** The live activity, for screens that need window control (video fullscreen, orientation). */
         fun activity(): MainActivity? = act()

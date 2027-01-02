@@ -14,3 +14,6 @@ local.properties
 # build outputs (APK + checksum are release artifacts, not source)
 out/*.apk
 out/*.idsig
+
+# rclone binaries are built by scripts/build-rclone.sh (too big for git)
+app/src/main/jniLibs/

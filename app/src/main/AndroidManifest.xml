@@ -23,6 +23,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- 1.4.0 LocalSend: discover devices on the LAN (multicast), only while the LocalSend page is open / receiving is on. -->
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- 1.5.0 下载管理：下载时的前台通知；应用锁：指纹 / 面容 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <application
         android:name=".YunKitApp"
@@ -42,7 +45,9 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density">
+            android:supportsPictureInPicture="true"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -102,5 +107,55 @@
             android:enabled="true"
             android:exported="true"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
+        <!-- 1.5.0 安装 APKS / XAPK：PackageInstaller 的结果回调（只接收自己发出的 PendingIntent） -->
+        <receiver android:name=".apps.Installer$Receiver" android:exported="false" />
+
+        <!-- 1.5.0 下载管理 / 视频后台播放 -->
+        <service android:name=".net.Downloads$Service" android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name=".screens.BgPlayService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+
+        <!-- 1.5.0 保险库：在系统文件选择器里显示「云匣保险库」（只有在云匣里解锁后才有内容） -->
+        <provider
+            android:name=".fs.VaultProvider"
+            android:authorities="${applicationId}.vault"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+
+        <!-- 1.5.0 Intent 拦截器：默认关闭，在 工具 → Intent 拦截器 打开 -->
+        <activity
+            android:name=".InterceptActivity"
+            android:exported="false"
+            android:theme="@style/Theme.YunKit" />
+        <activity-alias
+            android:name=".InterceptAlias"
+            android:targetActivity=".InterceptActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:label="Intent 拦截">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity-alias>
     </application>
 </manifest>

@@ -11,8 +11,8 @@ android {
         applicationId = "io.github.zwsys.yunkit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 12
-        versionName = "1.4.1"
+        versionCode = 13
+        versionName = "1.5.0"
         // jadx-core + smali/dexlib2 + guava push the method count far past 64K.
         multiDexEnabled = true
     }
@@ -45,6 +45,8 @@ android {
         )
         // Version files shipped by both smali 3.0.9 and APKEditor's bundled org.jf smali 2.5.2 (display only).
         resources.pickFirsts += setOf("smali.properties", "baksmali.properties")
+        // 1.5.0: rclone ships as lib/<abi>/librclone.so; it must be extracted to nativeLibraryDir so it can be executed.
+        jniLibs.useLegacyPackaging = true
     }
 
     buildTypes {
@@ -105,6 +107,9 @@ dependencies {
     implementation("commons-net:commons-net:3.11.1")
     implementation("com.github.mwiede:jsch:0.2.21")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // 1.5.0 定时同步（WorkManager）、打印图片（PrintHelper）
+    implementation("androidx.work:work-runtime-ktx:2.10.1")
+    implementation("androidx.print:print:1.1.0")
     implementation("org.apache.ftpserver:ftpserver-core:1.2.1")
     implementation("com.hierynomus:smbj:0.13.0")
 

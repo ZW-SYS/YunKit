@@ -46,7 +46,7 @@ object ApkEdit {
         try { return block(m) } finally { try { m.close() } catch (_: Exception) {} }
     }
 
-    private fun write(m: ApkModule, out: File) {
+    internal fun write(m: ApkModule, out: File) {
         // Old signatures never match after an edit: drop them so the output is clearly unsigned.
         m.zipEntryMap.removeIf { isSigFile(it.alias) }
         m.apkSignatureBlock = null

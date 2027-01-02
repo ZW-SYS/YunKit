@@ -2,6 +2,7 @@ package io.github.zwsys.yunkit.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -432,6 +433,7 @@ class TextEditorScreen(
     }
 
     /** MT-style quick symbol row above the keyboard; plugin 快捷功能 come first. */
+    @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
     @Composable
     private fun SymbolBar() {
         val fns = mtExports.filter { it.kind == io.github.zwsys.yunkit.mtp.MtPlugins.KIND_FUNCTION }
@@ -443,13 +445,15 @@ class TextEditorScreen(
                         .clickable { io.github.zwsys.yunkit.mtp.MtEditor.run(e, mtAccess) }.padding(horizontal = 10.dp, vertical = 5.dp))
             }
         }
-        val syms = listOf("⇥", "{", "}", "(", ")", ";", "=", "\"", "'", "<", ">", "/", "[", "]", ":", ",", ".", "+", "-", "*", "&", "|", "!", "?", "#", "$", "_", "%")
+        @Suppress("UNUSED_VARIABLE") val g = QuickBar.gen
+        val syms = QuickBar.items()
         androidx.compose.foundation.lazy.LazyRow(Modifier.fillMaxWidth().background(C.Card)) {
             items(syms.size) { k ->
-                val sym = syms[k]
-                Text(sym, fontSize = 16.sp, color = C.Text, textAlign = TextAlign.Center, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.widthIn(min = 40.dp).clickable { insert(if (sym == "⇥") "    " else sym) }.padding(vertical = 10.dp, horizontal = 6.dp))
+                val (label, ins) = syms[k]
+                Text(label, fontSize = 16.sp, color = C.Text, textAlign = TextAlign.Center, fontFamily = FontFamily.Monospace, raw = true,
+                    modifier = Modifier.widthIn(min = 40.dp).combinedClickable(onLongClick = { QuickBar.edit() }) { insert(ins) }.padding(vertical = 10.dp, horizontal = 6.dp))
             }
+            item { Text("✎", fontSize = 16.sp, color = C.Blue, modifier = Modifier.widthIn(min = 40.dp).clickable { QuickBar.edit() }.padding(vertical = 10.dp, horizontal = 6.dp)) }
         }
     }
 

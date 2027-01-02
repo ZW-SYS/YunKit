@@ -294,7 +294,77 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
         p.setPauseAtEndOfMediaItems(after == 3)
     }
 
-    private fun items() = files.map { MediaItem.Builder().setUri(android.net.Uri.fromFile(it)).setMediaId(it.path).build() }
+    /** Extra subtitle files the user loaded (video path → subtitle files). */
+    private val extraSubs = HashMap<String, MutableList<File>>()
+
+    private fun subMime(f: File) = when (io.github.zwsys.yunkit.fs.FileTypes.ext(f.name)) {
+        "srt" -> androidx.media3.common.MimeTypes.APPLICATION_SUBRIP
+        "ass", "ssa" -> androidx.media3.common.MimeTypes.TEXT_SSA
+        "vtt" -> androidx.media3.common.MimeTypes.TEXT_VTT
+        "ttml", "xml", "dfxp" -> androidx.media3.common.MimeTypes.APPLICATION_TTML
+        else -> androidx.media3.common.MimeTypes.APPLICATION_SUBRIP
+    }
+
+    /** Same-name subtitles next to the video (movie.srt, movie.zh.ass …) plus the ones loaded by hand. */
+    private fun subsFor(v: File): List<File> {
+        val base = v.nameWithoutExtension
+        val auto = (v.parentFile?.listFiles() ?: emptyArray()).filter { s ->
+            io.github.zwsys.yunkit.fs.FileTypes.ext(s.name) in SUB_EXTS && (s.nameWithoutExtension == base || s.name.startsWith("$base."))
+        }
+        return (auto + extraSubs[v.path].orEmpty()).distinctBy { it.path }
+    }
+
+    private fun item(v: File): MediaItem = MediaItem.Builder().setUri(android.net.Uri.fromFile(v)).setMediaId(v.path)
+        .setSubtitleConfigurations(subsFor(v).mapIndexed { i, s ->
+            MediaItem.SubtitleConfiguration.Builder(android.net.Uri.fromFile(s)).setMimeType(subMime(s))
+                .setLabel(s.name.removePrefix(v.nameWithoutExtension).trimStart('.').ifEmpty { s.name })
+                .setLanguage(Regex("\\.(zh|chs|cht|sc|tc|en|eng|ja|jp|ko)\\.").find(s.name.lowercase())?.groupValues?.get(1))
+                .setSelectionFlags(if (i == 0) androidx.media3.common.C.SELECTION_FLAG_DEFAULT else 0).build()
+        }).build()
+
+    private fun items() = files.map { item(it) }
+
+    /** Adds a subtitle file to the current video and keeps playing from the same spot. */
+    private fun addSubtitle(s: File) {
+        val p = player ?: return
+        val v = File(p.currentMediaItem?.mediaId ?: return)
+        extraSubs.getOrPut(v.path) { mutableListOf() }.add(0, s)
+        val pos = p.currentPosition; val idx = p.currentMediaItemIndex
+        p.replaceMediaItem(idx, item(v)); p.seekTo(idx, pos); p.prepare(); p.play()
+        Ui.toast("已加载字幕：" + s.name)
+    }
+
+    private fun subtitleMenu() {
+        val v = player?.currentMediaItem?.mediaId?.let { File(it) } ?: return
+        val have = subsFor(v)
+        Ui.choose("字幕" + if (have.isNotEmpty()) "（已有 ${have.size} 个，点播放器上的 CC 切换）" else "", listOf("加载字幕文件…", "在线搜索字幕…", "字幕设置说明")) { i ->
+            when (i) {
+                0 -> Nav.push(PickFileScreen("选择字幕文件", start = v.parentFile ?: storageRoot, accept = { io.github.zwsys.yunkit.fs.FileTypes.ext(it.name) in SUB_EXTS }) { addSubtitle(it) })
+                1 -> SubtitleSearch.open(v) { addSubtitle(it) }
+                else -> Ui.message("字幕", "• 和视频同名的字幕（电影.srt、电影.zh.ass）会自动加载\n• 支持 SRT、ASS / SSA（基础样式）、WebVTT、TTML\n• 在线搜索需要你自己在 射手网（伪）assrt.net 或 OpenSubtitles 免费注册拿一个 Token / API Key，填一次就行")
+            }
+        }
+    }
+
+    private fun pip() {
+        val a = MainActivity.activity() ?: return
+        if (Build.VERSION.SDK_INT < 26) { Ui.toast("Android 8 以上才支持画中画"); return }
+        val fmt = player?.videoSize
+        val ratio = if (fmt != null && fmt.width > 0 && fmt.height > 0) android.util.Rational(fmt.width, fmt.height).let {
+            val r = fmt.width.toFloat() / fmt.height; if (r > 2.39f) android.util.Rational(239, 100) else if (r < 0.42f) android.util.Rational(42, 100) else it } else android.util.Rational(16, 9)
+        try { a.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().setAspectRatio(ratio).build()) } catch (e: Exception) { Ui.toast("这台手机不支持画中画") }
+    }
+
+    /** Called by MainActivity when the app goes to the background. */
+    fun onAppStop() {
+        val p = player ?: return
+        if (MainActivity.inPip) return
+        if (Prefs.getBool("video.bg", false) && p.isPlaying) BgPlayService.start(title) else p.pause()
+    }
+    fun onAppUserLeave() {
+        val p = player ?: return
+        if (Prefs.getBool("video.autoPip", false) && p.isPlaying) pip()
+    }
 
     private fun ensurePlayer(): ExoPlayer = player ?: buildPlayer().also { p ->
         player = p
@@ -396,6 +466,15 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
     override fun onClose() {
         savePos(); player?.release(); player = null; view = null
         fullscreen(false)
+        if (current === this) current = null
+        BgPlayService.stop()
+    }
+
+    init { current = this }
+
+    companion object {
+        var current: VideoScreen? = null
+        val SUB_EXTS = setOf("srt", "ass", "ssa", "vtt", "ttml", "dfxp")
     }
 
     override fun onBack(): Boolean { if (full) { fullscreen(false); return true }; return false }
@@ -414,7 +493,7 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
         val p = remember { ensurePlayer() }
         DisposableEffect(Unit) { onDispose { player?.pause() } }
         Column(Modifier.fillMaxSize().background(Color.Black)) {
-            if (!full) Row(Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (!full && !MainActivity.inPip) Row(Modifier.fillMaxWidth().statusBarsPadding().height(54.dp).padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconBtn(Ic.Back, "返回", { Nav.pop() }, tint = Color.White)
                 Column(Modifier.weight(1f)) {
                     Text(title, color = Color.White, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.MiddleEllipsis, raw = true)
@@ -423,8 +502,9 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
                 }
                 if (files.size > 1) IconBtn(Ic.List, "播放列表", { playlist() }, tint = Color.White)
                 Text("${speed}x", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { pickSpeed() }.padding(10.dp))
-                Text("解码", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { decoderMenu() }.padding(10.dp))
-                IconBtn(Ic.Info, "解码器检测", { player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) } }, tint = Color.White)
+                Text("字幕", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { subtitleMenu() }.padding(8.dp))
+                Text("解码", color = Color.White, fontSize = 13.sp, modifier = Modifier.clickable { decoderMenu() }.padding(8.dp))
+                IconBtn(Ic.More, "更多", { videoMore() }, tint = Color.White)
             }
             Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 AndroidView(factory = { ctx ->
@@ -470,6 +550,19 @@ class VideoScreen(private val f: File, private val name: String = f.name) : Scre
             if (i == 0) Ui.choose("播完之后", afterModes.mapIndexed { k, m -> (if (k == after) "✓ " else "") + m }) { k ->
                 after = k; Prefs.putInt("video.after", k); player?.let { applyAfter(it) }; Ui.toast(afterModes[k])
             } else go(i - 1)
+        }
+    }
+
+    private fun videoMore() {
+        val bg = Prefs.getBool("video.bg", false); val ap = Prefs.getBool("video.autoPip", false)
+        Ui.choose("更多", listOf("画中画（小窗播放）", (if (bg) "✓ " else "") + "后台继续播放（锁屏 / 切走还有声音）", (if (ap) "✓ " else "") + "按 Home 键自动进入画中画", "解码器检测", "用其他应用打开")) { i ->
+            when (i) {
+                0 -> pip()
+                1 -> { Prefs.putBool("video.bg", !bg); Ui.toast(if (!bg) "已开启后台播放" else "已关闭后台播放") }
+                2 -> { Prefs.putBool("video.autoPip", !ap); Ui.toast(if (!ap) "已开启自动画中画" else "已关闭自动画中画") }
+                3 -> player?.currentMediaItem?.mediaId?.let { Nav.push(CodecCheckScreen(File(it))) }
+                else -> player?.currentMediaItem?.mediaId?.let { MainActivity.openExternal(File(it)) }
+            }
         }
     }
 

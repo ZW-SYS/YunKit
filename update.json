@@ -1,7 +1,7 @@
 {
- "version": "1.4.1",
- "code": 12,
- "notes": "连不上 GitHub 时自动走加速线路（插件商店、检查更新、下载），设置里可换线路或填自己的加速地址；插件说明里的 \\n 显示修好了。",
- "apk": "https://github.com/ZW-SYS/YunKit/releases/download/v1.4.1/YunKit-1.4.1-signed.apk",
- "page": "https://github.com/ZW-SYS/YunKit/releases/tag/v1.4.1"
+ "version": "1.5.0",
+ "code": 13,
+ "notes": "回收站、多标签、应用锁、文件加密与保险库、APKS/XAPK 安装、应用备份（写清楚 Root / 无 Root 备份了什么）、跟踪器扫描、网盘（rclone）、定时同步、下载管理、视频画中画和字幕，以及 AXml 全量编辑、Dex 修复 / 混淆对抗 / 重新划分 / 流程图等 MT VIP 对照功能。",
+ "apk": "https://github.com/ZW-SYS/YunKit/releases/download/v1.5.0/YunKit-1.5.0-signed.apk",
+ "page": "https://github.com/ZW-SYS/YunKit/releases/tag/v1.5.0"
 }

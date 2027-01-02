@@ -144,8 +144,9 @@ class DexClassesScreen(private val source: File, private val entries: List<Strin
     }
 
     private fun classMenu(p: DexProject, t: String) {
-        Ui.choose(t, listOf("编辑 Smali", "查看 Java（jadx）", "复制类名", "删除此类")) { i ->
+        Ui.choose(t, listOf("编辑 Smali", "查看 Java（jadx）", "复制类名", "删除此类", "查看方法流程图")) { i ->
             when (i) {
+                4 -> Ui.task("正在反汇编…") { val sm = io { bigStack { p.unitOf(t)!!.smali(t) } }; FlowScreen.pick(t, sm) }
                 0 -> openClass(p, t, -1)
                 1 -> showJava(p, t)
                 2 -> { copyToClipboard(t); Ui.toast("已复制") }

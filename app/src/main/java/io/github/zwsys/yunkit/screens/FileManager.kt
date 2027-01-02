@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -121,6 +122,19 @@ class Pane(val id: Int) {
 
     val back = ArrayList<Loc>()
     val fwd = ArrayList<Loc>()
+
+    /** 1.5.0 多标签页（Amaze）：每个窗格可以开几个标签，各记各的位置。 */
+    val tabs = mutableStateListOf<Loc>().also { it += loc }
+    var tab by mutableStateOf(0)
+    fun newTab(l: Loc = loc) { tabs[tab] = loc; tabs += l; tab = tabs.lastIndex; go(l, record = false) }
+    fun switchTab(i: Int) { if (i == tab || i !in tabs.indices) return; tabs[tab] = loc; tab = i; back.clear(); fwd.clear(); go(tabs[i], record = false) }
+    fun closeTab(i: Int) {
+        if (tabs.size <= 1) return
+        tabs[tab] = loc
+        tabs.removeAt(i)
+        if (tab >= tabs.size || i < tab) tab = (tab - (if (i < tab) 1 else 0)).coerceIn(0, tabs.lastIndex)
+        go(tabs[tab], record = false)
+    }
     var histGen by mutableStateOf(0)
 
     fun goBack(): Boolean { val l = back.removeLastOrNull() ?: return false; fwd += loc; go(l, record = false); return true }
@@ -133,7 +147,8 @@ class Pane(val id: Int) {
         navGen++
         scrollMemory[loc.display] = list.firstVisibleItemIndex
         loc = l; selected.clear(); filter = ""; forceElevated = false; highlight = null
-        if (l is Loc.Local) Prefs.setLastPath(id, l.dir.path)
+        if (tab in tabs.indices) tabs[tab] = l
+        if (l is Loc.Local) { Prefs.setLastPath(id, l.dir.path); History.visitDir(l.dir.path) }
         refresh(restoreScroll = true)
     }
 
@@ -367,6 +382,16 @@ class FileManagerScreen : Screen() {
         Tool("decoders", "解码器检测", Ic.Video, Color(0xFFD6336C)) { Nav.push(DecodersScreen()) },
         Tool("plugins", "插件与商店", Ic.Puzzle, Color(0xFF12B886), "MT 插件 · 插件商店") { Nav.push(io.github.zwsys.yunkit.mtp.MtPluginsScreen()) },
         Tool("scripts", "脚本插件", Ic.Code, Color(0xFF495057)) { Nav.push(PluginsScreen()) },
+        Tool("trash", "回收站", Ic.Delete, Color(0xFF868E96), "删除的文件先放这里") { Nav.push(TrashScreen(this@FileManagerScreen)) },
+        Tool("recent", "最近访问", Ic.List, Color(0xFF1C7ED6), "打开过的文件和文件夹") { Nav.push(HistoryScreen(this@FileManagerScreen)) },
+        Tool("cloud", "网盘", Ic.Globe, Color(0xFF0B7285), "OneDrive / Google Drive / S3 / WebDAV…") { Nav.push(CloudScreen(this@FileManagerScreen)) },
+        Tool("sync", "定时同步", Ic.Refresh, Color(0xFF2F9E44), "文件夹自动同步到网盘 / NAS") { Nav.push(SyncListScreen()) },
+        Tool("downloads", "下载管理", Ic.Download, Color(0xFF1971C2), "多线程 · 断点续传") { Nav.push(DownloadsScreen()) },
+        Tool("vault", "保险库", Ic.Lock, Color(0xFF5F3DC4), "加密的私密空间") { Nav.push(VaultScreen(this@FileManagerScreen)) },
+        Tool("junk", "清理垃圾", Ic.Delete, Color(0xFFE8590C), "缓存、空文件夹、旧安装包…") { Nav.push(JunkScreen()) },
+        Tool("photos", "图片归类", Ic.Image, Color(0xFFD6336C), "模糊、太暗、截图、表情包、合影") { Nav.push(PhotoSortScreen((cur.loc as? Loc.Local)?.dir ?: storageRoot)) },
+        Tool("backup", "应用备份", Ic.Save, Color(0xFF2B8A3E), "写清楚 Root / 无 Root 备份了什么") { Nav.push(BackupScreen()) },
+        Tool("foldersync", "文件夹同步", Ic.Swap, Color(0xFF495057), "比较两个文件夹再同步") { Nav.push(FolderSyncScreen((cur.loc as? Loc.Local)?.dir, (other.loc as? Loc.Local)?.dir)) },
         Tool("more", "更多工具", Ic.Tool, Color(0xFF868E96), "APK / Dex / 签名 / 压缩 / 哈希 / 数据库…") { Nav.push(ToolsScreen(this@FileManagerScreen)) },
     )
 
@@ -607,6 +632,7 @@ class FileManagerScreen : Screen() {
             if (split) Box(Modifier.fillMaxWidth().height(2.dp)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth(lineW.coerceIn(0f, 1f)).align(Alignment.Center).background(C.Blue))
             }
+            if (p.tabs.size > 1) TabStrip(p, index)
             val vis = p.visible()
             when {
                 p.loading && p.items.isEmpty() -> Loading()
@@ -636,6 +662,22 @@ class FileManagerScreen : Screen() {
                     }
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun TabStrip(p: Pane, index: Int) {
+        Row(Modifier.fillMaxWidth().background(C.Fill).horizontalScroll(rememberScrollState()).padding(horizontal = 4.dp, vertical = 3.dp)) {
+            p.tabs.forEachIndexed { i, l ->
+                val on = i == p.tab
+                Row(Modifier.padding(end = 4.dp).background(if (on) C.Card else Color.Transparent, androidx.compose.foundation.shape.RoundedCornerShape(8.dp))
+                    .clickable { active = index; p.switchTab(i) }.padding(start = 8.dp, end = 2.dp, top = 3.dp, bottom = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(l.display.trimEnd('/').substringAfterLast('/').ifEmpty { "/" }, fontSize = 12.sp, color = if (on) C.Blue else C.Text2, maxLines = 1, raw = true,
+                        modifier = Modifier.widthIn(max = 110.dp), overflow = TextOverflow.Ellipsis)
+                    Icon(Ic.Close, "关闭标签", tint = C.Text3, modifier = Modifier.size(16.dp).clickable { active = index; p.closeTab(i) })
+                }
+            }
+            Icon(Ic.Plus, "新标签页", tint = C.Blue, modifier = Modifier.padding(start = 2.dp, top = 3.dp).size(18.dp).clickable { active = index; p.newTab() })
         }
     }
 
@@ -817,11 +859,13 @@ class FileManagerScreen : Screen() {
             }
             return
         }
-        Ui.confirm("删除 ${nodes.size} 项？", nodes.take(6).joinToString("\n") { it.name } + (if (nodes.size > 6) "\n…" else "") + "\n\n删除后无法恢复。", "删除", danger = true) {
-            Ui.task("正在删除…") {
+        val toTrash = p.loc is Loc.Local && nodes.all { io.github.zwsys.yunkit.fs.Trash.canTrash(it.file!!) }
+        Ui.confirm("删除 ${nodes.size} 项？", nodes.take(6).joinToString("\n") { it.name } + (if (nodes.size > 6) "\n…" else "") +
+            if (toTrash) "\n\n会先放进回收站，${io.github.zwsys.yunkit.fs.Trash.keepDays} 天内可以还原。" else "\n\n删除后无法恢复。", "删除", danger = !toTrash) {
+            Ui.task(if (toTrash) "正在移入回收站…" else "正在删除…") {
                 io {
                     when (val l = p.loc) {
-                        is Loc.Local -> nodes.forEach { Ui.progress(it.name); FileOps.delete(it.file!!) }
+                        is Loc.Local -> nodes.forEach { Ui.progress(it.name); if (toTrash) Deleter.remove(it.file!!) else FileOps.delete(it.file!!) }
                         is Loc.InZip -> Vfs.deleteInZip(l, nodes)
                     }
                 }
@@ -875,6 +919,22 @@ class FileManagerScreen : Screen() {
                 add("分割文件")
                 if (FileExtras.isFirstPart(one.name)) add("合并分卷")
             }
+            // ---- 1.5.0
+            val locals = p.loc is Loc.Local
+            if (one != null && !one.isDir) add("计算哈希（MD5 / SHA）")
+            if (locals && nodes.isNotEmpty() && nodes.all { !it.isDir }) {
+                if (nodes.all { FileTypes.ext(it.name) == io.github.zwsys.yunkit.fs.Crypto.EXT }) add("解密") else add("加密（AES-256）")
+            }
+            if (locals && nodes.isNotEmpty()) add("移入保险库")
+            if (locals && one != null) add("添加到桌面")
+            if (locals && one != null && !one.isDir && Printing.canPrint(one.file!!)) add("打印")
+            if (locals && one != null && one.isDir) add("与另一窗格同步")
+            if (locals && one != null && !one.isDir && FileTypes.ext(one.name) in setOf("apk", "apks", "xapk", "apkm")) add("安装")
+            if (locals && one != null && one.isDir && (one.file!!.listFiles()?.any { it.name.endsWith(".apk") } == true)) add("安装文件夹里的拆分 APK")
+            if (locals && one != null && !one.isDir && FileTypes.ext(one.name) == "apk") { add("跟踪器与库扫描"); add("XML 编辑（任意 xml）"); add("XML 搜索"); add("资源查询（ARSC）") }
+            if (locals && one != null && !one.isDir && FileTypes.ext(one.name) in setOf("apk", "dex")) add("Dex 工具（修复 / 混淆对抗 / 重新划分）")
+            if (locals && compareTarget(nodes)?.let { (x, y) -> FileTypes.ext(x.name) == "apk" && FileTypes.ext(y.name) == "apk" } == true) add("Arsc 对比")
+            if (locals && one != null && !one.isDir && FileTypes.kind(one.name) == Kind.Keystore) add("生成新的签名密钥（在此文件夹）")
         }
         Ui.choose("更多操作", opts) { i ->
             when (opts[i]) {
@@ -904,6 +964,21 @@ class FileManagerScreen : Screen() {
                 "分割文件" -> FileExtras.split(one!!.file!!) { p.refresh() }
                 "合并分卷" -> FileExtras.merge(one!!.file!!) { p.refresh() }
                 "Apktool 回编译" -> ApkActions.rebuild(one!!.file!!)
+                "计算哈希（MD5 / SHA）" -> withLocal(p, one!!) { f, _ -> Nav.push(HashScreen(f)) }
+                "加密（AES-256）" -> FileCrypt.encrypt(nodes.map { it.file!! }) { p.selected.clear(); p.refresh() }
+                "解密" -> FileCrypt.decrypt(nodes.map { it.file!! }) { p.selected.clear(); p.refresh() }
+                "移入保险库" -> VaultScreen.importFrom(nodes.map { it.file!! }, this) { p.selected.clear(); p.refresh() }
+                "添加到桌面" -> ShortcutIcon.dialog(one!!.file!!)
+                "打印" -> Printing.print(one!!.file!!)
+                "与另一窗格同步" -> Nav.push(FolderSyncScreen(one!!.file!!, (other.loc as? Loc.Local)?.dir))
+                "安装", "安装文件夹里的拆分 APK" -> io.github.zwsys.yunkit.apps.Installer.start(one!!.file!!)
+                "跟踪器与库扫描" -> Nav.push(TrackerScreen(one!!.name, listOf(one.file!!)))
+                "XML 编辑（任意 xml）" -> Nav.push(XmlListScreen(one!!.file!!))
+                "XML 搜索" -> Nav.push(XmlSearchScreen(one!!.file!!))
+                "资源查询（ARSC）" -> Nav.push(ArscQueryScreen(one!!.file!!))
+                "Dex 工具（修复 / 混淆对抗 / 重新划分）" -> DexToolsUi.menu(one!!.file!!)
+                "Arsc 对比" -> compareTarget(nodes)?.let { (x, y) -> Nav.push(ArscDiffScreen(x, y)) }
+                "生成新的签名密钥（在此文件夹）" -> KeyGen.dialog((p.loc as Loc.Local).dir)
                 "AntiSplit：合并文件夹里的拆分 APK" -> ApkActions.antiSplit(one!!.file!!)
             }
         }
@@ -1080,6 +1155,9 @@ class FileManagerScreen : Screen() {
         val inBm = curPath != null && curPath in Prefs.bookmarks
         return listOf(
             MItem(Ic.Refresh, "刷新") { p.refresh() },
+            MItem(Ic.Plus, "新标签页") { p.newTab() },
+            MItem(Ic.List, "最近访问…") { Nav.push(HistoryScreen(this)) },
+            MItem(Ic.Delete, "回收站…") { Nav.push(TrashScreen(this)) },
             MItem(Ic.Search, "搜索文件…") { searchHere() },
             MItem(Ic.FileText, "在文件中搜索文本（替换）…") { textSearchHere() },
             MItem(Ic.Copy, "查找重复文件…") { (p.loc as? Loc.Local)?.let { Nav.push(DuplicatesScreen(it.dir)) } ?: Ui.toast("请先进入普通文件夹") },
@@ -1087,12 +1165,17 @@ class FileManagerScreen : Screen() {
             MItem(Ic.Sort, "排序与视图…") { sortDialog() },
             MItem(Ic.SelectAll, "全选") { p.selected.clear(); p.selected.addAll(p.visible().map { it.name }); if (p.items.isEmpty()) Ui.toast("当前目录为空") },
             MItem(Ic.Grid, "按类型选择…") { selectByType(p) },
-            MItem(Ic.Eye, "隐藏的文件和文件夹", Prefs.showHidden) { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } },
+            MItem(Ic.Eye, "隐藏的文件和文件夹", Prefs.showHidden) {
+                val flip = { Prefs.showHidden = !Prefs.showHidden; panes.forEach { it.refresh() } }
+                if (!Prefs.showHidden && AppLock.enabled && AppLock.lockHidden) AppLock.verify("显示隐藏文件") { flip() } else flip()
+            },
             MItem(Ic.Swap, "交换窗口") { val x = panes[0].loc; val y = panes[1].loc; panes[0].go(y); panes[1].go(x) },
             MItem(Ic.Pane, "另一窗格打开同一目录") { other.go(p.loc) },
             MItem(Ic.Bookmark, if (inBm) "移除书签" else "添加书签") { curPath?.let { val added = Prefs.toggleBookmark(it); bmGen++; Ui.toast(if (added) "已添加书签" else "已移除书签") } ?: Ui.toast("压缩包内不能加书签") },
             MItem(Ic.List, "书签…") { bookmarks() },
             MItem(Ic.Home, "设为主页") { curPath?.let { Prefs.home = it; Ui.toast("已设为主页，底栏 ⌂ 直达") } },
+            MItem(Ic.Phone, "把此文件夹添加到桌面") { curPath?.let { ShortcutIcon.dialog(File(it)) } ?: Ui.toast("压缩包内不能添加") },
+            MItem(Ic.Swap, "与另一窗格同步…") { val a = (p.loc as? Loc.Local)?.dir; val b = (other.loc as? Loc.Local)?.dir; Nav.push(FolderSyncScreen(a, b)) },
             MItem(Ic.Save, "导出文件列表") { exportList(p) },
             MItem(Ic.Terminal, "在此打开终端") { Nav.push(TerminalScreen((p.loc as? Loc.Local)?.dir)) },
             MItem(Ic.Key, "提权查看（Shizuku / Root）") { if (p.loc is Loc.Local) ElevateUi.authorize { p.forceElevated = true; p.refresh() } else Ui.toast("压缩包内无需提权") },
@@ -1243,6 +1326,13 @@ class FileManagerScreen : Screen() {
 object Opener {
     fun open(f: File, name: String = f.name, putBack: (suspend (File) -> Unit)? = null, browse: ((File) -> Unit)? = null) {
         lastBrowse = browse
+        History.openFile(f.path)
+        if (FileTypes.ext(name) == io.github.zwsys.yunkit.fs.Crypto.EXT) {
+            Ui.choose(name, listOf("解密查看（不保存明文）", "解密到同一文件夹", "作为普通文件打开")) { i ->
+                when (i) { 0 -> FileCrypt.openEncrypted(f); 1 -> FileCrypt.decrypt(listOf(f)) { (Nav.stack.firstOrNull() as? FileManagerScreen)?.panes?.forEach { it.refresh() } }; else -> other(f, name, putBack) }
+            }
+            return
+        }
         if (FileTypes.ext(name) == "mtp") {
             Ui.choose(name, listOf("安装 MT 插件", "作为压缩包查看")) { i -> if (i == 0) io.github.zwsys.yunkit.mtp.MtPluginsScreen.installFile(f) else if (browse != null) browse(f) else other(f, name, putBack) }
             return

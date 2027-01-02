@@ -144,3 +144,15 @@ Arsc++ / AXML 深度编辑、XML 翻译、RES 混淆、DEX 对抗、十六进制
 - 插件商店：mtp/MtScreens.kt `MtStore`（plugins/index.json + 用户添加的仓库；index 由 scripts/update-plugin-index.py 生成，来源 plugins/sources.json）。插件字符串解析 `MtPlugins.res()`。编辑器入口 `MtEditor.run/menu`，TextEditorScreen.afterLoad。
 - 打开方式：screens/OpenWith.kt；搜索：screens/Search.kt；磁盘分析：screens/DiskUsage.kt；分享接收：screens/Incoming.kt + Manifest activity-alias SaveToYunKit；LocalSend：net/LocalSend.kt + screens/LocalSendScreen.kt（接收用 HTTP 协议，端口 53317）。
 - 缩略图：ui/FileIcons.kt `Thumbs`（Prefs.thumbs）。复制进度：fs `CopyMeter` + Ui.busyBars。SMB：net/Remote.kt PipelinedSmbStream（>4MB 文件 6 路并行 512KB）。
+
+## 1.5.0 架构笔记
+- 回收站 fs/Trash.kt（卷根 `.YunKitTrash/<id>/` + `<id>.json`，Prefs trash.on / trash.days，启动时 purgeOld）；删除统一走 screens/Security.kt `Deleter.remove`。
+- 多标签 Pane.tabs/tab（FileManager.kt，TabStrip）；最近访问 / 桌面快捷方式 / 打印 / 哈希 / 文件夹同步 / 清理 / 图片归类：screens/FileExtras15.kt（History、Shortcuts.EXTRA 由 MainActivity.handleIntent 处理）。
+- 加密 fs/Crypto.kt（.yenc：YKENC1 + salt + iter + 8B 前缀 + 分块 AES-GCM，块 ≤1MiB，AAD=块号+结束标记）；保险库 fs/Vault.kt（.YunKitVault，index.yv 加密目录）+ fs/VaultProvider.kt（DocumentsProvider，authority ${applicationId}.vault）；应用锁 screens/Security.kt AppLock（PIN 哈希 SHA-256×20000 + 盐，framework BiometricPrompt），LockOverlay 在 MainActivity.Root 最上层。
+- apps/Installer.kt（PackageInstaller 会话，Receiver 处理 PENDING_USER_ACTION）；apps/Backup.kt（三档 Level，meta.json + 说明.txt）；apps/Trackers.kt（dexlib2 读类名前缀）；apps/Debloat.kt；screens/AppScreens15.kt（AppDetail / ActivityLauncher / BackupScreen / Logcat / PrefsEdit / Debloat）；InterceptActivity + 默认禁用的 activity-alias InterceptAlias。
+- 网盘 net/Rclone.kt：rclone 在 lib/<abi>/librclone.so（jniLibs.useLegacyPackaging=true 才能 exec）；环境变量 YUNKIT_DNS（系统 DNS）由 scripts/rclone/yunkit_dns.go 读取；配置用非交互协议 `config create … --non-interactive --all` + `config update --continue --state S --result R`，密码答案要先 `rclone obscure`；浏览 = `serve webdav` 到 127.0.0.1 随机端口再用 WebDavFs。定时同步 net/SyncTasks.kt（WorkManager 周期任务，rclone copy/sync/bisync；YunKit 自己的连接用 `:sftp,host=…:` 连接串）。
+- 下载 net/Downloads.kt（Range 分段 + `.ykdl` 临时文件 + 前台服务 dataSync）；screens/DownloadsScreen.kt；Incoming 收到链接时提供下载。
+- 视频：VideoScreen.current / onAppStop / onAppUserLeave（MainActivity 调），MainActivity.inPip；BgPlayService；字幕 SubtitleConfiguration（同名自动 + 手动 + screens/MediaExtras15.kt SubtitleSearch：assrt / OpenSubtitles，用户自己的 key 存 Prefs sub.assrt / sub.os）。
+- MT VIP：apk/ApkMore.kt（saveXml 用 ResXmlDocument.parse + ByteInputSource 替换；searchXml；resAll/arscDiff；generateKeystore PKCS12）；dex/DexTools.kt（repair：修 file_size / SHA-1 / Adler32 + dexlib2 重写；repartition：DexPool mark/reset/hasOverflowed；deobfuscate：DexRewriter 改类段、全部怪字段、私有 / 静态怪方法，字段 / 方法引用沿父类链解析；flow：smali 文本切基本块）；screens/MtVip15.kt（XmlList/XmlSearch/ArscQuery/ArscDiff/KeyGen/DexToolsUi/FlowScreen/QuickBar/SettingsBackup/ShortcutIcon）。
+- 测试：app/src/test/.../V15Test.kt（加密往返含截断 / 错密码、Dex 修复 / 划分 / 混淆对抗、流程图、XML / ARSC、生成密钥、跟踪器）。
+- i18n：新字符串英文在 i18n/en_extra.tsv（1.5.0 一次补了 926 条）。
